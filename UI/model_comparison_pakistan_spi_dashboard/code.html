@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SPI Analytics - Model Comparison</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "inverse-on-surface": "#eff1f3",
+                      "surface": "#f7f9fb",
+                      "on-error": "#ffffff",
+                      "on-secondary-fixed-variant": "#005049",
+                      "on-tertiary": "#ffffff",
+                      "surface-container": "#eceef0",
+                      "tertiary-container": "#0b1c30",
+                      "outline-variant": "#c6c6cd",
+                      "tertiary": "#000000",
+                      "on-error-container": "#93000a",
+                      "secondary-container": "#86f2e4",
+                      "surface-variant": "#e0e3e5",
+                      "inverse-primary": "#bec6e0",
+                      "secondary": "#006a61",
+                      "error-container": "#ffdad6",
+                      "primary": "#000000",
+                      "surface-tint": "#565e74",
+                      "on-primary-container": "#7c839b",
+                      "primary-fixed-dim": "#bec6e0",
+                      "primary-fixed": "#dae2fd",
+                      "on-tertiary-container": "#75859d",
+                      "surface-dim": "#d8dadc",
+                      "surface-container-highest": "#e0e3e5",
+                      "on-secondary": "#ffffff",
+                      "on-surface": "#191c1e",
+                      "on-tertiary-fixed": "#0b1c30",
+                      "outline": "#76777d",
+                      "on-secondary-container": "#006f66",
+                      "error": "#ba1a1a",
+                      "surface-bright": "#f7f9fb",
+                      "on-background": "#191c1e",
+                      "primary-container": "#131b2e",
+                      "inverse-surface": "#2d3133",
+                      "surface-container-low": "#f2f4f6",
+                      "surface-container-lowest": "#ffffff",
+                      "on-surface-variant": "#45464d",
+                      "on-primary-fixed": "#131b2e",
+                      "on-primary": "#ffffff",
+                      "on-primary-fixed-variant": "#3f465c",
+                      "on-tertiary-fixed-variant": "#38485d",
+                      "tertiary-fixed": "#d3e4fe",
+                      "tertiary-fixed-dim": "#b7c8e1",
+                      "surface-container-high": "#e6e8ea",
+                      "on-secondary-fixed": "#00201d",
+                      "secondary-fixed": "#89f5e7",
+                      "secondary-fixed-dim": "#6bd8cb",
+                      "background": "#f7f9fb"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "margin-desktop": "2rem",
+                      "gutter": "1.5rem",
+                      "stack-lg": "2rem",
+                      "margin-mobile": "1rem",
+                      "stack-xs": "0.25rem",
+                      "stack-sm": "0.5rem",
+                      "stack-md": "1rem",
+                      "container-max": "1440px"
+              },
+              "fontFamily": {
+                      "label-sm": ["Geist"],
+                      "headline-lg": ["Geist"],
+                      "headline-sm": ["Geist"],
+                      "body-lg": ["Geist"],
+                      "headline-md": ["Geist"],
+                      "label-md": ["Geist"],
+                      "body-sm": ["Geist"],
+                      "data-mono": ["Geist Mono"],
+                      "body-md": ["Geist"]
+              },
+              "fontSize": {
+                      "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                      "headline-lg": ["30px", {"lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                      "headline-sm": ["18px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}],
+                      "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                      "data-mono": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                      "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
+              }
+            },
+          },
+        }
+      </script>
+<style>
+        body { font-family: 'Geist', sans-serif; background-color: theme('colors.background'); color: theme('colors.on-background'); }
+        .data-font { font-family: 'Geist Mono', monospace; }
+        
+        /* Sparkline simple css drawings for visual structure */
+        .sparkline-container { position: relative; width: 100%; height: 100%; }
+        .spark-line-rf { stroke: #000000; stroke-width: 2; fill: none; }
+        .spark-line-xgb { stroke: #006a61; stroke-width: 2; fill: none; }
+        .spark-line-ridge { stroke: #7c839b; stroke-width: 2; fill: none; stroke-dasharray: 4; }
+        .spark-line-svr { stroke: #45464d; stroke-width: 2; fill: none; }
+        .spark-line-actual { stroke: #c6c6cd; stroke-width: 3; fill: none; opacity: 0.5; }
+      </style>
+</head>
+<body class="bg-surface text-on-surface flex min-h-screen">
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-screen w-[280px] z-40 hidden md:flex flex-col p-4 bg-surface dark:bg-inverse-surface border-r border-outline-variant dark:border-outline flat no shadows">
+<div class="mb-8 px-4 flex flex-col gap-2">
+<div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-bold mb-2">
+                SA
+            </div>
+<h1 class="text-headline-sm font-headline-sm font-bold text-primary dark:text-inverse-primary">SPI DV Dashboard</h1>
+<p class="text-label-md font-label-md text-on-surface-variant">Pakistan Economic Index</p>
+</div>
+<div class="flex flex-col gap-2">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="text-label-md font-label-md">Data Overview</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined">tune</span>
+<span class="text-label-md font-label-md">Preprocessing</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined">science</span>
+<span class="text-label-md font-label-md">Statistical Tests</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-lg font-bold scale 0.98x transition-all duration-150" href="#">
+<span class="material-symbols-outlined">compare_arrows</span>
+<span class="text-label-md font-label-md">Model Comparison</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined">error_outline</span>
+<span class="text-label-md font-label-md">Error Analysis</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined">verified</span>
+<span class="text-label-md font-label-md">Final Model</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col min-w-0 ml-0 md:ml-[280px]">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center w-full px-margin-desktop h-16 sticky top-0 z-50 bg-white dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flat no shadows">
+<div class="flex items-center gap-4">
+<span class="text-headline-md font-headline-md font-black text-on-surface dark:text-inverse-on-surface hidden md:block">SPI Analytics</span>
+<!-- Search -->
+<div class="relative hidden sm:block w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+<input class="w-full bg-surface-container-low border-none rounded-full pl-10 pr-4 py-2 text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant focus:ring-2 focus:ring-primary focus:outline-none transition-all" placeholder="Search models, metrics..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-stack-md">
+<button class="text-on-surface-variant hover:text-primary transition-colors focus:ring-2 focus:ring-primary ring-offset-2 rounded-full p-2">
+<span class="material-symbols-outlined">filter_list</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors focus:ring-2 focus:ring-primary ring-offset-2 rounded-full p-2">
+<span class="material-symbols-outlined">calendar_today</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors focus:ring-2 focus:ring-primary ring-offset-2 rounded-full p-2">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="text-label-sm font-label-sm px-4 py-2 border border-outline rounded-full hover:bg-surface-container-low transition-colors hidden sm:block">
+                    Dark Mode
+                </button>
+<div class="w-8 h-8 rounded-full bg-primary-container overflow-hidden ml-2 cursor-pointer border border-outline-variant">
+<img alt="User Profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCjaNhyfWO7G13HRh-GwLRXmbb6NMVQRWkGLJaFlm31MOediTRw3VgfFhtZ-IxN-HoNOFvgLB8yQH8zIY5w9bAEfDoROnq5zh3DMaJq5hHkM20VVb8xeLRPn1rYfc90PwzaEGBD6Cpndph-s3xna9g95vA-FvwyJWBJN4YkaC2SPdzmfdKL1RJeCQyxa93Z4BIRxCZud0-OR2rQI02XNGqApAr438n_xvCiA8OiqZm6P-V91Dsy8MjsS1Vn9lYgZ7CWlbOUXhyai1ZH"/>
+</div>
+</div>
+</header>
+<!-- Canvas -->
+<main class="flex-1 p-margin-desktop max-w-container-max mx-auto w-full">
+<!-- Header Section -->
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-gutter gap-4">
+<div>
+<h2 class="text-headline-lg font-headline-lg text-primary mb-2">Model Comparison</h2>
+<p class="text-body-lg font-body-lg text-on-surface-variant max-w-2xl">
+                        Evaluating predictive performance across ensemble, linear, and non-linear regression algorithms for the SPI dataset.
+                    </p>
+</div>
+<!-- Deep Dive Dropdown -->
+<div class="relative w-full sm:w-auto">
+<label class="text-label-sm font-label-sm text-on-surface-variant mb-1 block">Deep Dive Selection</label>
+<div class="relative">
+<select class="appearance-none w-full sm:w-64 bg-white border border-outline-variant rounded-md px-4 py-2 pr-10 text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+<option>Random Forest (Baseline)</option>
+<option>XGBoost Regressor</option>
+<option>Ridge Regression</option>
+<option>Support Vector Regressor</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- 4 Model Cards (Top Row) -->
+<div class="col-span-1 md:col-span-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<!-- Random Forest Card -->
+<div class="bg-white border border-outline-variant rounded-xl p-6 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-16 h-16 bg-primary opacity-5 rounded-bl-full -mr-8 -mt-8 group-hover:scale-110 transition-transform"></div>
+<div class="flex justify-between items-start">
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface mb-1">Random Forest</h3>
+<span class="text-label-sm font-label-sm text-on-surface-variant bg-surface-container px-2 py-1 rounded">Ensemble</span>
+</div>
+<span class="material-symbols-outlined text-primary">forest</span>
+</div>
+<div class="grid grid-cols-2 gap-y-4 gap-x-2 mt-2">
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">MAE</p>
+<p class="text-data-mono font-data-mono text-primary font-bold">1.24</p>
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">RMSE</p>
+<p class="text-data-mono font-data-mono text-primary font-bold">1.56</p>
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">MAPE</p>
+<p class="text-data-mono font-data-mono text-primary font-bold">0.85%</p>
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">R² Score</p>
+<p class="text-data-mono font-data-mono text-secondary font-bold">0.942</p>
+</div>
+</div>
+</div>
+<!-- XGBoost Card -->
+<div class="bg-white border-2 border-secondary rounded-xl p-6 flex flex-col gap-4 shadow-sm relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-16 h-16 bg-secondary opacity-10 rounded-bl-full -mr-8 -mt-8 group-hover:scale-110 transition-transform"></div>
+<div class="absolute top-4 right-4 flex items-center gap-1 text-secondary">
+<span class="material-symbols-outlined text-sm">military_tech</span>
+<span class="text-label-sm font-label-sm font-bold">BEST</span>
+</div>
+<div class="flex justify-between items-start">
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface mb-1">XGBoost</h3>
+<span class="text-label-sm font-label-sm text-on-surface-variant bg-surface-container px-2 py-1 rounded">Gradient Boosting</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-y-4 gap-x-2 mt-2">
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">MAE</p>
+<p class="text-data-mono font-data-mono text-primary font-bold">0.98</p>
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">RMSE</p>
+<p class="text-data-mono font-data-mono text-primary font-bold">1.12</p>
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">MAPE</p>
+<p class="text-data-mono font-data-mono text-primary font-bold">0.62%</p>
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">R² Score</p>
+<p class="text-data-mono font-data-mono text-secondary font-bold">0.978</p>
+</div>
+</div>
+</div>
+<!-- Ridge Card -->
+<div class="bg-white border border-outline-variant rounded-xl p-6 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group opacity-80">
+<div class="absolute top-0 right-0 w-16 h-16 bg-outline-variant opacity-10 rounded-bl-full -mr-8 -mt-8 group-hover:scale-110 transition-transform"></div>
+<div class="flex justify-between items-start">
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface mb-1">Ridge</h3>
+<span class="text-label-sm font-label-sm text-on-surface-variant bg-surface-container px-2 py-1 rounded">Linear</span>
+</div>
+<span class="material-symbols-outlined text-outline">timeline</span>
+</div>
+<div class="grid grid-cols-2 gap-y-4 gap-x-2 mt-2">
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">MAE</p>
+<p class="text-data-mono font-data-mono text-on-surface-variant">2.45</p>
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">RMSE</p>
+<p class="text-data-mono font-data-mono text-on-surface-variant">3.10</p>
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">MAPE</p>
+<p class="text-data-mono font-data-mono text-on-surface-variant">1.80%</p>
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">R² Score</p>
+<p class="text-data-mono font-data-mono text-on-surface-variant">0.810</p>
+</div>
+</div>
+</div>
+<!-- SVR Card -->
+<div class="bg-white border border-outline-variant rounded-xl p-6 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-16 h-16 bg-surface-tint opacity-10 rounded-bl-full -mr-8 -mt-8 group-hover:scale-110 transition-transform"></div>
+<div class="flex justify-between items-start">
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface mb-1">SVR</h3>
+<span class="text-label-sm font-label-sm text-on-surface-variant bg-surface-container px-2 py-1 rounded">Non-Linear</span>
+</div>
+<span class="material-symbols-outlined text-surface-tint">scatter_plot</span>
+</div>
+<div class="grid grid-cols-2 gap-y-4 gap-x-2 mt-2">
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">MAE</p>
+<p class="text-data-mono font-data-mono text-primary font-bold">1.82</p>
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">RMSE</p>
+<p class="text-data-mono font-data-mono text-primary font-bold">2.15</p>
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">MAPE</p>
+<p class="text-data-mono font-data-mono text-primary font-bold">1.25%</p>
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mb-1">R² Score</p>
+<p class="text-data-mono font-data-mono text-primary font-bold">0.885</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Chart Area (Spans 8 columns on desktop) -->
+<div class="col-span-1 md:col-span-8 bg-white border border-outline-variant rounded-xl p-6 flex flex-col h-[500px]">
+<div class="flex justify-between items-center mb-6">
+<div>
+<h3 class="text-headline-md font-headline-md text-on-surface">Actual vs Predicted Trajectory</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Time-series forecasting performance over the test set (last 6 months).</p>
+</div>
+<!-- Toggle Chips -->
+<div class="hidden lg:flex gap-2">
+<button class="px-3 py-1.5 rounded-full border border-outline-variant bg-surface-container-low text-label-sm font-label-sm text-on-surface flex items-center gap-2 hover:bg-surface-container transition-colors">
+<div class="w-2 h-2 rounded-full bg-outline-variant"></div> Actual
+                            </button>
+<button class="px-3 py-1.5 rounded-full border border-primary bg-primary text-white text-label-sm font-label-sm flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-white"></div> RF
+                            </button>
+<button class="px-3 py-1.5 rounded-full border border-secondary bg-secondary-container text-on-secondary-container text-label-sm font-label-sm flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-secondary"></div> XGB
+                            </button>
+<button class="px-3 py-1.5 rounded-full border border-outline-variant bg-white text-label-sm font-label-sm text-on-surface-variant flex items-center gap-2 hover:bg-surface-container-low transition-colors opacity-50">
+<div class="w-2 h-2 rounded-full bg-outline"></div> Ridge
+                            </button>
+<button class="px-3 py-1.5 rounded-full border border-outline-variant bg-white text-label-sm font-label-sm text-on-surface-variant flex items-center gap-2 hover:bg-surface-container-low transition-colors opacity-50">
+<div class="w-2 h-2 rounded-full bg-surface-tint"></div> SVR
+                            </button>
+</div>
+</div>
+<!-- Faux Chart Area -->
+<div class="flex-1 w-full relative bg-surface-bright rounded-lg border border-surface-container">
+<!-- Y-Axis Labels -->
+<div class="absolute left-0 top-0 h-full w-12 flex flex-col justify-between py-4 px-2 text-right border-r border-surface-container z-10 bg-white/50 backdrop-blur-sm">
+<span class="text-label-sm font-label-sm text-on-surface-variant">250</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">200</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">150</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">100</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">50</span>
+</div>
+<!-- Grid Lines -->
+<div class="absolute inset-0 pl-12 py-4 flex flex-col justify-between pointer-events-none">
+<div class="w-full h-px bg-surface-container-high"></div>
+<div class="w-full h-px bg-surface-container-high"></div>
+<div class="w-full h-px bg-surface-container-high"></div>
+<div class="w-full h-px bg-surface-container-high"></div>
+<div class="w-full h-px bg-surface-container-high"></div>
+</div>
+<!-- SVG Lines -->
+<div class="absolute inset-0 pl-12 py-4 overflow-hidden">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 1000 400">
+<!-- Actual (Faded wide line) -->
+<path class="spark-line-actual" d="M0,350 L100,320 L200,330 L300,280 L400,290 L500,200 L600,220 L700,150 L800,100 L900,120 L1000,50"></path>
+<!-- Random Forest -->
+<path class="spark-line-rf" d="M0,345 L100,325 L200,328 L300,285 L400,288 L500,205 L600,215 L700,155 L800,105 L900,118 L1000,55"></path>
+<!-- XGBoost (Closest fit) -->
+<path class="spark-line-xgb" d="M0,348 L100,322 L200,331 L300,282 L400,292 L500,202 L600,218 L700,152 L800,102 L900,122 L1000,52"></path>
+<!-- Ridge (Too smooth, underfits peaks) -->
+<path class="spark-line-ridge" d="M0,330 L100,310 L200,290 L300,270 L400,250 L500,230 L600,210 L700,190 L800,170 L900,150 L1000,130" opacity="0.3"></path>
+</svg>
+</div>
+<!-- X-Axis Labels -->
+<div class="absolute bottom-0 left-12 right-0 h-8 flex justify-between px-4 items-end pb-1 border-t border-surface-container bg-white/50 backdrop-blur-sm">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Jan</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Feb</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Mar</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Apr</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">May</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Jun</span>
+</div>
+</div>
+</div>
+<!-- Radar Chart / Metrics Overview (Spans 4 columns) -->
+<div class="col-span-1 md:col-span-4 bg-white border border-outline-variant rounded-xl p-6 flex flex-col h-[500px]">
+<div class="mb-4">
+<h3 class="text-headline-sm font-headline-sm text-on-surface">Performance Radar</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Normalized metrics comparison.</p>
+</div>
+<!-- Faux Radar Chart -->
+<div class="flex-1 w-full relative flex items-center justify-center p-4">
+<div class="w-full aspect-square relative max-w-[280px]">
+<!-- Hexagon grid -->
+<svg class="w-full h-full" viewbox="0 0 100 100">
+<!-- Grid -->
+<polygon fill="none" points="50,5 95,27 95,72 50,95 5,72 5,27" stroke="#e0e3e5" stroke-width="1"></polygon>
+<polygon fill="none" points="50,20 79,35 79,65 50,80 21,65 21,35" stroke="#e0e3e5" stroke-width="1"></polygon>
+<polygon fill="none" points="50,35 63,42 63,57 50,65 37,57 37,42" stroke="#e0e3e5" stroke-width="1"></polygon>
+<!-- Axes -->
+<line stroke="#e0e3e5" stroke-width="1" x1="50" x2="50" y1="50" y2="5"></line>
+<line stroke="#e0e3e5" stroke-width="1" x1="50" x2="95" y1="50" y2="27"></line>
+<line stroke="#e0e3e5" stroke-width="1" x1="50" x2="95" y1="50" y2="72"></line>
+<line stroke="#e0e3e5" stroke-width="1" x1="50" x2="50" y1="50" y2="95"></line>
+<line stroke="#e0e3e5" stroke-width="1" x1="50" x2="5" y1="50" y2="72"></line>
+<line stroke="#e0e3e5" stroke-width="1" x1="50" x2="5" y1="50" y2="27"></line>
+<!-- XGBoost Shape (Best overall, pushed to edges for 'higher is better' inversion where needed) -->
+<polygon fill="#86f2e4" fill-opacity="0.3" points="50,15 90,30 85,65 50,85 15,68 20,25" stroke="#006a61" stroke-width="2"></polygon>
+<!-- RF Shape -->
+<polygon fill="none" points="50,22 80,38 75,60 50,75 25,60 30,35" stroke="#000000" stroke-dasharray="2,2" stroke-width="1.5"></polygon>
+</svg>
+<!-- Labels -->
+<div class="absolute -top-4 left-1/2 -translate-x-1/2 text-label-sm font-label-sm text-on-surface font-bold bg-white px-1">R²</div>
+<div class="absolute top-1/4 -right-4 text-label-sm font-label-sm text-on-surface">MAE(inv)</div>
+<div class="absolute bottom-1/4 -right-6 text-label-sm font-label-sm text-on-surface">RMSE(inv)</div>
+<div class="absolute -bottom-4 left-1/2 -translate-x-1/2 text-label-sm font-label-sm text-on-surface">Speed</div>
+<div class="absolute bottom-1/4 -left-6 text-label-sm font-label-sm text-on-surface">Memory</div>
+<div class="absolute top-1/4 -left-6 text-label-sm font-label-sm text-on-surface">MAPE(inv)</div>
+</div>
+</div>
+<div class="mt-4 pt-4 border-t border-outline-variant text-center">
+<button class="w-full bg-primary text-on-primary py-2 px-4 rounded-md text-label-md font-label-md hover:bg-tertiary transition-colors flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-sm">download</span> Export Metrics Report
+                        </button>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

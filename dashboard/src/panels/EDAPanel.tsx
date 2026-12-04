@@ -1,0 +1,297 @@
+import { useState, useMemo } from 'react'
+import {
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  BarChart, Bar, Cell,
+} from 'recharts'
+import { DashboardData, PredictionRow } from '../types'
+
+interface Props { data: DashboardData }
+
+const ALL_CITIES = [
+  'Islamabad', 'Rawalpindi', 'Gujranwala', 'Sialkot', 'Lahore', 'Faisalabad',
+  'Sargodha', 'Multan', 'Bahawalpur', 'Karachi', 'Hyderabad', 'Sukkur',
+  'Larkana', 'Peshawar', 'Bannu', 'Quetta', 'Khuzdar',
+]
+
+const WEEK_LABELS = ['Apr 16', 'Apr 23', 'Apr 30', 'May 7']
+
+export default function EDAPanel({ data }: Props) {
+  const [selectedCommodityCode, setSelectedCommodityCode] = useState<number>(0) // 0 = all
+  const [selectedCity, setSelectedCity] = useState<string>('All Cities')
+  const { edaSummary, predictions, commodities, cityData } = data
+
+  // Filter predictions by selected commodity
+  const filteredPredictions = useMemo(() => {
+    if (!predictions.length) return []
+    if (selectedCommodityCode === 0) return predictions
+    return predictions.filter((r: PredictionRow) => r.commodity_code === selectedCommodityCode)
+  }, [predictions, selectedCommodityCode])
+
+  // SPI trajectory: group by week_in_test, take mean of actual
+  const timeSeriesData = useMemo(() => {
+    if (!filteredPredictions.length) return []
+    const weeks: Record<number, number[]> = { 1: [], 2: [], 3: [], 4: [] }
+    filteredPredictions.forEach((row: PredictionRow) => {
+      weeks[row.week_in_test].push(row.actual)
+    })
+    return [1, 2, 3, 4].map(wk => ({
+      week: WEEK_LABELS[wk - 1],
+      avg: weeks[wk].length
+        ? parseFloat((weeks[wk].reduce((a, b) => a + b, 0) / weeks[wk].length).toFixed(2))
+        : null,
+    })).filter(d => d.avg !== null)
+  }, [filteredPredictions])
+
+  // Price distribution histogram
+  const histData = useMemo(() => {
+    if (!filteredPredictions.length) return []
+    const vals = filteredPredictions.map((r: PredictionRow) => r.actual)
+    const min = Math.min(...vals), max = Math.max(...vals)
+    if (min === max) return [{ range: min.toFixed(0), count: vals.length }]
+    const bins = 10
+    const step = (max - min) / bins
+    const counts = Array(bins).fill(0)
+    vals.forEach(v => {
+      const i = Math.min(Math.floor((v - min) / step), bins - 1)
+      counts[i]++
+    })
+    return counts.map((count, i) => ({
+      range: `${(min + i * step).toFixed(0)}`,
+      count,
+    }))
+  }, [filteredPredictions])
+
+  // KPIs derived from filtered data
+  const meanPrice = useMemo(() => {
+    if (!filteredPredictions.length) return edaSummary?.spi_mean_pkr ?? 679.09
+    const vals = filteredPredictions.map((r: PredictionRow) => r.actual)
+    return vals.reduce((a, b) => a + b, 0) / vals.length
+  }, [filteredPredictions, edaSummary])
+
+  const latestActual = useMemo(() => {
+    if (!filteredPredictions.length) return 0
+    // Latest = week 4 average (or last available week)
+    const week4 = filteredPredictions.filter((r: PredictionRow) => r.week_in_test === 4)
+    const pool = week4.length ? week4 : filteredPredictions
+    const vals = pool.map((r: PredictionRow) => r.actual)
+    return vals.reduce((a, b) => a + b, 0) / vals.length
+  }, [filteredPredictions])
+
+  // City heatmap: per-city price for selected commodity, or all-commodity mean
+  const heatmapData = useMemo(() => {
+    if (!Object.keys(cityData).length) return ALL_CITIES.map(c => ({ city: c, price: 0, intensity: 0 }))
+
+    let cityPrices: Record<string, number> = {}
+
+    if (selectedCommodityCode === 0) {
+      // Average across all commodities per city
+      ALL_CITIES.forEach(city => {
+        const vals = Object.values(cityData)
+          .map(comData => (comData as Record<string, number>)[city] ?? 0)
+          .filter(v => v > 0)
+        cityPrices[city] = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0
+      })
+    } else {
+      const comData = cityData[selectedCommodityCode] ?? {}
+      ALL_CITIES.forEach(city => { cityPrices[city] = (comData as Record<string, number>)[city] ?? 0 })
+    }
+
+    const prices = Object.values(cityPrices).filter(v => v > 0)
+    const minP = Math.min(...prices), maxP = Math.max(...prices)
+    const range = maxP - minP || 1
+
+    return ALL_CITIES.map(city => ({
+      city,
+      price: cityPrices[city],
+      intensity: cityPrices[city] > 0 ? (cityPrices[city] - minP) / range : 0,
+    }))
+  }, [cityData, selectedCommodityCode])
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Subtitle + filters */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 -mt-2">
+        <p className="text-body-md text-on-surface-variant">
+          Comprehensive overview — {edaSummary?.n_weeks ?? 16} weeks, {edaSummary?.n_commodities ?? 51} commodities, {edaSummary?.n_cities ?? 17} cities.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          {/* Commodity filter */}
+          <select
+            value={selectedCommodityCode}
+            onChange={e => setSelectedCommodityCode(Number(e.target.value))}
+            className="bg-surface-container-lowest border border-outline-variant rounded text-label-sm py-1.5 pl-3 pr-8 focus:ring-1 focus:ring-primary outline-none max-w-[220px]"
+          >
+            <option value={0}>All Commodities (51)</option>
+            {commodities.map(c => (
+              <option key={c.code} value={c.code}>{c.name}</option>
+            ))}
+          </select>
+          {/* City filter */}
+          <select
+            value={selectedCity}
+            onChange={e => setSelectedCity(e.target.value)}
+            className="bg-surface-container-lowest border border-outline-variant rounded text-label-sm py-1.5 pl-3 pr-8 focus:ring-1 focus:ring-primary outline-none"
+          >
+            <option>All Cities</option>
+            {ALL_CITIES.map(c => <option key={c}>{c}</option>)}
+          </select>
+        </div>
+      </div>
+
+      {/* KPI bento */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        {[
+          { label: 'Total Weeks', value: edaSummary?.n_weeks ?? 16, sub: undefined, highlight: false },
+          { label: 'Date Range', value: "Oct '25", sub: "– May '26", highlight: false },
+          { label: 'Commodities', value: selectedCommodityCode === 0 ? (edaSummary?.n_commodities ?? 51) : 1, sub: undefined, highlight: false },
+          { label: 'Cities', value: selectedCity === 'All Cities' ? (edaSummary?.n_cities ?? 17) : 1, sub: undefined, highlight: false },
+          {
+            label: 'Mean Price',
+            value: `₨${meanPrice.toFixed(0)}`,
+            sub: selectedCommodityCode !== 0 ? commodities.find(c => c.code === selectedCommodityCode)?.name?.split(' ')[0] : undefined,
+            highlight: false,
+          },
+          {
+            label: 'Latest Actual',
+            value: `₨${latestActual.toFixed(0)}`,
+            sub: 'May 7',
+            highlight: true,
+          },
+        ].map(({ label, value, sub, highlight }) => (
+          <div key={label} className={`glass-card rounded-lg p-4 flex flex-col justify-between ${highlight ? 'bg-primary border-primary' : ''}`}>
+            <p className="text-label-sm uppercase tracking-wider" style={highlight ? { color: '#bec6e0' } : { color: '#45464d' }}>
+              {label}
+            </p>
+            <div className="mt-2 flex items-baseline gap-1">
+              <span className={`text-headline-md font-semibold ${highlight ? 'text-on-primary' : 'text-primary'}`}>
+                {value}
+              </span>
+              {sub && (
+                <span className="text-label-sm" style={highlight ? { color: '#86f2e4' } : { color: '#45464d' }}>{sub}</span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Main charts row */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Time series — 8 cols */}
+        <div className="lg:col-span-8 glass-card rounded-lg p-5 flex flex-col">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-headline-sm text-primary">SPI Price Trajectory — Test Period</h3>
+            <span className="text-label-sm text-on-surface-variant bg-surface-container px-2 py-1 rounded">
+              {selectedCity === 'All Cities' ? 'National Avg' : selectedCity}
+              {' · '}
+              {selectedCommodityCode === 0 ? 'All Commodities' : commodities.find(c => c.code === selectedCommodityCode)?.name ?? ''}
+            </span>
+          </div>
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={timeSeriesData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
+              <XAxis dataKey="week" tick={{ fontSize: 11, fill: '#45464d' }} />
+              <YAxis tick={{ fontSize: 11, fill: '#45464d' }} width={75}
+                tickFormatter={v => `₨${v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(0)}`} />
+              <Tooltip
+                formatter={(v: number) => [`₨${v.toFixed(2)}`, 'Avg Price']}
+                contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+              />
+              <Line
+                type="monotone" dataKey="avg" stroke="#006a61"
+                strokeWidth={2.5} dot={{ r: 4, fill: '#006a61' }} name="Avg Price"
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Distribution — 4 cols */}
+        <div className="lg:col-span-4 glass-card rounded-lg p-5 flex flex-col">
+          <h3 className="text-headline-sm text-primary mb-4">Price Distribution</h3>
+          <ResponsiveContainer width="100%" height={280}>
+            <BarChart data={histData} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
+              <XAxis dataKey="range" tick={{ fontSize: 9, fill: '#45464d' }} interval={2} />
+              <YAxis tick={{ fontSize: 10, fill: '#45464d' }} width={35} />
+              <Tooltip
+                contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+                formatter={(v: number) => [v, 'Count']}
+              />
+              <Bar dataKey="count" radius={[2, 2, 0, 0]}>
+                {histData.map((_, i) => (
+                  <Cell key={i} fill={i === Math.floor(histData.length / 2) ? '#006a61' : '#dae2fd'} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+          <div className="mt-2 flex justify-between text-label-sm text-on-surface-variant">
+            <span>Min: ₨{Math.min(...filteredPredictions.map((r: PredictionRow) => r.actual), edaSummary?.spi_min_pkr ?? 1.79).toFixed(2)}</span>
+            <span>Max: ₨{Math.max(...filteredPredictions.map((r: PredictionRow) => r.actual), 0).toFixed(0)}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Lower row */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-4">
+        {/* Dataset facts */}
+        <div className="glass-card rounded-lg p-5">
+          <h3 className="text-headline-sm text-primary mb-4">Dataset Facts</h3>
+          <div className="grid grid-cols-2 gap-4">
+            {[
+              { label: 'Master Rows', value: edaSummary?.master_rows ?? 816 },
+              { label: 'Train Rows', value: edaSummary?.train_rows ?? 357 },
+              { label: 'Test Rows', value: edaSummary?.test_rows ?? 204 },
+              { label: 'Features', value: edaSummary?.n_features ?? 16 },
+            ].map(({ label, value }) => (
+              <div key={label} className="bg-surface-container-low rounded-lg p-4">
+                <p className="text-label-sm text-on-surface-variant uppercase tracking-wider">{label}</p>
+                <p className="text-headline-md font-semibold text-primary mt-1 data-mono">{value.toLocaleString()}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* City heatmap — real data */}
+        <div className="glass-card rounded-lg p-5 flex flex-col">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-headline-sm text-primary">City-wise Price Intensity</h3>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] text-on-surface-variant">Low</span>
+              <div className="w-16 h-2 bg-gradient-to-r from-surface-container to-secondary rounded-full" />
+              <span className="text-[10px] text-on-surface-variant">High</span>
+            </div>
+          </div>
+          <div className="flex-1 grid grid-cols-4 gap-1">
+            {heatmapData.map(({ city, price, intensity }) => {
+              const isSelected = selectedCity === city
+              return (
+                <div
+                  key={city}
+                  className={`rounded flex flex-col items-center justify-center p-1 cursor-pointer transition-all
+                    ${isSelected ? 'ring-2 ring-primary ring-offset-1' : ''}`}
+                  style={{ background: `rgba(0,106,97,${0.08 + intensity * 0.85})`, minHeight: 44 }}
+                  title={`${city}: ₨${price.toFixed(0)}`}
+                  onClick={() => setSelectedCity(isSelected ? 'All Cities' : city)}
+                >
+                  <span className="text-[8px] font-semibold text-center leading-tight"
+                    style={{ color: intensity > 0.5 ? '#fff' : '#1a1c1e' }}>
+                    {city.slice(0, 4)}
+                  </span>
+                  {price > 0 && (
+                    <span className="text-[7px] text-center leading-tight"
+                      style={{ color: intensity > 0.5 ? '#c6faf5' : '#45464d' }}>
+                      ₨{price >= 1000 ? (price / 1000).toFixed(1) + 'k' : price.toFixed(0)}
+                    </span>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+          <p className="text-label-sm text-on-surface-variant mt-3 text-center">
+            {selectedCommodityCode === 0 ? 'All commodities' : commodities.find(c => c.code === selectedCommodityCode)?.name}
+            {' · Click a city to filter'}
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SPI Analytics - Final Model &amp; Forecasting</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#eff1f3",
+                        "surface": "#f7f9fb",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed-variant": "#005049",
+                        "on-tertiary": "#ffffff",
+                        "surface-container": "#eceef0",
+                        "tertiary-container": "#0b1c30",
+                        "outline-variant": "#c6c6cd",
+                        "tertiary": "#000000",
+                        "on-error-container": "#93000a",
+                        "secondary-container": "#86f2e4",
+                        "surface-variant": "#e0e3e5",
+                        "inverse-primary": "#bec6e0",
+                        "secondary": "#006a61",
+                        "error-container": "#ffdad6",
+                        "primary": "#000000",
+                        "surface-tint": "#565e74",
+                        "on-primary-container": "#7c839b",
+                        "primary-fixed-dim": "#bec6e0",
+                        "primary-fixed": "#dae2fd",
+                        "on-tertiary-container": "#75859d",
+                        "surface-dim": "#d8dadc",
+                        "surface-container-highest": "#e0e3e5",
+                        "on-secondary": "#ffffff",
+                        "on-surface": "#191c1e",
+                        "on-tertiary-fixed": "#0b1c30",
+                        "outline": "#76777d",
+                        "on-secondary-container": "#006f66",
+                        "error": "#ba1a1a",
+                        "surface-bright": "#f7f9fb",
+                        "on-background": "#191c1e",
+                        "primary-container": "#131b2e",
+                        "inverse-surface": "#2d3133",
+                        "surface-container-low": "#f2f4f6",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface-variant": "#45464d",
+                        "on-primary-fixed": "#131b2e",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "on-tertiary-fixed-variant": "#38485d",
+                        "tertiary-fixed": "#d3e4fe",
+                        "tertiary-fixed-dim": "#b7c8e1",
+                        "surface-container-high": "#e6e8ea",
+                        "on-secondary-fixed": "#00201d",
+                        "secondary-fixed": "#89f5e7",
+                        "secondary-fixed-dim": "#6bd8cb",
+                        "background": "#f7f9fb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-desktop": "2rem",
+                        "gutter": "1.5rem",
+                        "stack-lg": "2rem",
+                        "margin-mobile": "1rem",
+                        "stack-xs": "0.25rem",
+                        "stack-sm": "0.5rem",
+                        "stack-md": "1rem",
+                        "container-max": "1440px"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Geist"],
+                        "headline-lg": ["Geist"],
+                        "headline-sm": ["Geist"],
+                        "body-lg": ["Geist"],
+                        "headline-md": ["Geist"],
+                        "label-md": ["Geist"],
+                        "body-sm": ["Geist"],
+                        "data-mono": ["Geist Mono"],
+                        "body-md": ["Geist"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-lg": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "headline-sm": ["18px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "data-mono": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Geist', sans-serif; }
+        .data-mono { font-family: 'Geist Mono', monospace; }
+        .recharts-wrapper { width: 100%; height: 100%; }
+        
+        /* Minimalist scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e0e3e5;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c6c6cd;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex">
+<!-- SideNavBar (Shared Component JSON) -->
+<aside class="fixed left-0 top-0 h-screen w-[280px] z-40 hidden md:flex flex-col p-4 bg-surface dark:bg-inverse-surface bg-surface-container dark:bg-inverse-surface border-r border-outline-variant dark:border-outline flat no shadows">
+<div class="mb-8 px-2 flex items-center gap-3">
+<div class="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center font-bold">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+</div>
+<div>
+<h1 class="text-headline-sm font-headline-sm font-bold text-primary dark:text-inverse-primary">SPI DV Dashboard</h1>
+<p class="text-label-md font-label-md text-on-surface-variant">Pakistan Economic Index</p>
+</div>
+</div>
+<nav class="flex flex-col gap-2 flex-grow">
+<!-- Active State Navigation Logic Check: Final Model -->
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-lg transition-colors hover:bg-surface-container-highest dark:hover:bg-surface-variant text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
+                Data Overview
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-lg transition-colors hover:bg-surface-container-highest dark:hover:bg-surface-variant text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="tune">tune</span>
+                Preprocessing
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-lg transition-colors hover:bg-surface-container-highest dark:hover:bg-surface-variant text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="science">science</span>
+                Statistical Tests
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-lg transition-colors hover:bg-surface-container-highest dark:hover:bg-surface-variant text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="compare_arrows">compare_arrows</span>
+                Model Comparison
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-lg transition-colors hover:bg-surface-container-highest dark:hover:bg-surface-variant text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="error_outline">error_outline</span>
+                Error Analysis
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-lg font-bold hover:bg-surface-container-highest dark:hover:bg-surface-variant scale 0.98x transition-all duration-150 text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="verified">verified</span>
+                Final Model
+            </a>
+</nav>
+</aside>
+<!-- Main Content Area -->
+<div class="flex-1 ml-0 md:ml-[280px] min-h-screen flex flex-col max-w-[1440px] mx-auto w-full">
+<!-- TopNavBar (Shared Component JSON) -->
+<header class="flex justify-between items-center w-full px-margin-desktop h-16 sticky top-0 z-50 bg-white dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flat no shadows bg-surface dark:bg-inverse-surface">
+<div class="flex items-center gap-4">
+<!-- Mobile Menu Button -->
+<button class="md:hidden text-on-surface p-2">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<div class="hidden md:flex text-headline-md font-headline-md font-black text-on-surface dark:text-inverse-on-surface">
+                    SPI Analytics
+                </div>
+</div>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-4">
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="filter_list">filter_list</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="calendar_today">calendar_today</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="h-8 w-px bg-outline-variant mx-2"></div>
+<button class="text-label-sm font-label-sm font-bold text-primary px-4 py-2 border border-outline-variant rounded-full hover:bg-surface-container-low transition-colors">
+                    Dark Mode
+                </button>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center overflow-hidden border border-outline-variant">
+<img alt="User Profile" data-alt="A close up portrait of a professional individual looking towards the camera, acting as a user profile placeholder. The lighting is soft and natural, emphasizing approachability and competence." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbanyTPpDwe8wHzbglGLtK-OG93Hw84r2JGcJwYha9PvOD6LeRPgZHCcXfkP1C13EKovXZFq8dwYygYdInHLiNBBc5es6dEclDSqTQKsmJqIbvYXsgWLuWJh61Du09eqg_MBzHp24O4RVZpTOU15zerdAoZf2y5NMmLLawMIQCyi8As8QQMil29v-i_Awm6dJC62IO5EbQ6GFg0RPxLJOX_s76EsF8aaA4Ew5CtrpPU9vzbwta7JRcLyZtUlV0Geu5Xl-VdMl8k88O"/>
+</div>
+</div>
+</header>
+<!-- Main Dashboard Canvas -->
+<main class="flex-1 p-margin-mobile md:p-margin-desktop overflow-y-auto">
+<!-- Page Header -->
+<div class="mb-gutter flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<h2 class="text-headline-lg font-headline-lg text-on-surface mb-stack-xs">Final Model &amp; Forecasting</h2>
+<p class="text-body-lg font-body-lg text-on-surface-variant">Production-ready predictive model for Pakistan SPI values.</p>
+</div>
+<!-- Winning Model Badge -->
+<div class="flex items-center gap-3 bg-secondary-container/20 border border-secondary/30 px-4 py-2 rounded-lg">
+<span class="material-symbols-outlined text-secondary" data-icon="workspace_premium" data-weight="fill">workspace_premium</span>
+<div>
+<div class="text-label-sm font-label-sm text-secondary uppercase tracking-wider">Selected Model</div>
+<div class="text-headline-sm font-headline-sm text-on-surface font-bold">XGBoost Regressor</div>
+</div>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- KPI Summary Cards (Spans 12 cols, grid of 4) -->
+<div class="col-span-1 md:col-span-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- KPI 1 -->
+<div class="bg-white border border-outline-variant/50 p-6 rounded-xl flex flex-col justify-between">
+<div class="text-label-sm font-label-sm text-on-surface-variant mb-2 uppercase tracking-wider">Forecast Accuracy (MAPE)</div>
+<div class="flex items-baseline gap-2">
+<span class="text-headline-lg font-headline-lg text-primary data-mono">2.14%</span>
+<span class="text-label-md font-label-md text-secondary bg-secondary-container/30 px-2 py-0.5 rounded flex items-center">
+<span class="material-symbols-outlined text-[14px] mr-1" data-icon="trending_down">trending_down</span> 0.3%
+                            </span>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="bg-white border border-outline-variant/50 p-6 rounded-xl flex flex-col justify-between">
+<div class="text-label-sm font-label-sm text-on-surface-variant mb-2 uppercase tracking-wider">R² Score</div>
+<div class="flex items-baseline gap-2">
+<span class="text-headline-lg font-headline-lg text-primary data-mono">0.968</span>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="bg-white border border-outline-variant/50 p-6 rounded-xl flex flex-col justify-between">
+<div class="text-label-sm font-label-sm text-on-surface-variant mb-2 uppercase tracking-wider">RMSE</div>
+<div class="flex items-baseline gap-2">
+<span class="text-headline-lg font-headline-lg text-primary data-mono">4.32</span>
+<span class="text-label-md font-label-md text-on-surface-variant">Index Pts</span>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="bg-white border border-outline-variant/50 p-6 rounded-xl flex flex-col justify-between">
+<div class="text-label-sm font-label-sm text-on-surface-variant mb-2 uppercase tracking-wider">Next Week Pred. (SPI)</div>
+<div class="flex items-baseline gap-2">
+<span class="text-headline-lg font-headline-lg text-primary data-mono">312.4</span>
+<span class="text-label-md font-label-md text-error bg-error-container/30 px-2 py-0.5 rounded flex items-center">
+<span class="material-symbols-outlined text-[14px] mr-1" data-icon="trending_up">trending_up</span> 1.2%
+                            </span>
+</div>
+</div>
+</div>
+<!-- Main Forecast Chart (Spans 8 cols) -->
+<div class="col-span-1 md:col-span-12 lg:col-span-8 bg-white border border-outline-variant/50 rounded-xl p-6 flex flex-col">
+<div class="flex justify-between items-center mb-6">
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface">8-Week SPI Forecast</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Predictions vs Actuals with 95% Confidence Interval</p>
+</div>
+<div class="flex gap-2">
+<button class="px-3 py-1 text-label-sm font-label-sm border border-outline-variant rounded bg-surface text-on-surface hover:bg-surface-container-high transition-colors">Export CSV</button>
+</div>
+</div>
+<!-- Chart Placeholder -->
+<div class="flex-1 w-full min-h-[300px] relative border-b border-l border-outline-variant/30 flex items-end p-4">
+<!-- Simulated Chart elements for static design -->
+<div class="absolute inset-0 bg-gradient-to-r from-transparent via-secondary-container/10 to-secondary-container/20 opacity-50" style="clip-path: polygon(0 70%, 20% 65%, 40% 68%, 60% 55%, 80% 45%, 100% 30%, 100% 100%, 0 100%);"></div>
+<!-- Actual Line -->
+<svg class="absolute inset-0 h-full w-full" preserveaspectratio="none" viewbox="0 0 100 100">
+<polyline fill="none" points="0,70 20,65 40,68 60,55" stroke="#191c1e" stroke-width="0.5"></polyline>
+<!-- Predicted Line -->
+<polyline fill="none" points="60,55 80,45 100,30" stroke="#006a61" stroke-dasharray="2,2" stroke-width="0.5"></polyline>
+</svg>
+<!-- Legend -->
+<div class="absolute top-4 right-4 flex gap-4 text-label-sm font-label-sm">
+<div class="flex items-center gap-1"><span class="w-3 h-0.5 bg-on-surface block"></span> Actual</div>
+<div class="flex items-center gap-1"><span class="w-3 h-0.5 border-t border-dashed border-secondary block"></span> Predicted</div>
+<div class="flex items-center gap-1"><span class="w-3 h-3 bg-secondary-container/30 block"></span> 95% CI</div>
+</div>
+<!-- X Axis Labels -->
+<div class="absolute bottom-0 left-0 w-full flex justify-between text-label-sm font-label-sm text-on-surface-variant translate-y-full pt-2">
+<span>Week -4</span>
+<span>Week -2</span>
+<span>Current</span>
+<span>Week +2</span>
+<span>Week +4</span>
+</div>
+</div>
+</div>
+<!-- Right Column: Model Selection Justification (Spans 4 cols) -->
+<div class="col-span-1 md:col-span-12 lg:col-span-4 flex flex-col gap-gutter">
+<div class="bg-white border border-outline-variant/50 rounded-xl p-6 h-full">
+<h3 class="text-headline-sm font-headline-sm text-on-surface mb-4">Model Selection Justification</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant mb-6">XGBoost was selected over ARIMA and Random Forest due to superior handling of non-linear macroeconomic features and reduced overfitting on recent volatile data.</p>
+<!-- Accordion List -->
+<div class="flex flex-col gap-2">
+<!-- Item 1 -->
+<details class="group bg-surface rounded border border-outline-variant/30 [&amp;_summary::-webkit-details-marker]:hidden">
+<summary class="flex items-center justify-between p-4 cursor-pointer text-label-md font-label-md text-on-surface font-semibold select-none">
+                                    Performance Metrics vs ARIMA
+                                    <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-4 pt-0 text-body-sm font-body-sm text-on-surface-variant border-t border-outline-variant/20 mt-2 pt-2">
+                                    XGBoost achieved a 15% reduction in RMSE compared to the baseline ARIMA model, particularly excelling during sudden inflationary spikes observed in Q3.
+                                </div>
+</details>
+<!-- Item 2 -->
+<details class="group bg-surface rounded border border-outline-variant/30 [&amp;_summary::-webkit-details-marker]:hidden">
+<summary class="flex items-center justify-between p-4 cursor-pointer text-label-md font-label-md text-on-surface font-semibold select-none">
+                                    Feature Importance
+                                    <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-4 pt-0 text-body-sm font-body-sm text-on-surface-variant border-t border-outline-variant/20 mt-2 pt-2">
+                                    Top features driving the model: Food Index (34%), Energy Tariffs (28%), and Transport Costs (18%). The tree-based approach natively handled interactions between these variables better than linear counterparts.
+                                </div>
+</details>
+<!-- Item 3 -->
+<details class="group bg-surface rounded border border-outline-variant/30 [&amp;_summary::-webkit-details-marker]:hidden">
+<summary class="flex items-center justify-between p-4 cursor-pointer text-label-md font-label-md text-on-surface font-semibold select-none">
+                                    Residual Analysis
+                                    <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-4 pt-0 text-body-sm font-body-sm text-on-surface-variant border-t border-outline-variant/20 mt-2 pt-2">
+                                    Residuals are normally distributed with no significant autocorrelation (Durbin-Watson stat: 1.98), indicating the model has captured the underlying signal without fitting to noise.
+                                </div>
+</details>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

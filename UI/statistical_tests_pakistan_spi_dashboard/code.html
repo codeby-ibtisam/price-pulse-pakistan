@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SPI Analytics - Statistical Tests</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#eff1f3",
+                        "surface": "#f7f9fb",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed-variant": "#005049",
+                        "on-tertiary": "#ffffff",
+                        "surface-container": "#eceef0",
+                        "tertiary-container": "#0b1c30",
+                        "outline-variant": "#c6c6cd",
+                        "tertiary": "#000000",
+                        "on-error-container": "#93000a",
+                        "secondary-container": "#86f2e4",
+                        "surface-variant": "#e0e3e5",
+                        "inverse-primary": "#bec6e0",
+                        "secondary": "#006a61",
+                        "error-container": "#ffdad6",
+                        "primary": "#000000",
+                        "surface-tint": "#565e74",
+                        "on-primary-container": "#7c839b",
+                        "primary-fixed-dim": "#bec6e0",
+                        "primary-fixed": "#dae2fd",
+                        "on-tertiary-container": "#75859d",
+                        "surface-dim": "#d8dadc",
+                        "surface-container-highest": "#e0e3e5",
+                        "on-secondary": "#ffffff",
+                        "on-surface": "#191c1e",
+                        "on-tertiary-fixed": "#0b1c30",
+                        "outline": "#76777d",
+                        "on-secondary-container": "#006f66",
+                        "error": "#ba1a1a",
+                        "surface-bright": "#f7f9fb",
+                        "on-background": "#191c1e",
+                        "primary-container": "#131b2e",
+                        "inverse-surface": "#2d3133",
+                        "surface-container-low": "#f2f4f6",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface-variant": "#45464d",
+                        "on-primary-fixed": "#131b2e",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "on-tertiary-fixed-variant": "#38485d",
+                        "tertiary-fixed": "#d3e4fe",
+                        "tertiary-fixed-dim": "#b7c8e1",
+                        "surface-container-high": "#e6e8ea",
+                        "on-secondary-fixed": "#00201d",
+                        "secondary-fixed": "#89f5e7",
+                        "secondary-fixed-dim": "#6bd8cb",
+                        "background": "#f7f9fb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-desktop": "2rem",
+                        "gutter": "1.5rem",
+                        "stack-lg": "2rem",
+                        "margin-mobile": "1rem",
+                        "stack-xs": "0.25rem",
+                        "stack-sm": "0.5rem",
+                        "stack-md": "1rem",
+                        "container-max": "1440px"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Geist", "sans-serif"],
+                        "headline-lg": ["Geist", "sans-serif"],
+                        "headline-sm": ["Geist", "sans-serif"],
+                        "body-lg": ["Geist", "sans-serif"],
+                        "headline-md": ["Geist", "sans-serif"],
+                        "label-md": ["Geist", "sans-serif"],
+                        "body-sm": ["Geist", "sans-serif"],
+                        "data-mono": ["Geist Mono", "monospace"],
+                        "body-md": ["Geist", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-lg": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "headline-sm": ["18px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "data-mono": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background antialiased min-h-screen font-body-md">
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-screen w-[280px] z-40 hidden md:flex flex-col p-4 bg-surface dark:bg-inverse-surface border-r border-outline-variant dark:border-outline">
+<div class="mb-8 px-4 flex flex-col gap-1">
+<span class="text-headline-sm font-headline-sm font-bold text-primary dark:text-inverse-primary">SPI DV Dashboard</span>
+<span class="text-label-md font-label-md text-on-surface-variant">Pakistan Economic Index</span>
+</div>
+<div class="flex flex-col gap-2">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-lg transition-colors hover:bg-surface-container-highest dark:hover:bg-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="text-label-md font-label-md">Data Overview</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-lg transition-colors hover:bg-surface-container-highest dark:hover:bg-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="tune">tune</span>
+<span class="text-label-md font-label-md">Preprocessing</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-lg font-bold scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="science">science</span>
+<span class="text-label-md font-label-md">Statistical Tests</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-lg transition-colors hover:bg-surface-container-highest dark:hover:bg-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="compare_arrows">compare_arrows</span>
+<span class="text-label-md font-label-md">Model Comparison</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-lg transition-colors hover:bg-surface-container-highest dark:hover:bg-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="error_outline">error_outline</span>
+<span class="text-label-md font-label-md">Error Analysis</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-lg transition-colors hover:bg-surface-container-highest dark:hover:bg-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="verified">verified</span>
+<span class="text-label-md font-label-md">Final Model</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Area -->
+<div class="ml-0 md:ml-[280px] min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center w-full px-margin-desktop h-16 sticky top-0 z-50 bg-white dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<div class="flex items-center">
+<h1 class="text-headline-md font-headline-md font-black text-on-surface dark:text-inverse-on-surface">SPI Analytics</h1>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="filter_list">filter_list</span>
+</button>
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="calendar_today">calendar_today</span>
+</button>
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+<button class="text-label-sm font-label-sm font-bold px-4 py-2 bg-surface-container hover:bg-surface-container-high rounded-lg transition-colors">
+                    Dark Mode
+                </button>
+<div class="w-8 h-8 rounded-full bg-surface-container-high overflow-hidden border border-outline-variant">
+<!-- Placeholder for User Profile -->
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A close up portrait of a professional individual looking directly at the camera. The lighting is soft and even, highlighting their features. The background is a blurred, light gray office setting. The overall mood is confident and approachable, fitting for a modern corporate environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0zdT-yfD_yaU5VGQaekK7QT_IvGJXmm_h7K6E8w76DcoCoK8IylGadqME7NiLBlCAGDYhl1TUS_SRZDfwJv-kWn6ZyOwjfLHk2wTmP4SLl2ZittyF4YG4a_vixm53L2Xw3I4QJWMclHD1Uw2ENBdGkiapdI77-dhpKmP3SuiHA91Zg4pqG-RiYWXIFHhZlhiyM-YogDGH5ywJtQP5AF2dYNRwUeKba5q-OZ-rHGdX31u6BFP26IUTcQrU70U2bn74lr8aCGiQOqou"/>
+</div>
+</div>
+</header>
+<!-- Canvas -->
+<main class="flex-1 p-margin-desktop bg-background">
+<div class="max-w-container-max mx-auto">
+<header class="mb-stack-lg">
+<h2 class="text-headline-lg font-headline-lg text-primary mb-stack-xs">Statistical Tests</h2>
+<p class="text-body-lg font-body-lg text-on-surface-variant max-w-3xl">Comprehensive analysis of series stationarity and distributional properties to inform model selection and preprocessing requirements.</p>
+</header>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Normality Tests Bento Card -->
+<div class="col-span-1 md:col-span-4 bg-white border border-outline-variant rounded-xl p-6 flex flex-col">
+<div class="flex justify-between items-start mb-stack-md">
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface flex items-center gap-2">
+                                    Normality Assessment
+                                    <button class="text-outline hover:text-primary transition-colors" title="Why this test?">
+<span class="material-symbols-outlined text-[18px]" data-icon="info">info</span>
+</button>
+</h3>
+<p class="text-label-md font-label-md text-on-surface-variant mt-1">Checking Gaussian distribution assumptions</p>
+</div>
+</div>
+<div class="space-y-stack-md flex-1">
+<div class="p-4 bg-surface rounded-lg border border-outline-variant/50">
+<div class="flex justify-between items-center mb-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase">Shapiro-Wilk</span>
+<span class="px-2 py-1 bg-error-container text-on-error-container text-[10px] font-bold rounded uppercase tracking-wider">Fail</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="text-headline-md font-headline-md font-data-mono text-primary">0.042</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">p-value</span>
+</div>
+</div>
+<div class="p-4 bg-surface rounded-lg border border-outline-variant/50">
+<div class="flex justify-between items-center mb-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase">D'Agostino's K-squared</span>
+<span class="px-2 py-1 bg-error-container text-on-error-container text-[10px] font-bold rounded uppercase tracking-wider">Fail</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="text-headline-md font-headline-md font-data-mono text-primary">0.038</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">p-value</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Q-Q Plot Card -->
+<div class="col-span-1 md:col-span-8 bg-white border border-outline-variant rounded-xl p-6 flex flex-col">
+<div class="flex justify-between items-start mb-stack-md">
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface">Q-Q Plot</h3>
+<p class="text-label-md font-label-md text-on-surface-variant mt-1">Visual normality diagnostic</p>
+</div>
+</div>
+<div class="flex-1 bg-surface border border-outline-variant/30 rounded-lg flex items-center justify-center min-h-[240px] relative overflow-hidden">
+<!-- Simulated Q-Q Plot using CSS for visual representation without JS -->
+<div class="absolute inset-0 p-8 flex items-end justify-start">
+<!-- Reference Line -->
+<div class="absolute w-full h-[1px] bg-error origin-bottom-left transform -rotate-45 bottom-8 left-8" style="width: calc(100% - 4rem);"></div>
+<!-- Scatter Points (Simulated deviation from normal) -->
+<div class="absolute w-2 h-2 rounded-full bg-secondary bottom-[10%] left-[10%]"></div>
+<div class="absolute w-2 h-2 rounded-full bg-secondary bottom-[15%] left-[18%]"></div>
+<div class="absolute w-2 h-2 rounded-full bg-secondary bottom-[22%] left-[25%]"></div>
+<div class="absolute w-2 h-2 rounded-full bg-secondary bottom-[30%] left-[32%]"></div>
+<div class="absolute w-2 h-2 rounded-full bg-secondary bottom-[40%] left-[40%]"></div>
+<div class="absolute w-2 h-2 rounded-full bg-secondary bottom-[48%] left-[50%]"></div>
+<div class="absolute w-2 h-2 rounded-full bg-secondary bottom-[55%] left-[58%]"></div>
+<div class="absolute w-2 h-2 rounded-full bg-secondary bottom-[60%] left-[68%]"></div>
+<div class="absolute w-2 h-2 rounded-full bg-secondary bottom-[70%] left-[75%]"></div>
+<div class="absolute w-2 h-2 rounded-full bg-secondary bottom-[85%] left-[85%]"></div>
+<div class="absolute w-2 h-2 rounded-full bg-secondary bottom-[95%] left-[92%]"></div>
+<!-- Axes -->
+<div class="absolute left-8 top-8 bottom-8 w-[1px] bg-outline-variant"></div>
+<div class="absolute left-8 bottom-8 right-8 h-[1px] bg-outline-variant"></div>
+<span class="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] text-on-surface-variant font-label-sm">Theoretical Quantiles</span>
+<span class="absolute left-2 top-1/2 -translate-y-1/2 -rotate-90 text-[10px] text-on-surface-variant font-label-sm whitespace-nowrap">Sample Quantiles</span>
+</div>
+</div>
+</div>
+<!-- Stationarity Table -->
+<div class="col-span-1 md:col-span-12 bg-white border border-outline-variant rounded-xl overflow-hidden">
+<div class="p-6 border-b border-outline-variant flex justify-between items-center">
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface flex items-center gap-2">
+                                    Stationarity Analysis
+                                    <button class="text-outline hover:text-primary transition-colors" title="Why this test?">
+<span class="material-symbols-outlined text-[18px]" data-icon="info">info</span>
+</button>
+</h3>
+<p class="text-label-md font-label-md text-on-surface-variant mt-1">Augmented Dickey-Fuller (ADF) Test Results</p>
+</div>
+<span class="px-3 py-1 bg-surface-container-high text-on-surface text-label-sm font-label-sm rounded-full">Lag: 4 (AIC)</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface border-b border-outline-variant text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
+<th class="py-4 px-6 font-semibold">Metric</th>
+<th class="py-4 px-6 font-semibold text-right">Value</th>
+<th class="py-4 px-6 font-semibold text-right">Critical Value (1%)</th>
+<th class="py-4 px-6 font-semibold text-right">Critical Value (5%)</th>
+<th class="py-4 px-6 font-semibold text-right">Critical Value (10%)</th>
+<th class="py-4 px-6 font-semibold pl-8">Conclusion</th>
+</tr>
+</thead>
+<tbody class="text-body-sm font-body-sm text-on-surface">
+<tr class="border-b border-outline-variant/30 hover:bg-surface-container-low transition-colors">
+<td class="py-4 px-6 font-medium">ADF Statistic</td>
+<td class="py-4 px-6 text-right font-data-mono">-2.450</td>
+<td class="py-4 px-6 text-right font-data-mono text-outline">-3.432</td>
+<td class="py-4 px-6 text-right font-data-mono text-outline">-2.862</td>
+<td class="py-4 px-6 text-right font-data-mono text-outline">-2.567</td>
+<td class="py-4 px-6 pl-8" rowspan="2">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 bg-surface-container rounded-lg border border-outline-variant/50">
+<span class="material-symbols-outlined text-outline text-[16px]" data-icon="warning">warning</span>
+<span class="font-semibold text-on-surface">Non-stationary</span>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-4 px-6 font-medium">p-value</td>
+<td class="py-4 px-6 text-right font-data-mono">0.120</td>
+<td class="py-4 px-6 text-right text-outline text-label-sm font-label-sm" colspan="3">Threshold: &lt; 0.05</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- ACF / PACF Charts -->
+<div class="col-span-1 md:col-span-12 grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- ACF -->
+<div class="bg-white border border-outline-variant rounded-xl p-6 flex flex-col">
+<div class="flex justify-between items-start mb-stack-md">
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface flex items-center gap-2">
+                                        Autocorrelation Function (ACF)
+                                        <button class="text-outline hover:text-primary transition-colors" title="Why this test?">
+<span class="material-symbols-outlined text-[18px]" data-icon="info">info</span>
+</button>
+</h3>
+</div>
+</div>
+<div class="flex-1 bg-surface border border-outline-variant/30 rounded-lg p-4 min-h-[200px] flex items-end gap-1 relative">
+<!-- Significance bounds -->
+<div class="absolute top-[30%] left-4 right-4 h-[1px] bg-secondary border-t border-dashed border-secondary/50"></div>
+<div class="absolute top-[70%] left-4 right-4 h-[1px] bg-secondary border-t border-dashed border-secondary/50"></div>
+<div class="absolute top-1/2 left-4 right-4 h-[1px] bg-outline-variant"></div>
+<!-- Bars -->
+<div class="w-full h-full flex items-end justify-between px-2 pb-4 relative z-10">
+<div class="w-2 bg-primary h-[90%] mx-auto"></div>
+<div class="w-2 bg-primary h-[70%] mx-auto"></div>
+<div class="w-2 bg-primary h-[55%] mx-auto"></div>
+<div class="w-2 bg-primary h-[40%] mx-auto"></div>
+<div class="w-2 bg-primary h-[35%] mx-auto"></div>
+<div class="w-2 bg-primary h-[20%] mx-auto"></div>
+<div class="w-2 bg-outline h-[10%] mx-auto"></div>
+<div class="w-2 bg-outline h-[5%] mx-auto"></div>
+<div class="w-2 bg-outline h-[8%] mx-auto"></div>
+<div class="w-2 bg-outline h-[12%] mx-auto"></div>
+<div class="w-2 bg-outline h-[5%] mx-auto"></div>
+<div class="w-2 bg-outline h-[2%] mx-auto"></div>
+</div>
+</div>
+</div>
+<!-- PACF -->
+<div class="bg-white border border-outline-variant rounded-xl p-6 flex flex-col">
+<div class="flex justify-between items-start mb-stack-md">
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface flex items-center gap-2">
+                                        Partial Autocorrelation (PACF)
+                                        <button class="text-outline hover:text-primary transition-colors" title="Why this test?">
+<span class="material-symbols-outlined text-[18px]" data-icon="info">info</span>
+</button>
+</h3>
+</div>
+</div>
+<div class="flex-1 bg-surface border border-outline-variant/30 rounded-lg p-4 min-h-[200px] flex items-end gap-1 relative">
+<!-- Significance bounds -->
+<div class="absolute top-[30%] left-4 right-4 h-[1px] bg-secondary border-t border-dashed border-secondary/50"></div>
+<div class="absolute top-[70%] left-4 right-4 h-[1px] bg-secondary border-t border-dashed border-secondary/50"></div>
+<div class="absolute top-1/2 left-4 right-4 h-[1px] bg-outline-variant"></div>
+<!-- Bars -->
+<div class="w-full h-full flex items-end justify-between px-2 pb-4 relative z-10">
+<div class="w-2 bg-primary h-[90%] mx-auto"></div>
+<div class="w-2 bg-primary h-[40%] mx-auto"></div>
+<div class="w-2 bg-outline h-[15%] mx-auto"></div>
+<div class="w-2 bg-outline h-[5%] mx-auto mb-[-5%]"></div> <!-- Negative value simulation -->
+<div class="w-2 bg-outline h-[8%] mx-auto"></div>
+<div class="w-2 bg-outline h-[10%] mx-auto mb-[-10%]"></div>
+<div class="w-2 bg-outline h-[5%] mx-auto"></div>
+<div class="w-2 bg-outline h-[2%] mx-auto"></div>
+<div class="w-2 bg-outline h-[4%] mx-auto mb-[-4%]"></div>
+<div class="w-2 bg-outline h-[6%] mx-auto"></div>
+<div class="w-2 bg-outline h-[3%] mx-auto"></div>
+<div class="w-2 bg-outline h-[1%] mx-auto"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

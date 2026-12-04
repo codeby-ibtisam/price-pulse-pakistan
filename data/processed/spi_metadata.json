@@ -1,0 +1,296 @@
+{
+  "commodities": [
+    {
+      "sl_no": 1,
+      "description": "Wheat Flour Bag",
+      "unit": "20 Kg"
+    },
+    {
+      "sl_no": 2,
+      "description": "Rice Basmati Broken (Average Quality)",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 3,
+      "description": "Rice IRRI-6/9 (Sindh/Punjab)",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 4,
+      "description": "Bread plain (Small Size)",
+      "unit": "Each"
+    },
+    {
+      "sl_no": 5,
+      "description": "Beef with Bone (Average Quality)",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 6,
+      "description": "Mutton (Average Quality)",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 7,
+      "description": "Chicken Farm Broiler (Live)",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 8,
+      "description": "Milk fresh (Un-boiled)",
+      "unit": "1 Ltr"
+    },
+    {
+      "sl_no": 9,
+      "description": "Curd (Dahi) Loose",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 10,
+      "description": "Powdered Milk NIDO 390 gm Polybag",
+      "unit": "Each"
+    },
+    {
+      "sl_no": 11,
+      "description": "Eggs Hen (Farm)",
+      "unit": "1 Dozen"
+    },
+    {
+      "sl_no": 12,
+      "description": "Mustard Oil (Average Quality)",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 13,
+      "description": "Cooking Oil DALDA or Other Similar Brand (SN), 5 Litre Tin",
+      "unit": "Each"
+    },
+    {
+      "sl_no": 14,
+      "description": "Vegetable Ghee DALDA/HABIB 2.5 kg Tin",
+      "unit": "Each"
+    },
+    {
+      "sl_no": 15,
+      "description": "Vegetable Ghee DALDA/HABIB or Other superior Quality 1 kg Pouch",
+      "unit": "Each"
+    },
+    {
+      "sl_no": 16,
+      "description": "Bananas (Kela) Local",
+      "unit": "1 Dozen"
+    },
+    {
+      "sl_no": 17,
+      "description": "Pulse Masoor (Washed)",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 18,
+      "description": "Pulse Moong (Washed)",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 19,
+      "description": "Pulse Mash (Washed)",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 20,
+      "description": "Pulse Gram",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 21,
+      "description": "Potatoes",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 22,
+      "description": "Onions",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 23,
+      "description": "Tomatoes",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 24,
+      "description": "Sugar Refined",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 25,
+      "description": "Gur (Average Quality)",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 26,
+      "description": "Salt Powdered (NATIONAL/SHAN) 800 gm Packet",
+      "unit": "Each"
+    },
+    {
+      "sl_no": 27,
+      "description": "Chilies Powder NATIONAL 200 gm Packet",
+      "unit": "Each"
+    },
+    {
+      "sl_no": 28,
+      "description": "Garlic (Lehsun)",
+      "unit": "1 Kg"
+    },
+    {
+      "sl_no": 29,
+      "description": "Tea Lipton Yellow Label 190 gm Packet",
+      "unit": "Each"
+    },
+    {
+      "sl_no": 30,
+      "description": "Cooked Beef at Average Hotel",
+      "unit": "Per Plate"
+    },
+    {
+      "sl_no": 31,
+      "description": "Cooked Daal at Average Hotel",
+      "unit": "Per Plate"
+    },
+    {
+      "sl_no": 32,
+      "description": "Tea Prepared Ordinary",
+      "unit": "Per Cup"
+    },
+    {
+      "sl_no": 33,
+      "description": "Cigarettes Capstan 20'S Packet",
+      "unit": "Each"
+    },
+    {
+      "sl_no": 34,
+      "description": "Long Cloth 57\" Gul Ahmed/Al Karam",
+      "unit": "1 mtr"
+    },
+    {
+      "sl_no": 35,
+      "description": "Shirting (Average Quality)",
+      "unit": "1 mtr"
+    },
+    {
+      "sl_no": 36,
+      "description": "Lawn Printed Gul Ahmed/Al Karam",
+      "unit": "1 mtr"
+    },
+    {
+      "sl_no": 37,
+      "description": "Georgette (Average Quality)",
+      "unit": "1 mtr"
+    },
+    {
+      "sl_no": 38,
+      "description": "Gents Sandal Bata",
+      "unit": "Pair"
+    },
+    {
+      "sl_no": 39,
+      "description": "Gents Sponge Chappal Bata",
+      "unit": "Pair"
+    },
+    {
+      "sl_no": 40,
+      "description": "Ladies Sandal Bata",
+      "unit": "Pair"
+    },
+    {
+      "sl_no": 41,
+      "description": "Electricity Charges for Q1*",
+      "unit": "Per Unit"
+    },
+    {
+      "sl_no": 42,
+      "description": "Gas Charges for Q1",
+      "unit": "MMBTU"
+    },
+    {
+      "sl_no": 43,
+      "description": "Firewood Whole",
+      "unit": "40 Kg"
+    },
+    {
+      "sl_no": 44,
+      "description": "Energy Saver Philips 14 Watt",
+      "unit": "Each"
+    },
+    {
+      "sl_no": 45,
+      "description": "Sufi Washing Soap 250 gm Cake",
+      "unit": "Each"
+    },
+    {
+      "sl_no": 46,
+      "description": "Match Box",
+      "unit": "Each"
+    },
+    {
+      "sl_no": 47,
+      "description": "Petrol Super",
+      "unit": "Per Litre"
+    },
+    {
+      "sl_no": 48,
+      "description": "Hi-Speed Diesel",
+      "unit": "Per Litre"
+    },
+    {
+      "sl_no": 49,
+      "description": "LPG 11.67 kg Cylinder",
+      "unit": "Each"
+    },
+    {
+      "sl_no": 50,
+      "description": "Telephone Call Charges",
+      "unit": "Per Minute"
+    },
+    {
+      "sl_no": 51,
+      "description": "Toilet Soap LIFEBUOY 115 gm",
+      "unit": "Each"
+    }
+  ],
+  "cities": [
+    "Islamabad",
+    "Rawalpindi",
+    "Gujranwala",
+    "Sialkot",
+    "Lahore",
+    "Faisalabad",
+    "Sargodha",
+    "Multan",
+    "Bahawalpur",
+    "Karachi",
+    "Hyderabad",
+    "Sukkur",
+    "Larkana",
+    "Peshawar",
+    "Bannu",
+    "Quetta",
+    "Khuzdar"
+  ],
+  "weeks": [
+    "2025-10-23",
+    "2025-10-30",
+    "2025-12-11",
+    "2025-12-24",
+    "2026-02-04",
+    "2026-02-26",
+    "2026-03-11",
+    "2026-03-18",
+    "2026-03-26",
+    "2026-04-02",
+    "2026-04-09",
+    "2026-04-16",
+    "2026-04-23",
+    "2026-04-30",
+    "2026-05-07",
+    "2026-05-14"
+  ]
+}

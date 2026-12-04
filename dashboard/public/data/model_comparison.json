@@ -1,0 +1,68 @@
+{
+  "Ridge": {
+    "MAE": 37.6244,
+    "RMSE": 114.8691,
+    "MAPE": 20.73,
+    "R2": 0.9851,
+    "TrainMAE": 20.8202,
+    "TrainTestRatio": 1.8071,
+    "ResidualStd": 114.8686,
+    "ResidualHealth": "Moderate",
+    "OverfitRisk": "Moderate"
+  },
+  "Lasso": {
+    "MAE": 25.6951,
+    "RMSE": 102.7009,
+    "MAPE": 11.2601,
+    "R2": 0.9881,
+    "TrainMAE": 17.9524,
+    "TrainTestRatio": 1.4313,
+    "ResidualStd": 102.4374,
+    "ResidualHealth": "Moderate",
+    "OverfitRisk": "Moderate"
+  },
+  "XGBoost": {
+    "MAE": 26.1962,
+    "RMSE": 79.4802,
+    "MAPE": 22.6954,
+    "R2": 0.9929,
+    "TrainMAE": 16.4976,
+    "TrainTestRatio": 1.5879,
+    "ResidualStd": 78.069,
+    "ResidualHealth": "Moderate",
+    "OverfitRisk": "Moderate"
+  },
+  "Random Forest": {
+    "MAE": 30.8634,
+    "RMSE": 63.7346,
+    "MAPE": 88.235,
+    "R2": 0.9954,
+    "TrainMAE": 31.7285,
+    "TrainTestRatio": 0.9727,
+    "ResidualStd": 63.1509,
+    "ResidualHealth": "Good",
+    "OverfitRisk": "Low"
+  },
+  "SARIMAX": {
+    "MAE": 28.8137,
+    "RMSE": 145.7753,
+    "MAPE": 16.6534,
+    "R2": 0.9761,
+    "TrainMAE": 15.9058,
+    "TrainTestRatio": 1.8115,
+    "ResidualStd": 145.1632,
+    "ResidualHealth": "Poor",
+    "OverfitRisk": "Moderate"
+  },
+  "Prophet": {
+    "MAE": 29.8564,
+    "RMSE": 127.5575,
+    "MAPE": 4.1243,
+    "R2": 0.9817,
+    "TrainMAE": 11.2947,
+    "TrainTestRatio": 2.6434,
+    "ResidualStd": 126.2953,
+    "ResidualHealth": "Moderate",
+    "OverfitRisk": "High"
+  }
+}
