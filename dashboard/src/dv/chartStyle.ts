@@ -110,10 +110,10 @@ export function fmtDate(iso: string, withYear = true): string {
   return `${d} ${MONTHS[m - 1]}${withYear ? ` ${y}` : ''}`
 }
 
-/** Timestamp (ms) -> "Mar 26" style axis tick. */
+/** Timestamp (ms) -> "Mar 2026" style axis tick. */
 export function fmtDateTick(ms: number): string {
   const dt = new Date(ms)
-  return `${MONTHS[dt.getUTCMonth()]} ${String(dt.getUTCFullYear()).slice(2)}`
+  return `${MONTHS[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`
 }
 
 export function toMs(iso: string): number {

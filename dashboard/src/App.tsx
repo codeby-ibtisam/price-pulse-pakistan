@@ -7,10 +7,12 @@ import ModelComparisonPanel from './panels/ModelComparisonPanel'
 import ErrorAnalysisPanel from './panels/ErrorAnalysisPanel'
 import FinalModelPanel from './panels/FinalModelPanel'
 import ItemsPanel from './panels/ItemsPanel'
+import CitiesPanel from './panels/CitiesPanel'
 import { useDvData } from './dv/loadDv'
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'items', label: 'Items', icon: 'shopping_basket', section: 'Price Pulse' },
+  { id: 'cities', label: 'Cities', icon: 'location_city', section: 'Price Pulse' },
   { id: 'eda', label: 'Data Overview', icon: 'analytics', section: 'Analysis' },
   { id: 'preprocessing', label: 'Preprocessing', icon: 'tune', section: 'Analysis' },
   { id: 'statistical', label: 'Statistical Tests', icon: 'science', section: 'Analysis' },
@@ -154,6 +156,7 @@ export default function App() {
             </p>
           )}
           {dv && activePanel === 'items' && <ItemsPanel dv={dv} />}
+          {dv && activePanel === 'cities' && <CitiesPanel dv={dv} />}
 
           {activePanel === 'eda' && <EDAPanel data={data} />}
           {activePanel === 'preprocessing' && <PreprocessingPanel data={data} />}
