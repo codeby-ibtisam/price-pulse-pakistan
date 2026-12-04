@@ -204,7 +204,7 @@ beforehand that all three answers can be read directly from the dashboard.
 Over 23 Oct 2025 to 14 May 2026 the price level of the 51 SPI items rose by about 3%. This modest overall change
 hides large opposite moves: energy and fuel rose by more than a third, while vegetables such as tomatoes and potatoes
 became much cheaper. Where people live also matters: Islamabad is about 12% dearer than the national level and
-Sukkur 8% cheaper, and this ranking hardly changes from week to week. Black-and-white charts with titles that state
+Sukkur 8% cheaper, and this ranking hardly changes from week to week. Clear charts, coloured on screen but readable in black and white, with titles that state
 the finding make these patterns readable without any knowledge of the underlying tables.
 
 ## References
