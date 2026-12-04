@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import RankedBars, { RankedRow } from '../dv/RankedBars'
-import { fmtDate, fmtPct, fmtPkr, pctChange } from '../dv/chartStyle'
+import { fmtDate, fmtPct, fmtPkr, pctChange, perUnit } from '../dv/chartStyle'
 import { DvData, itemMap } from '../dv/loadDv'
 
 const ALL = 'all'
@@ -37,7 +37,7 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
           return {
             name: it.short_name,
             value: pctChange(pa, pb),
-            details: [`${fmtPkr(pa, 2)} → ${fmtPkr(pb, 2)} per ${it.unit}`],
+            details: [`${fmtPkr(pa, 2)} → ${fmtPkr(pb, 2)} ${perUnit(it.unit)}`],
           }
         })
         .flatMap(r => (r.value === null ? [] : [{ ...r, value: Math.round(r.value * 10) / 10 }]))

@@ -131,6 +131,14 @@ export function fmtPkr(v: number | null | undefined, digits = 0): string {
   return `PKR ${v.toLocaleString('en-PK', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
 }
 
+/** PBS unit -> "per 1 kg", "per litre", "each", "per pair". */
+export function perUnit(unit: string): string {
+  const u = unit.trim()
+  if (/^each$/i.test(u)) return 'each'
+  if (/^per /i.test(u)) return u.toLowerCase()
+  return `per ${u.replace(/\bKg\b/, 'kg').replace(/\bLtr\b/, 'litre').replace(/\bmtr\b/, 'metre').replace(/\b(Pair|Dozen)\b/, s => s.toLowerCase())}`
+}
+
 /** % change from a to b, or null if either is missing. */
 export function pctChange(a: number | null, b: number | null): number | null {
   if (a === null || b === null || a === 0) return null

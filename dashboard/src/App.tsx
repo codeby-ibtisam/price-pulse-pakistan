@@ -9,12 +9,16 @@ import FinalModelPanel from './panels/FinalModelPanel'
 import ItemsPanel from './panels/ItemsPanel'
 import CitiesPanel from './panels/CitiesPanel'
 import BigPicturePanel from './panels/BigPicturePanel'
+import OverviewPanel from './panels/OverviewPanel'
+import AboutDataPanel from './panels/AboutDataPanel'
 import { useDvData } from './dv/loadDv'
 
 const NAV_ITEMS: NavItem[] = [
+  { id: 'overview', label: 'Overview', icon: 'dashboard', section: 'Price Pulse' },
   { id: 'items', label: 'Items', icon: 'shopping_basket', section: 'Price Pulse' },
   { id: 'cities', label: 'Cities', icon: 'location_city', section: 'Price Pulse' },
   { id: 'big-picture', label: 'Big picture', icon: 'show_chart', section: 'Price Pulse' },
+  { id: 'about', label: 'About the data', icon: 'info', section: 'Price Pulse' },
   { id: 'eda', label: 'Data Overview', icon: 'analytics', section: 'Analysis' },
   { id: 'preprocessing', label: 'Preprocessing', icon: 'tune', section: 'Analysis' },
   { id: 'statistical', label: 'Statistical Tests', icon: 'science', section: 'Analysis' },
@@ -78,8 +82,8 @@ export default function App() {
             <span className="material-symbols-outlined text-on-primary text-[20px]">monitoring</span>
           </div>
           <div>
-            <h1 className="text-headline-sm font-semibold text-primary">SPI DV Dashboard</h1>
-            <p className="text-label-sm text-on-surface-variant">Pakistan Economic Index</p>
+            <h1 className="text-headline-sm font-semibold text-primary">Price Pulse Pakistan</h1>
+            <p className="text-label-sm text-on-surface-variant">PBS weekly SPI, made readable</p>
           </div>
         </div>
 
@@ -118,8 +122,8 @@ export default function App() {
               <span className="material-symbols-outlined text-[16px]">person</span>
             </div>
             <div>
-              <p className="text-label-sm text-on-surface font-semibold">Data Science Team</p>
-              <p className="text-[10px] text-on-surface-variant">SPI Analytics Project</p>
+              <p className="text-label-sm text-on-surface font-semibold">Ali, Ibtisam, Manaal</p>
+              <p className="text-[12px] text-on-surface-variant">Air University, Islamabad</p>
             </div>
           </div>
         </div>
@@ -137,7 +141,7 @@ export default function App() {
             >
               <span className="material-symbols-outlined">menu</span>
             </button>
-            <span className="text-headline-md font-black text-on-surface hidden md:block">SPI Analytics</span>
+            <span className="text-headline-md font-black text-on-surface hidden md:block">Price Pulse Pakistan</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-label-sm text-on-surface-variant bg-surface-container px-3 py-1.5 rounded-full">
@@ -157,9 +161,11 @@ export default function App() {
               {dvError ? `Chart data could not be loaded: ${dvError}` : 'Loading chart data…'}
             </p>
           )}
+          {dv && activePanel === 'overview' && <OverviewPanel dv={dv} onOpen={setActivePanel} />}
           {dv && activePanel === 'items' && <ItemsPanel dv={dv} />}
           {dv && activePanel === 'cities' && <CitiesPanel dv={dv} />}
           {dv && activePanel === 'big-picture' && <BigPicturePanel dv={dv} />}
+          {dv && activePanel === 'about' && <AboutDataPanel dv={dv} />}
 
           {activePanel === 'eda' && <EDAPanel data={data} />}
           {activePanel === 'preprocessing' && <PreprocessingPanel data={data} />}

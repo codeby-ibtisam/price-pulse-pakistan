@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import DateHeatmap, { HeatRow } from '../dv/DateHeatmap'
 import DotPlot, { DotRow } from '../dv/DotPlot'
-import { fmtDate, fmtPkr } from '../dv/chartStyle'
+import { fmtDate, fmtPkr, perUnit } from '../dv/chartStyle'
 import { DvData, itemMap } from '../dv/loadDv'
 
 const NATIONAL = 100
@@ -137,7 +137,7 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
       >
         <DotPlot
           rows={v3Rows}
-          xLabel={`Price (PKR per ${item.unit})`}
+          xLabel={`Price (PKR, ${perUnit(item.unit)})`}
           formatValue={v => fmtPkr(v, 2)}
           reference={national ? { value: national, label: 'National' } : undefined}
         />
