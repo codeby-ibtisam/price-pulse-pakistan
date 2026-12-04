@@ -5,7 +5,9 @@
 - **Project:** Price Pulse Pakistan, a Data Visualization (DV) project on the PBS Weekly SPI.
 - **Group:** Ali Asghar (242861), Ibtisam Imtiaz (242868), Manaal Jawwad (242849).
 - **Proposal:** written — see `docs/DV_PROPOSAL.md`.
-- **Plan:** 8 visualizations and dashboard pages listed in `docs/DV_PLAN.md`. **None implemented yet.**
+- **Plan:** 8 visualizations and dashboard pages listed in `docs/DV_PLAN.md`. **Tasks 1–9 done (4 Dec 2026)**:
+  all 8 charts on 5 pages (Overview, Items, Cities, Big picture, About the data), black-and-white check in
+  `docs/BW_CHECK.md`, report draft in `docs/DV_REPORT.md`, chart PNGs in `outputs/figures/dv/`.
 - **Design rules:** black-and-white chart rules in `docs/DV_DESIGN_GUIDE.md`.
 
 ### What is already in place
@@ -18,8 +20,13 @@
 
 ### Exact Next Step on Resume
 
-Follow `docs/DV_PLAN.md` from Task 1 (item groups table). Do not start building charts until the plan
-is approved by the group.
+1. Run the user test with 3 people (`docs/USER_TEST.md`), fix what they trip on, add results to the report.
+2. Deploy `dashboard/` on Vercel (steps in `README.md`) and put the live link in `README.md`.
+3. Turn `docs/DV_REPORT.md` into Word/PDF and make the presentation.
+
+Chart data: `python scripts/make_item_groups.py` then `python -m src.dv_data`. Chart PNGs for the report:
+serve the built dashboard on port 4173 (`npx vite preview --port 4173`) and run
+`python scripts/export_dv_figures.py outputs/figures/dv`.
 
 ---
 

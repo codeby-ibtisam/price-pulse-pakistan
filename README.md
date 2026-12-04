@@ -21,7 +21,7 @@ questions: what got more expensive, where, and when.
 
 **What the data already shows (Oct 2025 – May 2026):**
 
-- The average price of the 51 items rose by **8.7%** in seven months
+- The price level of the 51 items rose by **3.3%** in seven months (each item weighted equally); energy and fuel rose **37.7%** while food fell **3.3%**
 - Petrol, LPG, electricity and diesel rose by **more than 50%**; tomatoes fell by **81%**
 - A 20 kg bag of wheat flour cost **Rs 2,667 in Peshawar** but **Rs 2,100 in Sargodha** (27% more)
 
@@ -32,6 +32,9 @@ questions: what got more expensive, where, and when.
 | [`docs/DV_PROPOSAL.md`](docs/DV_PROPOSAL.md) | Full project proposal |
 | [`docs/DV_PLAN.md`](docs/DV_PLAN.md) | The 8 planned visualizations, dashboard pages and task list |
 | [`docs/DV_DESIGN_GUIDE.md`](docs/DV_DESIGN_GUIDE.md) | Black-and-white chart rules |
+| [`docs/DV_REPORT.md`](docs/DV_REPORT.md) | Project report draft: the 8 charts with written observations |
+| [`docs/BW_CHECK.md`](docs/BW_CHECK.md) | Black-and-white check of every chart |
+| [`docs/USER_TEST.md`](docs/USER_TEST.md) | User test sheet (3 participants) |
 | [`CLAUDE.md`](CLAUDE.md) | Project rules and data facts |
 
 ## Data
@@ -41,7 +44,9 @@ questions: what got more expensive, where, and when.
 | `data/spi_master_commodities.csv` | 816 rows: 51 items × 16 weekly releases, prices in 17 cities (PKR) |
 | `data/processed/spi_weekly_index.csv` | Mean national price of the 51 items for each release |
 | `data/processed/spi_metadata.json` | Item names and units |
-| `dashboard/public/data/*.json` | Chart-ready files for the dashboard |
+| `data/processed/item_groups.csv` | Group and short display name for each of the 51 items |
+| `dashboard/public/data/dv/*.json` | Chart files for the DV pages, made by `python -m src.dv_data` |
+| `dashboard/public/data/*.json` | Chart files for the model-analysis panels |
 
 Source: [Pakistan Bureau of Statistics, weekly SPI](https://www.pbs.gov.pk/price-statistics/).
 Zero prices mean the item was not sold in that city that week.
@@ -69,6 +74,24 @@ npm run dev
 
 Then open http://localhost:5173.
 
+To rebuild the chart data after changing the CSV:
+
+```bash
+python scripts/make_item_groups.py
+python -m src.dv_data
+python -m pytest tests/test_item_groups.py tests/test_dv_data.py
+```
+
+## Deploy (Vercel)
+
+1. Sign in at https://vercel.com with GitHub and choose **Add New → Project**.
+2. Import `codeby-ibtisam/price-pulse-pakistan`.
+3. Set **Root Directory** to `dashboard`. Vercel detects Vite; keep the build command `npm run build` and the
+   output directory `dist`.
+4. Click **Deploy**. Every push to `main` then redeploys automatically.
+
+Live link: *add here after the first deploy.*
+
 ## Status
 
 | Part | Status |
@@ -77,6 +100,9 @@ Then open http://localhost:5173.
 | Analysis notebook (EDA, statistical tests) | Done |
 | Dashboard setup | Done |
 | Proposal | Done |
-| DV pages and charts from `docs/DV_PLAN.md` | Planned |
-| Black-and-white check and user testing | Planned |
-| Report and presentation | Planned |
+| DV pages and charts from `docs/DV_PLAN.md` (V1–V8, 5 pages) | Done |
+| Black-and-white check | Done (`docs/BW_CHECK.md`) |
+| User test with 3 people | Sheet ready; test to be run |
+| Deploy to Vercel | Build ready; deploy from Vercel account |
+| Report | Draft in `docs/DV_REPORT.md` |
+| Presentation | To do |

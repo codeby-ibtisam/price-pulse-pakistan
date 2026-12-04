@@ -1,7 +1,7 @@
 # DV Plan — Visualizations and Dashboard Pages
 
 This is the build plan for the Price Pulse Pakistan DV project. It follows `docs/DV_PROPOSAL.md` (Table 3).
-**Nothing in this file is implemented yet.** Every chart must follow `docs/DV_DESIGN_GUIDE.md`.
+Tasks 1–9 are implemented (Dec 2026); see the task list for status. Every chart must follow `docs/DV_DESIGN_GUIDE.md`.
 
 Data source for every chart: `data/spi_master_commodities.csv` (816 rows: 51 items × 16 weeks, 17 city columns).
 Each chart gets one small pre-computed JSON file in `dashboard/public/data/dv/`, made by a Python script.
@@ -12,14 +12,14 @@ Each chart gets one small pre-computed JSON file in `dashboard/public/data/dv/`,
 
 | # | Question | Chart | Data it needs | Page | Status |
 | --- | --- | --- | --- | --- | --- |
-| V1 | Which essentials became more expensive or cheaper? | Diverging bar chart of % change between two chosen weeks, sorted | `national_avg` per item per week | Items | Planned |
-| V2 | Is my city more expensive than others? | Dot plot of 17 cities, price relative to national level (= 100) | City prices ÷ national average, mean over items | Cities | Planned |
-| V3 | Where is a chosen item cheapest and dearest? | Sorted dot plot of one item across 17 cities, ends labelled in PKR | City prices for one item, one week | Cities | Planned |
-| V4 | Which prices jump around the most? | Sorted bar chart of average absolute weekly % change | `weekly_pct_change` per item | Items | Planned |
-| V5 | How has the overall price level moved? | Line chart on a real date axis, notes at the biggest jumps | `data/processed/spi_weekly_index.csv` | Big picture | Planned |
-| V6 | Which groups drive the rise? | Small multiples, one line per item group, first week = 100 | Item groups table + `national_avg` | Big picture | Planned |
-| V7 | Do cities in a province move together? | Grey heatmap: cities (grouped by province) × weeks | City price relative to national, per week | Cities | Planned |
-| V8 | How wide is the city price gap per item? | Sorted bar chart of (dearest − cheapest) ÷ cheapest, % | City prices per item, latest week | Items | Planned |
+| V1 | Which essentials became more expensive or cheaper? | Diverging bar chart of % change between two chosen weeks, sorted | `national_avg` per item per week | Items | Done |
+| V2 | Is my city more expensive than others? | Dot plot of 17 cities, price relative to national level (= 100) | City prices ÷ national average, mean over items | Cities | Done |
+| V3 | Where is a chosen item cheapest and dearest? | Sorted dot plot of one item across 17 cities, ends labelled in PKR | City prices for one item, one week | Cities | Done |
+| V4 | Which prices jump around the most? | Sorted bar chart of average absolute weekly % change | `weekly_pct_change` per item | Items | Done |
+| V5 | How has the overall price level moved? | Line chart on a real date axis, notes at the biggest jumps | Equal-weight index of `national_avg` price relatives (see `src/dv_data.py`) | Big picture | Done |
+| V6 | Which groups drive the rise? | Small multiples, one line per item group, first week = 100 | Item groups table + `national_avg` | Big picture | Done |
+| V7 | Do cities in a province move together? | Grey heatmap: cities (grouped by province) × weeks | City price relative to national, per week | Cities | Done |
+| V8 | How wide is the city price gap per item? | Sorted bar chart of (dearest − cheapest) ÷ cheapest, % | City prices per item, latest week | Items | Done |
 
 Two figures in the proposal already show what V3 and V5 will look like
 (`docs/figures/proposal_fig2_wheat_flour_by_city.png`, `docs/figures/proposal_fig1_trend_and_movers.png`).
@@ -39,21 +39,22 @@ are added as new panels in `dashboard/src/panels/`.
 
 ## 3. Task list
 
-- [ ] **Task 1 — Item groups table.** Label each of the 51 items as food, energy and fuel, clothing and footwear, or
+- [x] **Task 1 — Item groups table.** Label each of the 51 items as food, energy and fuel, clothing and footwear, or
       household items. Save as `data/processed/item_groups.csv` (columns: `sl_no`, `description`, `group`, `short_name`).
-- [ ] **Task 2 — Short item names.** Fill `short_name` in the same table, e.g. "Electricity (low-use households)".
-- [ ] **Task 3 — Chart data script.** One Python script that reads the master CSV and writes one JSON per chart
+- [x] **Task 2 — Short item names.** Fill `short_name` in the same table, e.g. "Electricity (low-use households)".
+- [x] **Task 3 — Chart data script.** One Python script that reads the master CSV and writes one JSON per chart
       (V1–V8) into `dashboard/public/data/dv/`. Zero prices become `null`.
-- [ ] **Task 4 — Shared chart style.** One TypeScript file with the greys, line styles, font sizes and axis settings
+- [x] **Task 4 — Shared chart style.** One TypeScript file with the greys, line styles, font sizes and axis settings
       from `docs/DV_DESIGN_GUIDE.md`, used by every chart.
-- [ ] **Task 5 — Items page** (V1, V4, V8).
-- [ ] **Task 6 — Cities page** (V2, V3, V7).
-- [ ] **Task 7 — Big picture page** (V5, V6).
-- [ ] **Task 8 — Overview page and About the data page.**
-- [ ] **Task 9 — Black-and-white check.** Print every page in greyscale; fix anything that relies on colour.
+- [x] **Task 5 — Items page** (V1, V4, V8).
+- [x] **Task 6 — Cities page** (V2, V3, V7).
+- [x] **Task 7 — Big picture page** (V5, V6).
+- [x] **Task 8 — Overview page and About the data page.**
+- [x] **Task 9 — Black-and-white check.** Print every page in greyscale; fix anything that relies on colour.
 - [ ] **Task 10 — User test.** Three people, three tasks each (proposal Section 5.3); note problems and fix them.
+      Test sheet ready in `docs/USER_TEST.md`; the test itself still has to be run.
 - [ ] **Task 11 — Deploy** to Vercel and put the link in `README.md`.
-- [ ] **Task 12 — Report and presentation.**
+- [ ] **Task 12 — Report and presentation.** Report draft in `docs/DV_REPORT.md`; presentation to do.
 
 ## 4. Work division (suggested)
 
