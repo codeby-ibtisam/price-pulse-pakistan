@@ -1,4 +1,9 @@
 export type PanelId =
+  | 'overview'
+  | 'items'
+  | 'cities'
+  | 'big-picture'
+  | 'about'
   | 'eda'
   | 'preprocessing'
   | 'statistical'
@@ -10,6 +15,7 @@ export interface NavItem {
   id: PanelId
   label: string
   icon: string
+  section: 'Price Pulse' | 'Analysis'
 }
 
 export interface ModelMetrics {

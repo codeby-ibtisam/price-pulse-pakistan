@@ -6,18 +6,24 @@ import StatisticalTestsPanel from './panels/StatisticalTestsPanel'
 import ModelComparisonPanel from './panels/ModelComparisonPanel'
 import ErrorAnalysisPanel from './panels/ErrorAnalysisPanel'
 import FinalModelPanel from './panels/FinalModelPanel'
+import ItemsPanel from './panels/ItemsPanel'
+import { useDvData } from './dv/loadDv'
 
 const NAV_ITEMS: NavItem[] = [
-  { id: 'eda', label: 'Data Overview', icon: 'analytics' },
-  { id: 'preprocessing', label: 'Preprocessing', icon: 'tune' },
-  { id: 'statistical', label: 'Statistical Tests', icon: 'science' },
-  { id: 'model-comparison', label: 'Model Comparison', icon: 'compare_arrows' },
-  { id: 'error-analysis', label: 'Error Analysis', icon: 'error_outline' },
-  { id: 'final-model', label: 'Final Model', icon: 'verified' },
+  { id: 'items', label: 'Items', icon: 'shopping_basket', section: 'Price Pulse' },
+  { id: 'eda', label: 'Data Overview', icon: 'analytics', section: 'Analysis' },
+  { id: 'preprocessing', label: 'Preprocessing', icon: 'tune', section: 'Analysis' },
+  { id: 'statistical', label: 'Statistical Tests', icon: 'science', section: 'Analysis' },
+  { id: 'model-comparison', label: 'Model Comparison', icon: 'compare_arrows', section: 'Analysis' },
+  { id: 'error-analysis', label: 'Error Analysis', icon: 'error_outline', section: 'Analysis' },
+  { id: 'final-model', label: 'Final Model', icon: 'verified', section: 'Analysis' },
 ]
+const SECTIONS: NavItem['section'][] = ['Price Pulse', 'Analysis']
+const DV_PANELS: PanelId[] = ['overview', 'items', 'cities', 'big-picture', 'about']
 
 export default function App() {
-  const [activePanel, setActivePanel] = useState<PanelId>('eda')
+  const [activePanel, setActivePanel] = useState<PanelId>(NAV_ITEMS[0].id)
+  const { data: dv, error: dvError } = useDvData()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [data, setData] = useState<DashboardData>({
     modelComparison: null,
@@ -74,8 +80,11 @@ export default function App() {
         </div>
 
         {/* Nav links */}
-        <nav className="flex flex-col gap-1 flex-1">
-          {NAV_ITEMS.map(item => {
+        <nav className="flex flex-col gap-1 flex-1 overflow-y-auto">
+          {SECTIONS.map(section => (
+            <div key={section} className="flex flex-col gap-1 mb-4">
+              <p className="px-4 pb-1 text-label-md uppercase tracking-wide text-on-surface-variant">{section}</p>
+          {NAV_ITEMS.filter(item => item.section === section).map(item => {
             const isActive = item.id === activePanel
             return (
               <button
@@ -94,6 +103,8 @@ export default function App() {
               </button>
             )
           })}
+            </div>
+          ))}
         </nav>
 
         {/* User footer */}
@@ -136,6 +147,13 @@ export default function App() {
           <div className="mb-6">
             <h2 className="text-headline-lg text-primary">{activeNav.label}</h2>
           </div>
+
+          {DV_PANELS.includes(activePanel) && !dv && (
+            <p className="text-body-md text-on-surface-variant">
+              {dvError ? `Chart data could not be loaded: ${dvError}` : 'Loading chart data…'}
+            </p>
+          )}
+          {dv && activePanel === 'items' && <ItemsPanel dv={dv} />}
 
           {activePanel === 'eda' && <EDAPanel data={data} />}
           {activePanel === 'preprocessing' && <PreprocessingPanel data={data} />}
