@@ -93,7 +93,7 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
               <TimeLine
                 series={[{ name: cap(g.group), values: g.index }]}
                 weeks={meta.weeks}
-                yLabel={`Price level (${firstWeek} = 100)`}
+                yLabel="Price level (first = 100)"
                 formatValue={v => v.toFixed(1)}
                 reference={{ value: BASE, label: '100' }}
                 yDomain={yDomain}

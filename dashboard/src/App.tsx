@@ -83,7 +83,7 @@ export default function App() {
           </div>
           <div>
             <h1 className="text-headline-sm font-semibold text-primary">Price Pulse Pakistan</h1>
-            <p className="text-label-sm text-on-surface-variant">PBS weekly SPI, made readable</p>
+            <p className="text-label-md text-on-surface-variant">PBS weekly SPI, made readable</p>
           </div>
         </div>
 
@@ -100,7 +100,7 @@ export default function App() {
                 onClick={() => { setActivePanel(item.id); setSidebarOpen(false) }}
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left w-full transition-all duration-150 text-label-md
                   ${isActive
-                    ? 'bg-secondary-container text-on-secondary-container font-bold scale-[0.98]'
+                    ? 'bg-black text-white font-bold'
                     : 'text-on-surface-variant hover:bg-surface-container-high'
                   }`}
               >
@@ -122,7 +122,7 @@ export default function App() {
               <span className="material-symbols-outlined text-[16px]">person</span>
             </div>
             <div>
-              <p className="text-label-sm text-on-surface font-semibold">Ali, Ibtisam, Manaal</p>
+              <p className="text-label-md text-on-surface font-semibold">Ali, Ibtisam, Manaal</p>
               <p className="text-[12px] text-on-surface-variant">Air University, Islamabad</p>
             </div>
           </div>
@@ -144,7 +144,7 @@ export default function App() {
             <span className="text-headline-md font-black text-on-surface hidden md:block">Price Pulse Pakistan</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-label-sm text-on-surface-variant bg-surface-container px-3 py-1.5 rounded-full">
+            <span className="text-label-md text-on-surface-variant bg-surface-container px-3 py-1.5 rounded-full">
               PBS SPI · Oct 2025 – May 2026
             </span>
           </div>

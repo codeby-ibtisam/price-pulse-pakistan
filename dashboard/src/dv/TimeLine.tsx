@@ -52,7 +52,7 @@ export default function TimeLine({
   const [hover, setHover] = useState<number | null>(null)
 
   const margin = compact
-    ? { top: 12, right: endLabels ? 90 : 14, bottom: 30, left: 44 }
+    ? { top: 12, right: endLabels ? 90 : 14, bottom: 30, left: 58 }
     : { top: 28, right: endLabels ? 130 : 20, bottom: 48, left: 60 }
   const ms = weeks.map(toMs)
   const t0 = ms[0]
@@ -116,7 +116,7 @@ export default function TimeLine({
             <text x={margin.left - 8} y={y(t) + 4} fontSize={FONT.tick} textAnchor="end" fill={GREY.ink}>{t}</text>
           </g>
         ))}
-        {!compact && (
+        {(
           <text
             transform={`translate(14, ${margin.top + plotH / 2}) rotate(-90)`}
             fontSize={FONT.axisLabel} textAnchor="middle" fill={GREY.secondaryText}

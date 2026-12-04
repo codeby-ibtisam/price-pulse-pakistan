@@ -52,3 +52,12 @@ details[open] summary ~ * {
 }
 details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
+
+/* Print / black-and-white check (DV_PLAN Task 9): greyscale, no sidebar, full width */
+@media print {
+  html { filter: grayscale(1); }
+  aside, header, .dv-controls { display: none !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  div[class*="md:ml-[280px]"] { margin-left: 0 !important; }
+  .dv-chart { break-inside: avoid; page-break-inside: avoid; }
+}
