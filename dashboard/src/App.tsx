@@ -8,11 +8,13 @@ import ErrorAnalysisPanel from './panels/ErrorAnalysisPanel'
 import FinalModelPanel from './panels/FinalModelPanel'
 import ItemsPanel from './panels/ItemsPanel'
 import CitiesPanel from './panels/CitiesPanel'
+import BigPicturePanel from './panels/BigPicturePanel'
 import { useDvData } from './dv/loadDv'
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'items', label: 'Items', icon: 'shopping_basket', section: 'Price Pulse' },
   { id: 'cities', label: 'Cities', icon: 'location_city', section: 'Price Pulse' },
+  { id: 'big-picture', label: 'Big picture', icon: 'show_chart', section: 'Price Pulse' },
   { id: 'eda', label: 'Data Overview', icon: 'analytics', section: 'Analysis' },
   { id: 'preprocessing', label: 'Preprocessing', icon: 'tune', section: 'Analysis' },
   { id: 'statistical', label: 'Statistical Tests', icon: 'science', section: 'Analysis' },
@@ -157,6 +159,7 @@ export default function App() {
           )}
           {dv && activePanel === 'items' && <ItemsPanel dv={dv} />}
           {dv && activePanel === 'cities' && <CitiesPanel dv={dv} />}
+          {dv && activePanel === 'big-picture' && <BigPicturePanel dv={dv} />}
 
           {activePanel === 'eda' && <EDAPanel data={data} />}
           {activePanel === 'preprocessing' && <PreprocessingPanel data={data} />}
