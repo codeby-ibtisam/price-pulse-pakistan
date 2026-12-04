@@ -10,7 +10,7 @@ Ali Asghar (242861), Ibtisam Imtiaz (242868), Manaal Jawwad (242849), Air Univer
 The Pakistan Bureau of Statistics (PBS) publishes the Sensitive Price Indicator (SPI) every week. Each release
 lists the average price of 51 essential items in 17 cities. These tables are accurate but hard to read: a single
 release has 867 numbers in a grid. Price Pulse Pakistan turns 16 of these releases (23 Oct 2025 to 14 May 2026)
-into an interactive, black-and-white dashboard that answers three plain questions: which items got dearer, in which
+into an interactive dashboard, coloured on screen but fully readable in black and white, that answers three plain questions: which items got dearer, in which
 cities, and when.
 
 The full motivation, questions and tech stack are in the project proposal (`docs/DV_PROPOSAL.md`). This report
@@ -57,8 +57,10 @@ zero prices become `null`, that indices start at 100, and that rankings are sort
 
 Every chart follows `docs/DV_DESIGN_GUIDE.md`:
 
-- **Greys only.** Series are told apart by solid, dashed and dotted lines, black versus white-outlined bars, and
-  direct labels, never by colour alone. This keeps the charts readable when printed and for colour-blind readers.
+- **Colour as an extra channel, never the only one.** Rises are orange and falls teal (a colour-blind-safe pair),
+  the main series green, and the heatmap runs from light yellow (cheaper) to dark brown (dearer). Every pair also
+  differs in lightness, line style or label, so the charts stay readable when printed in greyscale and for
+  colour-blind readers.
 - **One question per chart, and the title states the answer.** Titles are computed from the data, so they stay
   true when the user changes a filter (for example, "Peshawar pays 27% more than Sargodha for wheat flour (20 kg)").
 - **Honest scales.** Bars start at zero; time axes use real dates; units are on every axis; every chart carries

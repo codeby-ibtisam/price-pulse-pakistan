@@ -14,9 +14,35 @@ export const GREY = {
   white: '#FFFFFF',
 } as const
 
-/** Heatmap ramp, ColorBrewer "Greys": light = cheaper, dark = dearer. */
+/**
+ * Colour as an extra channel (never the only one). Every pair used together
+ * also differs in lightness, line style or label, so charts still read in
+ * greyscale print and for colour-blind readers (orange/teal is CVD-safe).
+ */
+export const COLOR = {
+  primary: '#0B5D44', // main series (deep Pakistan green)
+  primaryFill: '#1F8A65',
+  rise: '#E8772E', // price went up (orange, mid-dark)
+  riseDark: '#9A3F0A',
+  fallFill: '#B9E3DB', // price went down (light teal fill)
+  fall: '#0F766E',
+  accent: '#F2A93B', // amber highlight
+} as const
+
+/** Colours for the four item groups (small multiples also carry the name). */
+export const GROUP_COLOR: Record<string, string> = {
+  'energy and fuel': '#E8772E',
+  food: '#0B5D44',
+  'clothing and footwear': '#5B4B9A',
+  'household items': '#0F766E',
+}
+
+/**
+ * Heatmap ramp, ColorBrewer "YlOrBr": light = cheaper, dark = dearer.
+ * Lightness falls steadily, so the ramp also works in greyscale.
+ */
 export const HEAT_RAMP = [
-  '#F7F7F7', '#D9D9D9', '#BDBDBD', '#969696', '#737373', '#525252', '#252525',
+  '#FFF7BC', '#FEE391', '#FEC44F', '#FE9929', '#EC7014', '#CC4C02', '#8C2D04',
 ] as const
 
 /** Line styles (section 2): at most three per chart. */

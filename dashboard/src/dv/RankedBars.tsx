@@ -1,7 +1,7 @@
 import {
   Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
-import { FONT, GREY, STROKE, axisLabel, axisProps, gridProps, tooltipProps } from './chartStyle'
+import { COLOR, FONT, GREY, STROKE, axisLabel, axisProps, gridProps, tooltipProps } from './chartStyle'
 
 export interface RankedRow {
   name: string
@@ -17,8 +17,8 @@ interface RankedBarsProps {
   /** Text shown at the end of each bar. */
   formatValue: (v: number) => string
   /**
-   * Diverging: positive bars solid black, negative bars white with black
-   * outline. Otherwise every bar is solid black.
+   * Diverging: rises are dark orange bars, falls are light teal bars with a
+   * teal outline (they differ in lightness too). Otherwise every bar is green.
    */
   diverging?: boolean
   rowHeight?: number
@@ -95,10 +95,13 @@ export default function RankedBars({
             }}
           />
           <ReferenceLine x={0} stroke={GREY.ink} strokeWidth={STROKE.barOutline} />
-          <Bar dataKey="value" isAnimationActive={false} stroke={GREY.ink} strokeWidth={STROKE.barOutline}>
-            {rows.map(r => (
-              <Cell key={r.name} fill={diverging && r.value < 0 ? GREY.white : GREY.main} />
-            ))}
+          <Bar dataKey="value" isAnimationActive={false} strokeWidth={STROKE.barOutline} radius={2}>
+            {rows.map(r => {
+              const fall = diverging && r.value < 0
+              const fill = !diverging ? COLOR.primaryFill : fall ? COLOR.fallFill : COLOR.rise
+              const stroke = !diverging ? COLOR.primary : fall ? COLOR.fall : COLOR.riseDark
+              return <Cell key={r.name} fill={fill} stroke={stroke} />
+            })}
             <LabelList
               dataKey="value"
               position="right"

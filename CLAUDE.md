@@ -3,7 +3,7 @@
 ## Identity
 
 **Price Pulse Pakistan** — a Data Visualization (DV) project on Pakistan's Weekly SPI (Sensitive Price Indicator).
-It turns PBS weekly price tables into clear, black-and-white charts and an interactive dashboard that show
+It turns PBS weekly price tables into clear charts (colour on screen, readable in black and white) and an interactive dashboard that show
 which essential items are getting more expensive, in which cities, and when.
 
 16 weeks of PBS Annexure data (Oct 2025 – May 2026), 51 commodities, 17 cities.
@@ -58,7 +58,7 @@ project-root/
 
 ## DV Rules (NON-NEGOTIABLE)
 
-- Black-and-white first: greys only, dashed/solid lines and labels instead of colour (see `docs/DV_DESIGN_GUIDE.md`)
+- Colour is an extra channel only: every chart must still read in greyscale (lightness, dashed/solid lines, labels); see `docs/DV_DESIGN_GUIDE.md`
 - One question per chart; the chart title states the finding as a sentence
 - Honest scales: bars start at zero; time axes use real dates so missing weeks show as gaps
 - Compare items through % change or price relative to the national average, never raw rupees across units

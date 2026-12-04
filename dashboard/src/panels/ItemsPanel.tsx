@@ -103,7 +103,7 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
         }
         note={
           <>
-            Black bars: price went up ({risers}). White bars: price went down ({fallers}). Each item is compared with
+            Dark orange bars: price went up ({risers}). Light teal bars: price went down ({fallers}). Each item is compared with
             its own earlier price, so items sold in different units can be ranked together.
           </>
         }

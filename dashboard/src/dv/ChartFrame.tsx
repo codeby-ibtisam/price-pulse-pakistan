@@ -21,9 +21,9 @@ interface ChartFrameProps {
  */
 export default function ChartFrame({ title, subtitle, controls, note, children, height }: ChartFrameProps) {
   return (
-    <figure className="dv-chart bg-white border border-black p-5 m-0 break-inside-avoid">
-      <figcaption>
-        <h3 className="text-[18px] leading-6 font-semibold text-black">{title}</h3>
+    <figure className="dv-chart bg-white rounded-xl border border-[#E3E8E5] shadow-sm p-6 m-0 break-inside-avoid">
+      <figcaption className="border-l-4 border-[#F2A93B] pl-3">
+        <h3 className="text-[18px] leading-6 font-semibold text-[#0B3D2E]">{title}</h3>
         <p className="text-[14px] leading-5 text-[#444444] mt-1">{subtitle}</p>
       </figcaption>
       {controls && <div className="flex flex-wrap items-end gap-4 mt-4 dv-controls">{controls}</div>}
@@ -31,7 +31,10 @@ export default function ChartFrame({ title, subtitle, controls, note, children, 
         {children}
       </div>
       {note && <div className="text-[13px] text-[#444444] mt-3">{note}</div>}
-      <p className="text-[12px] text-[#444444] mt-3 border-t border-[#DDDDDD] pt-2">{SOURCE_TEXT}</p>
+      <p className="text-[12px] text-[#444444] mt-3 border-t border-[#E3E8E5] pt-2 flex items-center gap-1">
+        <span className="material-symbols-outlined text-[14px] text-[#0B5D44]">database</span>
+        {SOURCE_TEXT}
+      </p>
     </figure>
   )
 }
@@ -47,9 +50,10 @@ interface SelectProps<T extends string | number> {
 export function DvSelect<T extends string | number>({ label, value, options, onChange }: SelectProps<T>) {
   return (
     <label className="flex flex-col gap-1 text-[12px] text-[#444444]">
-      <span className="font-semibold uppercase tracking-wide">{label}</span>
+      <span className="font-semibold uppercase tracking-wide text-[#0B5D44]">{label}</span>
       <select
-        className="border border-black bg-white text-black text-[14px] px-2 py-1.5 min-w-[160px]"
+        className="border border-[#9DBFAF] rounded-lg bg-[#F7FBF9] text-black text-[14px] px-3 py-2 min-w-[170px]
+          hover:border-[#0B5D44] focus:outline-none focus:ring-2 focus:ring-[#F2A93B]"
         value={value}
         onChange={e => {
           const raw = e.target.value

@@ -33,8 +33,8 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
 
   return (
     <div className="flex flex-col gap-8 max-w-[960px] text-black">
-      <section className="bg-white border border-black p-6 flex flex-col gap-3">
-        <h3 className="text-[18px] font-semibold">What is the SPI?</h3>
+      <section className="bg-white rounded-xl border border-[#E3E8E5] border-l-[5px] border-l-[#0B5D44] shadow-sm p-6 flex flex-col gap-3">
+        <h3 className="text-[18px] font-semibold text-[#0B5D44]">What is the SPI?</h3>
         <p className="text-[15px] leading-6">
           The Sensitive Price Indicator (SPI) is published every week by the Pakistan Bureau of Statistics (PBS). It
           tracks the prices of {meta.items.length} essential items, such as flour, milk, fuel and soap, in{' '}
@@ -43,8 +43,8 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
         </p>
       </section>
 
-      <section className="bg-white border border-black p-6 flex flex-col gap-3">
-        <h3 className="text-[18px] font-semibold">What this dashboard uses</h3>
+      <section className="bg-white rounded-xl border border-[#E3E8E5] border-l-[5px] border-l-[#0B5D44] shadow-sm p-6 flex flex-col gap-3">
+        <h3 className="text-[18px] font-semibold text-[#0B5D44]">What this dashboard uses</h3>
         <ul className="list-disc pl-5 text-[15px] leading-6 flex flex-col gap-1">
           <li>
             {meta.weeks.length} PBS releases from {fmtDate(meta.weeks[0])} to {fmtDate(meta.weeks[meta.weeks.length - 1])};
@@ -66,8 +66,8 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
         </ul>
       </section>
 
-      <section className="bg-white border border-black p-6 flex flex-col gap-3">
-        <h3 className="text-[18px] font-semibold">How the numbers are calculated</h3>
+      <section className="bg-white rounded-xl border border-[#E3E8E5] border-l-[5px] border-l-[#0B5D44] shadow-sm p-6 flex flex-col gap-3">
+        <h3 className="text-[18px] font-semibold text-[#0B5D44]">How the numbers are calculated</h3>
         <ul className="list-disc pl-5 text-[15px] leading-6 flex flex-col gap-1">
           <li>
             <b>% change</b> of an item = (later price − earlier price) ÷ earlier price × 100, using the PBS national
@@ -88,11 +88,11 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
         </ul>
       </section>
 
-      <section className="bg-white border border-black p-6 flex flex-col gap-3">
-        <h3 className="text-[18px] font-semibold">Limits of the data, and how we handle them</h3>
+      <section className="bg-white rounded-xl border border-[#E3E8E5] border-l-[5px] border-l-[#0B5D44] shadow-sm p-6 flex flex-col gap-3">
+        <h3 className="text-[18px] font-semibold text-[#0B5D44]">Limits of the data, and how we handle them</h3>
         <table className="w-full text-[14px] leading-5 border-collapse">
           <thead>
-            <tr className="border-b-2 border-black text-left">
+            <tr className="border-b-2 border-[#0B5D44] text-left bg-[#EEF6F2]">
               <th className="py-2 pr-4 w-1/2">Limit</th>
               <th className="py-2">What we do</th>
             </tr>
@@ -108,8 +108,8 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
         </table>
       </section>
 
-      <section className="bg-white border border-black p-6 flex flex-col gap-3">
-        <h3 className="text-[18px] font-semibold">Sources and team</h3>
+      <section className="bg-white rounded-xl border border-[#E3E8E5] border-l-[5px] border-l-[#0B5D44] shadow-sm p-6 flex flex-col gap-3">
+        <h3 className="text-[18px] font-semibold text-[#0B5D44]">Sources and team</h3>
         <ul className="list-disc pl-5 text-[15px] leading-6 flex flex-col gap-1">
           <li>
             Pakistan Bureau of Statistics, weekly SPI annexures:{' '}

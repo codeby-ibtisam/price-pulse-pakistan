@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import TimeLine, { TimeSeries } from '../dv/TimeLine'
-import { DASH, fmtDate, fmtPct, fmtPkr, pctChange, perUnit } from '../dv/chartStyle'
+import { COLOR, DASH, fmtDate, fmtPct, fmtPkr, pctChange, perUnit } from '../dv/chartStyle'
 import { DvData, Num, itemMap } from '../dv/loadDv'
 
 const BASE = 100
@@ -19,11 +19,17 @@ function lastValue(values: Num[]): number | null {
   return [...values].reverse().find((v): v is number => v !== null) ?? null
 }
 
-function KpiCard({ label, value, detail }: { label: string; value: string; detail: string }) {
+function KpiCard({ label, value, detail, color, icon }: { label: string; value: string; detail: string; color: string; icon: string }) {
   return (
-    <div className="bg-white border border-black p-5 flex flex-col gap-1">
-      <p className="text-[12px] font-semibold uppercase tracking-wide text-[#444444]">{label}</p>
-      <p className="text-[32px] leading-10 font-semibold text-black">{value}</p>
+    <div
+      className="bg-white rounded-xl border border-[#E3E8E5] shadow-sm p-5 flex flex-col gap-1"
+      style={{ borderTop: `5px solid ${color}` }}
+    >
+      <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wide text-[#444444]">
+        <span className="material-symbols-outlined text-[20px]" style={{ color }}>{icon}</span>
+        {label}
+      </p>
+      <p className="text-[32px] leading-10 font-semibold" style={{ color }}>{value}</p>
       <p className="text-[14px] text-[#444444]">{detail}</p>
     </div>
   )
@@ -59,7 +65,7 @@ export default function OverviewPanel({ dv, onOpen }: { dv: DvData; onOpen?: (pa
   const dearer = movers.filter(m => m.pct > 0).length
 
   const series: TimeSeries[] = [{ name: 'Pakistan', values: dv.v5.national }]
-  if (city !== NATIONAL) series.push({ name: city, values: dv.v5.cities[city], dash: DASH.dashed })
+  if (city !== NATIONAL) series.push({ name: city, values: dv.v5.cities[city], dash: DASH.dashed, color: COLOR.rise })
 
   const cityOptions = [
     { value: NATIONAL, label: 'Pakistan (all 17 cities)' },
@@ -82,16 +88,22 @@ export default function OverviewPanel({ dv, onOpen }: { dv: DvData; onOpen?: (pa
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4" aria-label="Summary">
         <KpiCard
           label="Overall price level"
+          color={COLOR.primary}
+          icon="monitoring"
           value={fmtPct(overall)}
           detail={`${place}, ${period}; ${dearer} of ${movers.length} items got dearer`}
         />
         <KpiCard
           label="Biggest riser"
+          color={COLOR.riseDark}
+          icon="trending_up"
           value={`${riser.name} ${fmtPct(riser.pct, 0)}`}
           detail={`${fmtPkr(riser.from)} → ${fmtPkr(riser.to)} ${perUnit(riser.unit)}, ${place}`}
         />
         <KpiCard
           label="Biggest faller"
+          color={COLOR.fall}
+          icon="trending_down"
           value={`${faller.name} ${fmtPct(faller.pct, 0)}`}
           detail={`${fmtPkr(faller.from)} → ${fmtPkr(faller.to)} ${perUnit(faller.unit)}, ${place}`}
         />

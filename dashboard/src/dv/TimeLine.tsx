@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FONT, GREY, STROKE, fmtDate, fmtDateTick, toMs } from './chartStyle'
+import { COLOR, FONT, GREY, STROKE, fmtDate, fmtDateTick, toMs } from './chartStyle'
 import { niceStep } from './RankedBars'
 import { useWidth } from './useWidth'
 
@@ -10,6 +10,8 @@ export interface TimeSeries {
   dash?: string
   /** Draw thinner and in context grey. */
   muted?: boolean
+  /** Line colour (defaults to the primary green). Always paired with dash or label. */
+  color?: string
 }
 
 export interface TimeNote {
@@ -159,7 +161,7 @@ export default function TimeLine({
 
         {/* series */}
         {series.map(s => {
-          const color = s.muted ? GREY.context : GREY.main
+          const color = s.muted ? GREY.context : s.color ?? COLOR.primary
           const w = s.muted ? STROKE.thinLine : STROKE.line
           return (
             <g key={s.name}>

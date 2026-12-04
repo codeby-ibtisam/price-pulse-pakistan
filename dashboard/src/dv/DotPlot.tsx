@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FONT, GREY, NOT_AVAILABLE, STROKE } from './chartStyle'
+import { COLOR, FONT, GREY, NOT_AVAILABLE, STROKE } from './chartStyle'
 import { niceStep } from './RankedBars'
 import { useWidth } from './useWidth'
 
@@ -104,7 +104,11 @@ export default function DotPlot({
                   x1={labelWidth} x2={x(r.value)} y1={y(i)} y2={y(i)}
                   stroke={GREY.context} strokeWidth={STROKE.grid * 2}
                 />
-                <circle cx={x(r.value)} cy={y(i)} r={DOT_R} fill={GREY.main} />
+                <circle
+                  cx={x(r.value)} cy={y(i)} r={DOT_R}
+                  fill={!reference ? COLOR.primary : r.value > reference.value ? COLOR.rise : COLOR.fall}
+                  stroke={GREY.white} strokeWidth={1}
+                />
                 {r.label && (
                   <text x={x(r.value) + 10} y={y(i) + 4} fontSize={FONT.label} fill={GREY.ink} fontWeight={600}>
                     {r.label}
@@ -115,6 +119,17 @@ export default function DotPlot({
           </g>
         ))}
       </svg>
+
+      {reference && (
+        <p className="flex flex-wrap items-center gap-4 text-[12px] text-[#444444] mt-1" style={{ paddingLeft: labelWidth }}>
+          <span className="flex items-center gap-1">
+            <span className="inline-block w-3 h-3 rounded-full" style={{ background: COLOR.rise }} /> right of the dashed line: dearer
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="inline-block w-3 h-3 rounded-full" style={{ background: COLOR.fall }} /> left of it: cheaper
+          </span>
+        </p>
+      )}
 
       {hover !== null && (
         <div

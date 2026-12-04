@@ -25,3 +25,10 @@ Each dashboard page was exported in greyscale (`filter: grayscale(1)`) and in pr
   each chart's subtitle still states the selected week and group.
 
 Out of scope: the older Analysis panels (model comparison etc.) still use their original colour theme.
+
+## Update: colour added (Dec 2026)
+
+The dashboard now uses colour (green main series, orange = up, teal = down, yellow-to-brown heatmap; see
+`docs/DV_DESIGN_GUIDE.md` section 1). All pages were checked again in greyscale: rising and falling bars still
+differ in lightness (dark vs light), dots are read by their side of the dashed national line, the heatmap ramp gets
+steadily darker, and lines still use solid/dashed styles with end labels. Print mode stays greyscale.

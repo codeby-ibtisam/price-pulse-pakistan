@@ -1,25 +1,36 @@
-# DV Design Guide — Black-and-White Chart Rules
+# DV Design Guide — Colour With a Black-and-White Backup
 
 Every chart in the Price Pulse Pakistan project, in the dashboard, notebook and report, follows these rules.
-They make each chart readable when printed in black and white, and for colour-blind readers.
+They make each chart readable on screen in colour, and still readable when printed in black and white and for
+colour-blind readers. (Changed Dec 2026: the dashboard now uses colour; before that it was greys only.)
 
-## 1. Colour: greys only
+## 1. Colour: an extra channel, never the only one
 
 | Use | Value |
 | --- | --- |
-| Main data (lines, rising bars, dots) | `#000000` black or `#222222` |
-| Second series / falling bars | White fill with a black outline |
-| Background bars or context | `#BBBBBB` |
+| Main data (lines, single-series bars, dots) | Deep green `#0B5D44` (bar fill `#1F8A65`) |
+| Price went up (rising bars, dearer-than-national dots) | Orange `#E8772E`, outline `#9A3F0A` |
+| Price went down (falling bars, cheaper-than-national dots) | Light teal fill `#B9E3DB`, outline/dot `#0F766E` |
+| Item groups (small multiples) | Energy `#E8772E`, food `#0B5D44`, clothing `#5B4B9A`, household `#0F766E` |
+| Background / context / no-data segments | `#BBBBBB` |
 | Gridlines | `#DDDDDD`, thin (0.6 px) |
 | Text | `#000000`; secondary text `#444444` |
-| Heatmap | One grey ramp, light (`#F7F7F7`) = cheaper, dark (`#252525`) = dearer (ColorBrewer "Greys") |
+| Heatmap | ColorBrewer "YlOrBr", light yellow `#FFF7BC` = cheaper, dark brown `#8C2D04` = dearer |
+| App chrome | Sidebar dark green `#0B3D2E`, accent amber `#F2A93B` |
 
-Never use colour as the only way to tell two things apart.
+Rules for colour:
+
+- Orange vs teal is safe for the common kinds of colour blindness.
+- Every colour pair used together also differs in **lightness**, line style, position or label, so a greyscale
+  print still separates them (rising bars are dark, falling bars are light).
+- Colour never carries meaning alone: rise/fall is also shown by bar direction and the +/− value label;
+  dearer/cheaper by position relative to the dashed national line; groups by their panel title.
+- Printing (`@media print`) turns every page greyscale.
 
 ## 2. Telling series apart without colour
 
 - Lines: solid, dashed (`6 3`) and dotted (`2 2`), no more than three per chart
-- Bars: solid black vs white with black outline
+- Bars: dark (orange) vs light (teal) fill, plus direction and value labels
 - Label each line or bar directly at its end, instead of a legend
 - More than three series → use small multiples (one small chart each, same scales)
 

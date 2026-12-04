@@ -28,6 +28,13 @@ const NAV_ITEMS: NavItem[] = [
 ]
 const SECTIONS: NavItem['section'][] = ['Price Pulse', 'Analysis']
 const DV_PANELS: PanelId[] = ['overview', 'items', 'cities', 'big-picture', 'about']
+const PAGE_INTRO: Partial<Record<PanelId, string>> = {
+  overview: 'The headline numbers for 51 everyday essentials at a glance.',
+  items: 'Which items got dearer or cheaper, which jump around, and where prices differ most.',
+  cities: 'How each city compares with the national price level, item by item and week by week.',
+  'big-picture': 'How the overall price level moved, and which item groups drove it.',
+  about: 'Where the numbers come from, how they are calculated, and their limits.',
+}
 
 export default function App() {
   const [activePanel, setActivePanel] = useState<PanelId>(NAV_ITEMS[0].id)
@@ -60,7 +67,7 @@ export default function App() {
   const activeNav = NAV_ITEMS.find(n => n.id === activePanel)!
 
   return (
-    <div className="flex min-h-screen bg-background text-on-surface font-sans">
+    <div className="flex min-h-screen bg-[#F3F6F4] text-on-surface font-sans">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
@@ -72,18 +79,18 @@ export default function App() {
       {/* Sidebar */}
       <aside
         className={`fixed left-0 top-0 h-screen w-[280px] z-40 flex flex-col p-4
-          bg-surface border-r border-outline-variant
+          bg-gradient-to-b from-[#0B3D2E] to-[#06261C] text-white
           transition-transform duration-200
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
       >
         {/* Logo */}
         <div className="flex items-center gap-3 px-2 mb-8">
-          <div className="w-10 h-10 rounded bg-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-on-primary text-[20px]">monitoring</span>
+          <div className="w-11 h-11 rounded-xl bg-[#F2A93B] flex items-center justify-center shadow-md">
+            <span className="material-symbols-outlined text-[#0B3D2E] text-[24px]">monitoring</span>
           </div>
           <div>
-            <h1 className="text-headline-sm font-semibold text-primary">Price Pulse Pakistan</h1>
-            <p className="text-label-md text-on-surface-variant">PBS weekly SPI, made readable</p>
+            <h1 className="text-headline-sm font-semibold text-white">Price Pulse Pakistan</h1>
+            <p className="text-label-md text-[#B9D8CB]">PBS weekly SPI, made readable</p>
           </div>
         </div>
 
@@ -91,7 +98,7 @@ export default function App() {
         <nav className="flex flex-col gap-1 flex-1 overflow-y-auto">
           {SECTIONS.map(section => (
             <div key={section} className="flex flex-col gap-1 mb-4">
-              <p className="px-4 pb-1 text-label-md uppercase tracking-wide text-on-surface-variant">{section}</p>
+              <p className="px-4 pb-1 text-label-md uppercase tracking-wide text-[#8FC3AE]">{section}</p>
           {NAV_ITEMS.filter(item => item.section === section).map(item => {
             const isActive = item.id === activePanel
             return (
@@ -100,8 +107,8 @@ export default function App() {
                 onClick={() => { setActivePanel(item.id); setSidebarOpen(false) }}
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left w-full transition-all duration-150 text-label-md
                   ${isActive
-                    ? 'bg-black text-white font-bold'
-                    : 'text-on-surface-variant hover:bg-surface-container-high'
+                    ? 'bg-[#F2A93B] text-[#0B3D2E] font-bold shadow-md'
+                    : 'text-[#DCEDE5] hover:bg-white/10'
                   }`}
               >
                 <span className={`material-symbols-outlined text-[20px] ${isActive ? 'icon-fill' : ''}`}>
@@ -116,14 +123,14 @@ export default function App() {
         </nav>
 
         {/* User footer */}
-        <div className="mt-auto px-2 pt-4 border-t border-outline-variant">
+        <div className="mt-auto px-2 pt-4 border-t border-white/15">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center">
-              <span className="material-symbols-outlined text-[16px]">person</span>
+            <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
+              <span className="material-symbols-outlined text-[16px] text-white">groups</span>
             </div>
             <div>
-              <p className="text-label-md text-on-surface font-semibold">Ali, Ibtisam, Manaal</p>
-              <p className="text-[12px] text-on-surface-variant">Air University, Islamabad</p>
+              <p className="text-label-md text-white font-semibold">Ali, Ibtisam, Manaal</p>
+              <p className="text-[12px] text-[#B9D8CB]">Air University, Islamabad</p>
             </div>
           </div>
         </div>
@@ -133,7 +140,7 @@ export default function App() {
       <div className="flex-1 ml-0 md:ml-[280px] flex flex-col min-h-screen">
         {/* Top nav */}
         <header className="sticky top-0 z-30 flex items-center justify-between h-16 px-8
-          bg-surface-container-lowest border-b border-outline-variant">
+          bg-white/90 backdrop-blur border-b border-[#E3E8E5]">
           <div className="flex items-center gap-4">
             <button
               className="md:hidden p-2 text-on-surface-variant"
@@ -141,11 +148,14 @@ export default function App() {
             >
               <span className="material-symbols-outlined">menu</span>
             </button>
-            <span className="text-headline-md font-black text-on-surface hidden md:block">Price Pulse Pakistan</span>
+            <span className="hidden md:flex items-center gap-2 text-headline-md font-black text-[#0B3D2E]">
+              <span className="material-symbols-outlined text-[#E8772E] text-[26px]">{activeNav.icon}</span>
+              {activeNav.label}
+            </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-label-md text-on-surface-variant bg-surface-container px-3 py-1.5 rounded-full">
-              PBS SPI · Oct 2025 – May 2026
+            <span className="text-label-md font-semibold text-[#0B3D2E] bg-[#FDECCB] border border-[#F2A93B] px-3 py-1.5 rounded-full">
+              PBS SPI · 16 releases · Oct 2025 – May 2026
             </span>
           </div>
         </header>
@@ -153,7 +163,11 @@ export default function App() {
         {/* Panel content */}
         <main className="flex-1 p-8 max-w-[1440px] mx-auto w-full">
           <div className="mb-6">
-            <h2 className="text-headline-lg text-primary">{activeNav.label}</h2>
+            <h2 className="text-headline-lg text-[#0B3D2E]">{activeNav.label}</h2>
+            {PAGE_INTRO[activePanel] && (
+              <p className="text-body-lg text-[#4A5A53] mt-1">{PAGE_INTRO[activePanel]}</p>
+            )}
+            <div className="mt-3 h-1 w-20 rounded-full bg-gradient-to-r from-[#0B5D44] to-[#F2A93B]" />
           </div>
 
           {DV_PANELS.includes(activePanel) && !dv && (

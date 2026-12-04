@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import TimeLine, { TimeSeries } from '../dv/TimeLine'
-import { DASH, fmtDate, fmtPct } from '../dv/chartStyle'
+import { COLOR, DASH, GROUP_COLOR, fmtDate, fmtPct } from '../dv/chartStyle'
 import { DvData, Num } from '../dv/loadDv'
 import { niceStep } from '../dv/RankedBars'
 
@@ -27,7 +27,7 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
   const national = dv.v5.national
   const selected = dv.v6.groups.find(g => g.group === group)
   const v5Series: TimeSeries[] = [{ name: 'All 51 items', values: national }]
-  if (selected) v5Series.push({ name: cap(selected.group), values: selected.index, dash: DASH.dashed })
+  if (selected) v5Series.push({ name: cap(selected.group), values: selected.index, dash: DASH.dashed, color: GROUP_COLOR[selected.group] ?? COLOR.rise })
 
   const overall = last(national) - BASE
   const peakIdx = national.reduce<number>((best, v, i) => ((v ?? -Infinity) > (national[best] ?? -Infinity) ? i : best), 0)
@@ -85,13 +85,17 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
           {dv.v6.groups.map(g => (
             <div
               key={g.group}
-              className={`border p-3 ${group === g.group ? 'border-black border-2' : 'border-[#DDDDDD]'}`}
+              className={`rounded-lg border p-3 bg-white ${group === g.group ? 'border-2' : 'border-[#E3E8E5]'}`}
+              style={{
+                borderTop: `4px solid ${GROUP_COLOR[g.group] ?? COLOR.primary}`,
+                ...(group === g.group ? { borderColor: GROUP_COLOR[g.group] } : {}),
+              }}
             >
               <p className="text-[14px] font-semibold text-black">
                 {cap(g.group)} <span className="font-normal text-[#444444]">({g.n_items} items): {fmtPct(last(g.index) - BASE)}</span>
               </p>
               <TimeLine
-                series={[{ name: cap(g.group), values: g.index }]}
+                series={[{ name: cap(g.group), values: g.index, color: GROUP_COLOR[g.group] }]}
                 weeks={meta.weeks}
                 yLabel="Price level (first = 100)"
                 formatValue={v => v.toFixed(1)}
