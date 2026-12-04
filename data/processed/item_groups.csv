@@ -1,0 +1,52 @@
+sl_no,description,group,short_name
+1,Wheat Flour Bag,food,Wheat flour (20 kg)
+2,Rice Basmati Broken (Average Quality),food,Basmati rice (broken)
+3,Rice IRRI-6/9 (Sindh/Punjab),food,IRRI rice
+4,Bread plain (Small Size),food,Bread (small)
+5,Beef with Bone (Average Quality),food,Beef
+6,Mutton (Average Quality),food,Mutton
+7,Chicken Farm Broiler (Live),food,Chicken (live)
+8,Milk fresh (Un-boiled),food,Fresh milk
+9,Curd (Dahi) Loose,food,Curd (dahi)
+10,Powdered Milk NIDO 390 gm Polybag,food,Powdered milk (Nido 390 g)
+11,Eggs Hen (Farm),food,Eggs (dozen)
+12,Mustard Oil (Average Quality),food,Mustard oil
+13,"Cooking Oil DALDA or Other Similar Brand (SN), 5 Litre Tin",food,Cooking oil (5 L tin)
+14,Vegetable Ghee DALDA/HABIB 2.5 kg Tin,food,Ghee (2.5 kg tin)
+15,Vegetable Ghee DALDA/HABIB or Other superior Quality 1 kg Pouch,food,Ghee (1 kg pouch)
+16,Bananas (Kela) Local,food,Bananas (dozen)
+17,Pulse Masoor (Washed),food,Masoor daal
+18,Pulse Moong (Washed),food,Moong daal
+19,Pulse Mash (Washed),food,Mash daal
+20,Pulse Gram,food,Gram daal
+21,Potatoes,food,Potatoes
+22,Onions,food,Onions
+23,Tomatoes,food,Tomatoes
+24,Sugar Refined,food,Sugar
+25,Gur (Average Quality),food,Gur
+26,Salt Powdered (NATIONAL/SHAN) 800 gm Packet,food,Salt (800 g)
+27,Chilies Powder NATIONAL 200 gm Packet,food,Chilli powder (200 g)
+28,Garlic (Lehsun),food,Garlic
+29,Tea Lipton Yellow Label 190 gm Packet,food,Tea leaves (190 g)
+30,Cooked Beef at Average Hotel,food,Cooked beef (hotel plate)
+31,Cooked Daal at Average Hotel,food,Cooked daal (hotel plate)
+32,Tea Prepared Ordinary,food,Tea (cup)
+33,Cigarettes Capstan 20'S Packet,household items,Cigarettes (20 pack)
+34,"Long Cloth 57"" Gul Ahmed/Al Karam",clothing and footwear,Long cloth (metre)
+35,Shirting (Average Quality),clothing and footwear,Shirting (metre)
+36,Lawn Printed Gul Ahmed/Al Karam,clothing and footwear,Printed lawn (metre)
+37,Georgette (Average Quality),clothing and footwear,Georgette (metre)
+38,Gents Sandal Bata,clothing and footwear,Gents sandal
+39,Gents Sponge Chappal Bata,clothing and footwear,Gents chappal
+40,Ladies Sandal Bata,clothing and footwear,Ladies sandal
+41,Electricity Charges for Q1*,energy and fuel,Electricity (low-use households)
+42,Gas Charges for Q1,energy and fuel,Gas (low-use households)
+43,Firewood Whole,energy and fuel,Firewood (40 kg)
+44,Energy Saver Philips 14 Watt,household items,Energy-saver bulb
+45,Sufi Washing Soap 250 gm Cake,household items,Washing soap
+46,Match Box,household items,Match box
+47,Petrol Super,energy and fuel,Petrol (litre)
+48,Hi-Speed Diesel,energy and fuel,Diesel (litre)
+49,LPG 11.67 kg Cylinder,energy and fuel,LPG cylinder (11.67 kg)
+50,Telephone Call Charges,household items,Phone call (minute)
+51,Toilet Soap LIFEBUOY 115 gm,household items,Toilet soap
