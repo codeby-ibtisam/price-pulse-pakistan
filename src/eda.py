@@ -391,7 +391,7 @@ def plot_seasonal_decomposition(
     """Additive seasonal decomposition (trend + seasonal + residual) per commodity.
 
     Uses statsmodels seasonal_decompose with period=4 (monthly proxy).
-    Requires at least 2 × period observations; with n=16 and period=4 this holds.
+    Requires at least 2 × period observations; with 56 weeks and period=4 this holds.
 
     Args:
         df: Cleaned / treated master DataFrame.

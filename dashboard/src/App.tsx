@@ -12,6 +12,7 @@ import BigPicturePanel from './panels/BigPicturePanel'
 import OverviewPanel from './panels/OverviewPanel'
 import AboutDataPanel from './panels/AboutDataPanel'
 import { useDvData } from './dv/loadDv'
+import { fmtDateTick, toMs } from './dv/chartStyle'
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'overview', label: 'Overview', icon: 'dashboard', section: 'Price Pulse' },
@@ -48,6 +49,7 @@ export default function App() {
     residuals: [],
     commodities: [],
     cityData: {},
+    stats: null,
   })
 
   useEffect(() => {
@@ -59,8 +61,9 @@ export default function App() {
       fetch('/data/residuals.json').then(r => r.json()),
       fetch('/data/commodities.json').then(r => r.json()),
       fetch('/data/city_data.json').then(r => r.json()),
-    ]).then(([modelComparison, featureImportance, edaSummary, predictions, residuals, commodities, cityData]) => {
-      setData({ modelComparison, featureImportance, edaSummary, predictions, residuals, commodities, cityData })
+      fetch('/data/stats.json').then(r => r.json()),
+    ]).then(([modelComparison, featureImportance, edaSummary, predictions, residuals, commodities, cityData, stats]) => {
+      setData({ modelComparison, featureImportance, edaSummary, predictions, residuals, commodities, cityData, stats })
     })
   }, [])
 
@@ -155,7 +158,9 @@ export default function App() {
           </div>
           <div className="flex items-center gap-2">
             <span className="text-label-md font-semibold text-[#0B3D2E] bg-[#FDECCB] border border-[#F2A93B] px-3 py-1.5 rounded-full">
-              PBS SPI · 16 releases · Oct 2025 – May 2026
+              {dv
+                ? `PBS SPI · ${dv.meta.weeks.length} releases · ${fmtDateTick(toMs(dv.meta.weeks[0]))} – ${fmtDateTick(toMs(dv.meta.weeks[dv.meta.weeks.length - 1]))}`
+                : 'PBS SPI'}
             </span>
           </div>
         </header>

@@ -9,9 +9,9 @@ import pytest
 from src import dv_data as dv
 
 N_ITEMS = 51
-N_WEEKS = 16
+N_WEEKS = 56
 N_CITIES = 17
-N_ZERO_PRICES = 48
+N_ZERO_PRICES = 168
 
 
 @pytest.fixture(scope="module")

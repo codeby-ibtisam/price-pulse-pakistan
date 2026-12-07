@@ -9,6 +9,11 @@
   all 8 charts on 5 pages (Overview, Items, Cities, Big picture, About the data), black-and-white check in
   `docs/BW_CHECK.md`, report draft in `docs/DV_REPORT.md`, chart PNGs in `outputs/figures/dv/`.
 - **Design rules:** black-and-white chart rules in `docs/DV_DESIGN_GUIDE.md`.
+- **Data extended (7 Dec 2026):** 56 releases, 23 Oct 2025 – 3 Dec 2026 (2,856 rows), fetched with
+  `scripts/fetch_pbs_annex.py`. Notebook re-run end to end; test set = last 8 weeks (8 Oct – 26 Nov 2026).
+  **New winner: Lasso** (MAE 11.70, RMSE 70.33, MAPE 2.15%, R² 0.9958), Ridge second; Random Forest is last of
+  the four Phase 8 models because 167 of 408 test rows are above the training range. Dashboard data is
+  exported with `scripts/export_dashboard_data.py`. The older notes below describe the 16-week version.
 
 ### What is already in place
 

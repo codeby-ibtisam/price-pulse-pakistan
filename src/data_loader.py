@@ -16,7 +16,7 @@ METADATA_JSON = Path("data/processed/spi_metadata.json")
 # ---------------------------------------------------------------------------
 # Structural constants derived from PBS data facts (CLAUDE.md)
 # ---------------------------------------------------------------------------
-EXPECTED_WEEKS = 16
+EXPECTED_WEEKS = 56  # 23 Oct 2025 - 3 Dec 2026; see scripts/fetch_pbs_annex.py
 EXPECTED_COMMODITIES = 51
 DATE_COL = "week_ending"
 CITY_COLUMNS: list[str] = [

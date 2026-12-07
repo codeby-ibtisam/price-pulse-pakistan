@@ -19,8 +19,10 @@ INT_COLS: list[str] = ["sl_no"]
 # Columns whose dtype must be datetime64
 DATE_COLS: list[str] = [DATE_COL]
 
-# Gap threshold: consecutive weeks more than this many days apart are flagged
-DATE_GAP_THRESHOLD_DAYS: int = 14
+# Gap threshold: consecutive releases more than this many days apart are
+# flagged. Releases are normally 6-8 days apart (holidays move the release
+# day); one missing week makes a 14-day gap.
+DATE_GAP_THRESHOLD_DAYS: int = 10
 
 # Zeros appearing in at most this many weeks (per commodity × city) are
 # treated as data errors; more than this → genuine "not sold" signal.
@@ -98,7 +100,7 @@ def detect_date_gaps(
     """Identify consecutive weeks separated by more than *threshold_days*.
 
     Irregular PBS publication schedules leave multi-week gaps that affect
-    time-series modelling.  Gaps > 14 days are flagged.
+    time-series modelling.  Gaps longer than DATE_GAP_THRESHOLD_DAYS (10) are flagged.
 
     Args:
         df: DataFrame containing a parsed week_ending column.
@@ -165,7 +167,7 @@ def handle_zero_prices(
     """Replace sporadic zeros with NaN then forward-fill; keep genuine zeros.
 
     Decision rule per (commodity, city) pair:
-    - zeros in ALL 16 weeks → genuine "not sold" signal → keep as-is
+    - zeros in ALL weeks → genuine "not sold" signal → keep as-is
     - zeros in 1–*max_sporadic* weeks → data collection error → replace
       with NaN, then forward-fill (falls back to backward-fill if leading)
     - zeros in more than *max_sporadic* but fewer than all weeks → treated

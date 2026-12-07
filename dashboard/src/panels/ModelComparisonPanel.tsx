@@ -40,10 +40,12 @@ const PRED_KEY: Record<ModelKey, string> = {
 
 export default function ModelComparisonPanel({ data }: Props) {
   const [visibleModels, setVisibleModels] = useState<Set<string>>(
-    new Set(['Actual', 'Random Forest', 'XGBoost', 'SARIMAX', 'Prophet'])
+    // Start with the winner and the weakest ML model so the contrast is visible; others can be toggled on.
+    () => new Set(['Actual', data.edaSummary?.winner ?? 'Lasso', 'Random Forest'])
   )
 
-  const { modelComparison, predictions } = data
+  const { modelComparison, predictions, edaSummary } = data
+  const winner = edaSummary?.winner ?? 'Random Forest'
 
   const toggleModel = (name: string) => {
     setVisibleModels(prev => {
@@ -53,7 +55,7 @@ export default function ModelComparisonPanel({ data }: Props) {
     })
   }
 
-  // Sample every 5th point to reduce chart density (204 / 5 ≈ 40 points)
+  // Sample every 5th test row to keep the chart readable
   const chartData = useMemo(() => {
     return predictions
       .filter((_, i) => i % 5 === 0)
@@ -98,14 +100,14 @@ export default function ModelComparisonPanel({ data }: Props) {
     <div className="flex flex-col gap-6">
       <p className="text-body-md text-on-surface-variant -mt-2 max-w-2xl">
         Visually comparing the predictive performance of 6 algorithms for the SPI dataset.
-        Winner selected by lowest RMSE + healthy train/test ratio.
+        Winner = lowest test MAE; its train/test ratio is checked for overfitting.
       </p>
 
       {/* 6 model cards — 3 cols on lg, 2 on sm */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {MODEL_KEYS.map(name => {
           const m = mc[name]
-          const isWinner = name === 'Random Forest'
+          const isWinner = name === winner
           return (
             <div
               key={name}
@@ -130,7 +132,7 @@ export default function ModelComparisonPanel({ data }: Props) {
                   </span>
                   {m.OverfitRisk && (
                     <span className={`text-label-sm px-2 py-0.5 rounded font-semibold
-                      ${m.OverfitRisk === 'Low' ? 'bg-secondary/10 text-secondary' :
+                      ${m.OverfitRisk === 'Low' || m.OverfitRisk === 'None' ? 'bg-secondary/10 text-secondary' :
                         m.OverfitRisk === 'High' ? 'bg-error/10 text-error' :
                         'bg-outline-variant/30 text-on-surface-variant'}`}>
                       {m.OverfitRisk} Overfit
@@ -167,7 +169,7 @@ export default function ModelComparisonPanel({ data }: Props) {
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
             <div>
               <h3 className="text-headline-sm text-on-surface">Actual vs Predicted Trajectories</h3>
-              <p className="text-body-sm text-on-surface-variant">Test set (204 obs), sampled every 5th</p>
+              <p className="text-body-sm text-on-surface-variant">Test set ({predictions.length} obs), every 5th shown</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {['Actual', ...MODEL_KEYS].map(name => (
@@ -203,7 +205,7 @@ export default function ModelComparisonPanel({ data }: Props) {
               )}
               {MODEL_KEYS.map(name => visibleModels.has(name) && (
                 <Line key={name} type="monotone" dataKey={name}
-                  stroke={MODEL_COLORS[name]} strokeWidth={name === 'Random Forest' ? 2 : 1.5}
+                  stroke={MODEL_COLORS[name]} strokeWidth={name === winner ? 2 : 1.5}
                   dot={false} name={name}
                   strokeDasharray={
                     name === 'Ridge' || name === 'Lasso' ? '5 3' :
@@ -220,15 +222,15 @@ export default function ModelComparisonPanel({ data }: Props) {
           <h3 className="text-headline-sm text-on-surface mb-1">Performance Radar</h3>
           <p className="text-body-sm text-on-surface-variant mb-4">Normalised 5-axis comparison (higher = better)</p>
           <ResponsiveContainer width="100%" height={300}>
-            <RadarChart data={radarData}>
+            <RadarChart data={radarData} outerRadius="62%">
               <PolarGrid stroke="#eceef0" />
               <PolarAngleAxis dataKey="metric" tick={{ fontSize: 11, fill: '#45464d' }} />
               <PolarRadiusAxis domain={[0, 1]} tick={{ fontSize: 9, fill: '#c6c6cd' }} />
               {MODEL_KEYS.map(name => (
                 <Radar key={name} name={name} dataKey={name}
                   stroke={MODEL_COLORS[name]} fill={MODEL_COLORS[name]}
-                  fillOpacity={name === 'Random Forest' ? 0.15 : 0.04}
-                  strokeWidth={name === 'Random Forest' ? 2 : 1.5}
+                  fillOpacity={name === winner ? 0.15 : 0.04}
+                  strokeWidth={name === winner ? 2 : 1.5}
                   strokeDasharray={
                     name === 'Ridge' || name === 'Lasso' ? '4 2' :
                     name === 'SARIMAX' ? '6 2' :
@@ -263,7 +265,7 @@ export default function ModelComparisonPanel({ data }: Props) {
             <tbody className="text-body-sm divide-y divide-outline-variant/30">
               {MODEL_KEYS.map(name => {
                 const m = mc[name]
-                const isWinner = name === 'Random Forest'
+                const isWinner = name === winner
                 return (
                   <tr key={name} className={`hover:bg-surface-container-low transition-colors ${isWinner ? 'font-semibold' : ''}`}>
                     <td className="py-3 px-5 flex items-center gap-2">
@@ -282,7 +284,7 @@ export default function ModelComparisonPanel({ data }: Props) {
                       {m.ResidualHealth ?? '—'}
                     </td>
                     <td className={`py-3 px-5 text-right text-label-sm
-                      ${m.OverfitRisk === 'Low' ? 'text-secondary' : m.OverfitRisk === 'High' ? 'text-error' : 'text-on-surface-variant'}`}>
+                      ${m.OverfitRisk === 'Low' || m.OverfitRisk === 'None' ? 'text-secondary' : m.OverfitRisk === 'High' ? 'text-error' : 'text-on-surface-variant'}`}>
                       {m.OverfitRisk ?? '—'}
                     </td>
                   </tr>

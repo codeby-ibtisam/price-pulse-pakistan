@@ -6,7 +6,7 @@
 It turns PBS weekly price tables into clear charts (colour on screen, readable in black and white) and an interactive dashboard that show
 which essential items are getting more expensive, in which cities, and when.
 
-16 weeks of PBS Annexure data (Oct 2025 – May 2026), 51 commodities, 17 cities.
+56 weekly releases of PBS Annexure data (23 Oct 2025 – 3 Dec 2026), 51 commodities, 17 cities.
 
 Group: Ali Asghar (242861), Ibtisam Imtiaz (242868), Manaal Jawwad (242849) — Air University, Islamabad.
 
@@ -48,13 +48,15 @@ project-root/
 
 ## Data Facts (DO NOT RE-DISCOVER)
 
-- 16 weeks available, 14 missing (genuine PBS gaps)
+- 56 releases available; PBS published none for 3 weeks (4 Dec 2025, 28 May 2026, 25 Jun 2026)
+- New weeks: `python scripts/fetch_pbs_annex.py --start YYYY-MM-DD --end YYYY-MM-DD` (downloads `Annex_DD.MM.YYYY.xlsx`
+  from pbs.gov.pk, checks the 51 items, appends to the master CSV); then update `EXPECTED_WEEKS` in `src/data_loader.py`
 - Zero prices are REAL (commodity not sold in that city) — show as "not available", never as 0
-- Weekly dates are irregular (gaps of 1–6 weeks between available data) — always use a real date axis
-- Master CSV: 816 rows (51 items × 16 weeks)
+- Release days move around holidays (6–8 days apart) and 3 weeks are missing — always use a real date axis; a gap > 10 days is a missing week
+- Master CSV: 2,856 rows (51 items × 56 weeks)
 - City columns: {city}_avg for 17 cities
 - Computed: national_avg, weekly_pct_change, yearly_pct_change
-- 13,872 city prices in total; 48 of them are zero (not sold)
+- 48,552 city prices in total; 168 of them are zero (IRRI rice is never sold in Gujranwala, Sialkot, Lahore)
 
 ## DV Rules (NON-NEGOTIABLE)
 

@@ -1,89 +1,94 @@
 import { useState } from 'react'
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts'
 import { DashboardData } from '../types'
+import { fmtDate, toMs } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
 
-// Synthetic before/after data representing raw vs cleaned SPI time series
-const BEFORE_AFTER = [
-  { week: 'W1', raw: 280, cleaned: 278 },
-  { week: 'W2', raw: 295, cleaned: 290 },
-  { week: 'W3', raw: 620, cleaned: 305 }, // outlier spike in raw
-  { week: 'W4', raw: 310, cleaned: 312 },
-  { week: 'W5', raw: 308, cleaned: 315 },
-  { week: 'W6', raw: 325, cleaned: 320 },
-  { week: 'W7', raw: null, cleaned: 328 }, // missing in raw
-  { week: 'W8', raw: 338, cleaned: 335 },
-  { week: 'W9', raw: 340, cleaned: 342 },
-  { week: 'W10', raw: 355, cleaned: 350 },
-  { week: 'W11', raw: 360, cleaned: 358 },
-  { week: 'W12', raw: 370, cleaned: 368 },
-]
+const DAY_MS = 86_400_000
+const GAP_DAYS = 10
 
-const STEPS = [
-  {
-    icon: 'linear_scale',
-    title: 'Linear Interpolation for Missing Values',
-    body: `For time-series continuity, missing SPI index values were estimated using linear interpolation.
-           This method connects the last known value before the gap to the first known value after the gap
-           with a straight line. It preserves local trend directionality — critical for economic data
-           where abrupt shifts without external shocks are rare.`,
-    formula: 'y = y₁ + ((x − x₁) × (y₂ − y₁) / (x₂ − x₁))',
-  },
-  {
-    icon: 'compress',
-    title: 'Zero-Price Treatment (Structural Zeros)',
-    body: `48 genuine zeros were found for sl_no=3 (Rice IRRI-6/9) in Gujranwala, Sialkot, and Lahore
-           across all 16 weeks — confirmed as a real market phenomenon (commodity not sold in those cities),
-           not a data error. These were retained, not imputed, to preserve the economic signal.`,
-    formula: 'Decision: Retain if ∀ weeks zero for a (city, commodity) pair',
-  },
-  {
-    icon: 'warning',
-    title: 'Structural High-Price Outliers (Retained)',
-    body: `sl_no=49 (~4,500–5,500 PKR) and sl_no=1 (~2,000–2,200 PKR) are genuine high-value commodities
-           (e.g., beef, specialty items), not data entry errors. IQR and Z-score flags were investigated
-           per case before any decision. These outliers were retained with justification — removing them
-           would distort the national average for those categories.`,
-    formula: 'Z = (x − μ) / σ; threshold ±3σ applied per commodity',
-  },
-  {
-    icon: 'schedule',
-    title: 'Irregular Date Gaps (Respected)',
-    body: `PBS data contains gaps of 1–5 weeks between available observations (14 missing weeks total).
-           Dates were parsed with format "%d-%m-%Y" and treated as-is. No date imputation was performed —
-           the temporal irregularity is a genuine feature of PBS release schedules, not a pipeline error.`,
-    formula: 'week_ending parsed → sorted chronologically → gaps confirmed real',
-  },
-]
+const pkr = (v: number) => `₨${v.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
 
-export default function PreprocessingPanel({ data: _ }: Props) {
-  const [showRaw, setShowRaw] = useState(true)
-  const [showCleaned, setShowCleaned] = useState(true)
+export default function PreprocessingPanel({ data }: Props) {
   const [openIndex, setOpenIndex] = useState<number | null>(0)
+  const s = data.stats
+  if (!s) return <p className="text-body-md text-on-surface-variant">Loading preprocessing summary…</p>
+  const p = s.preprocessing
+
+  // Real date axis: a null point after each gap breaks the line so missing weeks stay visible.
+  const series: { ms: number; raw: number | null }[] = []
+  p.basket.forEach((b, i) => {
+    const ms = toMs(b.week)
+    if (i > 0 && (ms - toMs(p.basket[i - 1].week)) / DAY_MS > GAP_DAYS) {
+      series.push({ ms: ms - 7 * DAY_MS, raw: null })
+    }
+    series.push({ ms, raw: b.raw })
+  })
+  const kept = p.outlier_treatment.keep ?? 0
+  const nFlagged = Object.values(p.outlier_treatment).reduce((a, b) => a + b, 0)
+  const unchanged = p.basket.every(b => Math.abs(b.raw - b.treated) < 0.005)
+
+  const steps = [
+    {
+      icon: 'rule',
+      title: 'Missing values: forward-fill, then back-fill within each item',
+      body: `The master file has ${p.null_cells} empty cells, so no price had to be filled in. The rule stays in the
+             pipeline for future releases: a missing price takes the item's previous weekly value (or the next one if
+             it is the first week), which never uses information from another item.`,
+      formula: 'p(i,t) missing → p(i,t−1); if t is the first week → p(i,t+1)',
+    },
+    {
+      icon: 'compress',
+      title: 'Zero prices: kept as "not sold"',
+      body: `${p.zero_prices} city prices are zero. All of them are IRRI rice in Gujranwala, Sialkot and Lahore, zero in every
+             one of the ${p.n_weeks} releases: the item is simply not sold there. A zero that appeared in only 1–2 weeks would be
+             treated as a data error and filled; none was found.`,
+      formula: 'zero in all weeks for (item, city) → keep; zero in 1–2 weeks → fill',
+    },
+    {
+      icon: 'warning',
+      title: 'Outliers: three methods, then a decision per item',
+      body: `IQR, Z-score and modified Z-score were applied to each item's national price. ${p.outliers_any_method} item-weeks
+             were flagged by at least one method and ${p.outliers_all_methods} by all three. The ${nFlagged} IQR-flagged rows belong to
+             ${p.outlier_items.length} items (${p.outlier_items.map(o => o.description.split(' (')[0]).join(', ')}). Each was checked and
+             classified as a genuine price shock, seasonal spike or structural break (a tariff or price revision), so ${kept} of
+             ${nFlagged} were kept unchanged: removing them would hide real price changes.`,
+      formula: 'IQR: x < Q1 − 1.5·IQR or x > Q3 + 1.5·IQR;  Z = (x − μ)/σ, |Z| > 3;  modified Z > 3.5',
+    },
+    {
+      icon: 'schedule',
+      title: 'Date gaps: respected, not filled',
+      body: `PBS published no release for ${p.missing_weeks} weeks between ${fmtDate(p.first_week)} and ${fmtDate(p.last_week)}
+             (${p.gaps.map(g => `${fmtDate(g.from)} → ${fmtDate(g.to)}`).join('; ')}). These weeks are not invented; charts use real
+             dates so the gaps stay visible, and lag features simply use the previous available release.`,
+      formula: `gap > ${GAP_DAYS} days between releases → missing week`,
+    },
+  ]
+
+  const cards = [
+    { icon: 'playlist_remove', label: 'Missing weeks', value: String(p.missing_weeks), badge: 'Not published by PBS', badgeColor: 'bg-error-container text-on-error-container' },
+    { icon: 'content_copy', label: 'Empty cells', value: String(p.null_cells), badge: 'None to fill', badgeColor: 'bg-surface-container text-on-surface-variant' },
+    { icon: 'warning', label: 'Zero prices', value: String(p.zero_prices), badge: 'Kept as not sold', badgeColor: 'bg-secondary-container text-on-secondary-container' },
+    { icon: 'check_circle', label: 'Final records', value: p.final_records.toLocaleString('en-US'), badge: `${p.n_weeks} weeks × 51 items`, badgeColor: 'bg-secondary-container text-on-secondary-container' },
+  ]
 
   return (
     <div className="flex flex-col gap-6">
       <p className="text-body-md text-on-surface-variant -mt-2">
-        Pipeline execution summary — data cleaning decisions with mathematical justification.
+        Data cleaning decisions with their justification, computed from the master file.
       </p>
 
-      {/* Summary cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { icon: 'playlist_remove', label: 'Missing Weeks', value: '14', badge: 'Genuine PBS gaps', badgeColor: 'bg-error-container text-on-error-container' },
-          { icon: 'content_copy', label: 'Duplicates', value: '0', badge: 'Clean', badgeColor: 'bg-surface-container text-on-surface-variant' },
-          { icon: 'warning', label: 'Structural Zeros', value: '48', badge: 'Retained', badgeColor: 'bg-secondary-container text-on-secondary-container' },
-          { icon: 'check_circle', label: 'Final Records', value: '816', badge: 'Ready', badgeColor: 'bg-secondary-container text-on-secondary-container' },
-        ].map(({ icon, label, value, badge, badgeColor }) => (
+        {cards.map(({ icon, label, value, badge, badgeColor }) => (
           <div key={label} className="glass-card rounded-xl p-6 flex flex-col gap-2 relative overflow-hidden">
             <div className="absolute top-0 right-0 p-4 opacity-10">
               <span className="material-symbols-outlined text-[48px]">{icon}</span>
             </div>
             <span className="text-label-md text-on-surface-variant uppercase tracking-wider">{label}</span>
-            <div className="flex items-baseline gap-2">
+            <div className="flex items-baseline gap-2 flex-wrap">
               <span className="text-headline-lg text-on-surface font-semibold">{value}</span>
               <span className={`text-label-sm px-1.5 py-0.5 rounded ${badgeColor}`}>{badge}</span>
             </div>
@@ -91,87 +96,66 @@ export default function PreprocessingPanel({ data: _ }: Props) {
         ))}
       </div>
 
-      {/* Chart + boxplot */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Before/After line chart */}
         <div className="lg:col-span-2 glass-card rounded-xl p-5 flex flex-col">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-headline-sm text-on-surface">Raw vs Cleaned SPI</h3>
-            <div className="flex gap-4">
-              <label className="flex items-center gap-2 cursor-pointer text-label-sm text-on-surface-variant">
-                <input type="checkbox" checked={showRaw} onChange={e => setShowRaw(e.target.checked)} className="accent-outline" />
-                Raw
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer text-label-sm text-on-surface-variant">
-                <input type="checkbox" checked={showCleaned} onChange={e => setShowCleaned(e.target.checked)} className="accent-secondary" />
-                Cleaned
-              </label>
-            </div>
-          </div>
+          <h3 className="text-headline-sm text-on-surface">Weekly basket mean after cleaning</h3>
+          <p className="text-body-sm text-on-surface-variant mb-4">
+            Mean national price of the 51 items per release, PKR, real date axis
+          </p>
           <ResponsiveContainer width="100%" height={260}>
-            <LineChart data={BEFORE_AFTER} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+            <LineChart data={series} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-              <XAxis dataKey="week" tick={{ fontSize: 11, fill: '#45464d' }} />
-              <YAxis tick={{ fontSize: 11, fill: '#45464d' }} width={55} tickFormatter={v => `₨${v}`} />
+              <XAxis
+                dataKey="ms" type="number" scale="time" domain={['dataMin', 'dataMax']}
+                tickFormatter={v => new Date(v).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })}
+                tick={{ fontSize: 11, fill: '#45464d' }}
+              />
+              <YAxis tick={{ fontSize: 11, fill: '#45464d' }} width={60} tickFormatter={v => `₨${v}`} domain={['auto', 'auto']} />
               <Tooltip
                 contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
-                formatter={(v: number) => [`₨${v}`, '']}
+                labelFormatter={v => fmtDate(new Date(v as number).toISOString().slice(0, 10))}
+                formatter={(v: number) => [pkr(v), 'Basket mean']}
               />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              {showRaw && (
-                <Line
-                  type="monotone" dataKey="raw" stroke="#d8dadc" strokeWidth={2}
-                  dot={{ r: 4, fill: '#ba1a1a' }} name="Raw Data"
-                  connectNulls={false} strokeDasharray="5 3"
-                />
-              )}
-              {showCleaned && (
-                <Line
-                  type="monotone" dataKey="cleaned" stroke="#006a61" strokeWidth={2}
-                  dot={{ r: 3, fill: '#006a61' }} name="Cleaned Data"
-                />
-              )}
+              <Line type="linear" dataKey="raw" stroke="#006a61" strokeWidth={2} dot={{ r: 2.5, fill: '#006a61' }} connectNulls={false} />
             </LineChart>
           </ResponsiveContainer>
           <p className="text-label-sm text-on-surface-variant mt-2 text-center">
-            Spike at W3 = structural outlier investigated; gap at W7 = PBS missing week
+            Breaks in the line are the {p.missing_weeks} weeks PBS did not publish.
+            {unchanged ? ' Outlier treatment kept every flagged value, so the cleaned series equals the raw one.' : ''}
           </p>
         </div>
 
-        {/* Boxplot summary */}
         <div className="glass-card rounded-xl p-5 flex flex-col">
-          <h3 className="text-headline-sm text-on-surface mb-1">Price Range Summary</h3>
-          <p className="text-body-sm text-on-surface-variant mb-4">Distribution mapping via IQR bounds</p>
+          <h3 className="text-headline-sm text-on-surface mb-1">Price range summary</h3>
+          <p className="text-body-sm text-on-surface-variant mb-4">National average price, all {p.final_records.toLocaleString('en-US')} item-weeks</p>
           <div className="flex-1 flex flex-col justify-center gap-4">
             {[
-              { label: 'Min', value: '₨1.79', color: 'bg-secondary-container' },
-              { label: 'Q1 (25%)', value: '~₨95', color: 'bg-primary-fixed' },
-              { label: 'Median (50%)', value: '~₨330', color: 'bg-secondary' },
-              { label: 'Mean', value: '₨679.09', color: 'bg-surface-tint' },
-              { label: 'Q3 (75%)', value: '~₨850', color: 'bg-primary-fixed-dim' },
-              { label: 'Max', value: '₨5,555', color: 'bg-error-container' },
-            ].map(({ label, value, color }) => (
+              { label: 'Min', value: p.national_avg.min },
+              { label: 'Q1 (25%)', value: p.national_avg.q1 },
+              { label: 'Median (50%)', value: p.national_avg.median },
+              { label: 'Mean', value: p.national_avg.mean },
+              { label: 'Q3 (75%)', value: p.national_avg.q3 },
+              { label: 'Max', value: p.national_avg.max },
+            ].map(({ label, value }) => (
               <div key={label} className="flex items-center gap-3">
-                <div className={`w-3 h-3 rounded-sm ${color}`} />
                 <span className="text-body-sm text-on-surface-variant flex-1">{label}</span>
-                <span className="text-body-sm font-semibold data-mono text-on-surface">{value}</span>
+                <span className="text-body-sm font-semibold data-mono text-on-surface">{pkr(value)}</span>
               </div>
             ))}
           </div>
           <p className="text-label-sm text-on-surface-variant mt-4 text-center">
-            High-price outliers (sl_no 1, 49) retained with justification
+            Mean above median: a few expensive items (LPG cylinder, 5-litre cooking-oil tin, gas charges) pull the average up
           </p>
         </div>
       </div>
 
-      {/* Preprocessing logic accordion */}
       <div className="glass-card rounded-xl p-6">
         <div className="flex items-center gap-2 mb-6">
           <span className="material-symbols-outlined text-primary">psychology</span>
-          <h3 className="text-headline-sm text-on-surface">Preprocessing Logic & Justification</h3>
+          <h3 className="text-headline-sm text-on-surface">Preprocessing logic and justification</h3>
         </div>
         <div className="divide-y divide-outline-variant border-t border-outline-variant">
-          {STEPS.map((step, i) => (
+          {steps.map((step, i) => (
             <div key={i} className="py-4">
               <button
                 onClick={() => setOpenIndex(openIndex === i ? null : i)}

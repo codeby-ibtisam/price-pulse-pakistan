@@ -59,7 +59,7 @@ def detect_zscore(series: pd.Series, threshold: float = ZSCORE_THRESHOLD) -> pd.
 
     Parametric method; assumes approximate normality.  Best used as a
     secondary check alongside IQR, not the sole criterion, because small
-    samples (n=16) produce inflated standard deviations that mask outliers.
+    samples (56 weeks per item) produce inflated standard deviations that mask outliers.
 
     Args:
         series: Numeric price series.
@@ -82,7 +82,7 @@ def detect_modified_zscore(
 
     Formula: M_i = 0.6745 × |x_i − median| / MAD
 
-    More robust than classical z-score for small samples (n=16) because it
+    More robust than classical z-score for small samples (56 weeks per item) because it
     uses the median and MAD instead of mean and std — both of which are
     heavily distorted by the very outliers we are trying to detect.
 

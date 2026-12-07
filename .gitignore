@@ -21,3 +21,6 @@ venv/
 Thumbs.db
 desktop.ini
 .vscode/
+
+# Raw PBS downloads (re-created by scripts/fetch_pbs_annex.py)
+data/raw/

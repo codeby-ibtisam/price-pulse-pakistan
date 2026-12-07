@@ -1,1 +1,206 @@
-[{"code": 1, "name": "Wheat Flour Bag"}, {"code": 2, "name": "Rice Basmati Broken (Average Quality)"}, {"code": 3, "name": "Rice IRRI-6/9 (Sindh/Punjab)"}, {"code": 4, "name": "Bread plain (Small Size)"}, {"code": 5, "name": "Beef with Bone (Average Quality)"}, {"code": 6, "name": "Mutton (Average Quality)"}, {"code": 7, "name": "Chicken Farm Broiler (Live)"}, {"code": 8, "name": "Milk fresh (Un-boiled)"}, {"code": 9, "name": "Curd (Dahi) Loose"}, {"code": 10, "name": "Powdered Milk NIDO 390 gm Polybag"}, {"code": 11, "name": "Eggs Hen (Farm)"}, {"code": 12, "name": "Mustard Oil (Average Quality)"}, {"code": 13, "name": "Cooking Oil DALDA or Other Similar Brand (SN), 5 Litre Tin"}, {"code": 14, "name": "Vegetable Ghee DALDA/HABIB 2.5 kg Tin"}, {"code": 15, "name": "Vegetable Ghee DALDA/HABIB or Other superior Quality 1 kg Pouch"}, {"code": 16, "name": "Bananas (Kela) Local"}, {"code": 17, "name": "Pulse Masoor (Washed)"}, {"code": 18, "name": "Pulse Moong (Washed)"}, {"code": 19, "name": "Pulse Mash (Washed)"}, {"code": 20, "name": "Pulse Gram"}, {"code": 21, "name": "Potatoes"}, {"code": 22, "name": "Onions"}, {"code": 23, "name": "Tomatoes"}, {"code": 24, "name": "Sugar Refined"}, {"code": 25, "name": "Gur (Average Quality)"}, {"code": 26, "name": "Salt Powdered (NATIONAL/SHAN) 800 gm Packet"}, {"code": 27, "name": "Chilies Powder NATIONAL 200 gm Packet"}, {"code": 28, "name": "Garlic (Lehsun)"}, {"code": 29, "name": "Tea Lipton Yellow Label 190 gm Packet"}, {"code": 30, "name": "Cooked Beef at Average Hotel"}, {"code": 31, "name": "Cooked Daal at Average Hotel"}, {"code": 32, "name": "Tea Prepared Ordinary"}, {"code": 33, "name": "Cigarettes Capstan 20'S Packet"}, {"code": 34, "name": "Long Cloth 57\" Gul Ahmed/Al Karam"}, {"code": 35, "name": "Shirting (Average Quality)"}, {"code": 36, "name": "Lawn Printed Gul Ahmed/Al Karam"}, {"code": 37, "name": "Georgette (Average Quality)"}, {"code": 38, "name": "Gents Sandal Bata"}, {"code": 39, "name": "Gents Sponge Chappal Bata"}, {"code": 40, "name": "Ladies Sandal Bata"}, {"code": 41, "name": "Electricity Charges for Q1*"}, {"code": 42, "name": "Gas Charges for Q1"}, {"code": 43, "name": "Firewood Whole"}, {"code": 44, "name": "Energy Saver Philips 14 Watt"}, {"code": 45, "name": "Sufi Washing Soap 250 gm Cake"}, {"code": 46, "name": "Match Box"}, {"code": 47, "name": "Petrol Super"}, {"code": 48, "name": "Hi-Speed Diesel"}, {"code": 49, "name": "LPG 11.67 kg Cylinder"}, {"code": 50, "name": "Telephone Call Charges"}, {"code": 51, "name": "Toilet Soap LIFEBUOY 115 gm"}]
+[
+  {
+    "code": 1,
+    "name": "Wheat Flour Bag"
+  },
+  {
+    "code": 2,
+    "name": "Rice Basmati Broken (Average Quality)"
+  },
+  {
+    "code": 3,
+    "name": "Rice IRRI-6/9 (Sindh/Punjab)"
+  },
+  {
+    "code": 4,
+    "name": "Bread plain (Small Size)"
+  },
+  {
+    "code": 5,
+    "name": "Beef with Bone (Average Quality)"
+  },
+  {
+    "code": 6,
+    "name": "Mutton (Average Quality)"
+  },
+  {
+    "code": 7,
+    "name": "Chicken Farm Broiler (Live)"
+  },
+  {
+    "code": 8,
+    "name": "Milk fresh (Un-boiled)"
+  },
+  {
+    "code": 9,
+    "name": "Curd (Dahi) Loose"
+  },
+  {
+    "code": 10,
+    "name": "Powdered Milk NIDO 390 gm Polybag"
+  },
+  {
+    "code": 11,
+    "name": "Eggs Hen (Farm)"
+  },
+  {
+    "code": 12,
+    "name": "Mustard Oil (Average Quality)"
+  },
+  {
+    "code": 13,
+    "name": "Cooking Oil DALDA or Other Similar Brand (SN), 5 Litre Tin"
+  },
+  {
+    "code": 14,
+    "name": "Vegetable Ghee DALDA/HABIB 2.5 kg Tin"
+  },
+  {
+    "code": 15,
+    "name": "Vegetable Ghee DALDA/HABIB or Other superior Quality 1 kg Pouch"
+  },
+  {
+    "code": 16,
+    "name": "Bananas (Kela) Local"
+  },
+  {
+    "code": 17,
+    "name": "Pulse Masoor (Washed)"
+  },
+  {
+    "code": 18,
+    "name": "Pulse Moong (Washed)"
+  },
+  {
+    "code": 19,
+    "name": "Pulse Mash (Washed)"
+  },
+  {
+    "code": 20,
+    "name": "Pulse Gram"
+  },
+  {
+    "code": 21,
+    "name": "Potatoes"
+  },
+  {
+    "code": 22,
+    "name": "Onions"
+  },
+  {
+    "code": 23,
+    "name": "Tomatoes"
+  },
+  {
+    "code": 24,
+    "name": "Sugar Refined"
+  },
+  {
+    "code": 25,
+    "name": "Gur (Average Quality)"
+  },
+  {
+    "code": 26,
+    "name": "Salt Powdered (NATIONAL/SHAN) 800 gm Packet"
+  },
+  {
+    "code": 27,
+    "name": "Chilies Powder NATIONAL 200 gm Packet"
+  },
+  {
+    "code": 28,
+    "name": "Garlic (Lehsun)"
+  },
+  {
+    "code": 29,
+    "name": "Tea Lipton Yellow Label 190 gm Packet"
+  },
+  {
+    "code": 30,
+    "name": "Cooked Beef at Average Hotel"
+  },
+  {
+    "code": 31,
+    "name": "Cooked Daal at Average Hotel"
+  },
+  {
+    "code": 32,
+    "name": "Tea Prepared Ordinary"
+  },
+  {
+    "code": 33,
+    "name": "Cigarettes Capstan 20'S Packet"
+  },
+  {
+    "code": 34,
+    "name": "Long Cloth 57\" Gul Ahmed/Al Karam"
+  },
+  {
+    "code": 35,
+    "name": "Shirting (Average Quality)"
+  },
+  {
+    "code": 36,
+    "name": "Lawn Printed Gul Ahmed/Al Karam"
+  },
+  {
+    "code": 37,
+    "name": "Georgette (Average Quality)"
+  },
+  {
+    "code": 38,
+    "name": "Gents Sandal Bata"
+  },
+  {
+    "code": 39,
+    "name": "Gents Sponge Chappal Bata"
+  },
+  {
+    "code": 40,
+    "name": "Ladies Sandal Bata"
+  },
+  {
+    "code": 41,
+    "name": "Electricity Charges for Q1*"
+  },
+  {
+    "code": 42,
+    "name": "Gas Charges for Q1"
+  },
+  {
+    "code": 43,
+    "name": "Firewood Whole"
+  },
+  {
+    "code": 44,
+    "name": "Energy Saver Philips 14 Watt"
+  },
+  {
+    "code": 45,
+    "name": "Sufi Washing Soap 250 gm Cake"
+  },
+  {
+    "code": 46,
+    "name": "Match Box"
+  },
+  {
+    "code": 47,
+    "name": "Petrol Super"
+  },
+  {
+    "code": 48,
+    "name": "Hi-Speed Diesel"
+  },
+  {
+    "code": 49,
+    "name": "LPG 11.67 kg Cylinder"
+  },
+  {
+    "code": 50,
+    "name": "Telephone Call Charges"
+  },
+  {
+    "code": 51,
+    "name": "Toilet Soap LIFEBUOY 115 gm"
+  }
+]

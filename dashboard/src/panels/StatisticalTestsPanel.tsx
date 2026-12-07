@@ -6,13 +6,27 @@ import { DashboardData } from '../types'
 
 interface Props { data: DashboardData }
 
+const SIGNIFICANCE = 0.05
+const QQ_W = 300
+const QQ_H = 200
+const QQ_PAD = 20
+
+function fmtP(p: number): string {
+  return p < 0.0001 ? '< 0.0001' : p.toFixed(4)
+}
+
+/** "p = 0.0123" or "p < 0.0001" (never "p = < 0.0001"). */
+function pEq(p: number): string {
+  return p < 0.0001 ? 'p < 0.0001' : `p = ${p.toFixed(4)}`
+}
+
 function TestCard({
-  name, pValue, statValue, statLabel, passed, interpretation
+  name, pValue, statValue, statLabel, passed, interpretation,
 }: {
   name: string
   pValue: number
-  statValue?: number
-  statLabel?: string
+  statValue: number
+  statLabel: string
   passed: boolean
   interpretation: string
 }) {
@@ -22,18 +36,16 @@ function TestCard({
         <h4 className="text-headline-sm text-on-surface">{name}</h4>
         <span className={`px-2 py-1 text-[10px] font-bold rounded uppercase tracking-wider
           ${passed ? 'bg-secondary-container text-on-secondary-container' : 'bg-error-container text-on-error-container'}`}>
-          {passed ? 'Pass' : 'Fail'}
+          {passed ? 'Significant' : 'Not significant'}
         </span>
       </div>
       <div className="flex items-baseline gap-2 mb-3">
-        <span className="text-headline-md font-semibold data-mono text-primary">{pValue.toFixed(4)}</span>
+        <span className="text-headline-md font-semibold data-mono text-primary">{fmtP(pValue)}</span>
         <span className="text-label-sm text-on-surface-variant">p-value</span>
       </div>
-      {statValue !== undefined && (
-        <p className="text-body-sm text-on-surface-variant mb-2">
-          {statLabel}: <span className="font-semibold data-mono text-on-surface">{statValue.toFixed(4)}</span>
-        </p>
-      )}
+      <p className="text-body-sm text-on-surface-variant mb-2">
+        {statLabel}: <span className="font-semibold data-mono text-on-surface">{statValue.toFixed(4)}</span>
+      </p>
       <div className="mt-3 pt-3 border-t border-outline-variant">
         <p className="text-body-sm text-on-surface-variant leading-relaxed">{interpretation}</p>
       </div>
@@ -41,110 +53,118 @@ function TestCard({
   )
 }
 
-// ACF-like data (computed from session — lag-1 PACF dominant, ADF p=0.729)
-const ACF_DATA = [
-  { lag: 'L1', value: 0.85 },
-  { lag: 'L2', value: 0.72 },
-  { lag: 'L3', value: 0.61 },
-  { lag: 'L4', value: 0.52 },
-  { lag: 'L5', value: 0.43 },
-  { lag: 'L6', value: 0.35 },
-  { lag: 'L7', value: 0.28 },
-  { lag: 'L8', value: 0.19 },
-  { lag: 'L9', value: 0.12 },
-  { lag: 'L10', value: 0.06 },
-]
-
-const PACF_DATA = [
-  { lag: 'L1', value: 0.85 },
-  { lag: 'L2', value: 0.12 },
-  { lag: 'L3', value: -0.08 },
-  { lag: 'L4', value: 0.04 },
-  { lag: 'L5', value: -0.06 },
-  { lag: 'L6', value: 0.03 },
-  { lag: 'L7', value: -0.02 },
-  { lag: 'L8', value: 0.05 },
-  { lag: 'L9', value: -0.03 },
-  { lag: 'L10', value: 0.02 },
-]
-
-// Q-Q plot points (approximate normal quantiles vs sample quantiles)
-const QQ_POINTS = [
-  { theoretical: -2.5, sample: -3.8 },
-  { theoretical: -2.0, sample: -2.9 },
-  { theoretical: -1.5, sample: -2.1 },
-  { theoretical: -1.0, sample: -1.2 },
-  { theoretical: -0.5, sample: -0.4 },
-  { theoretical: 0.0, sample: 0.1 },
-  { theoretical: 0.5, sample: 0.6 },
-  { theoretical: 1.0, sample: 1.4 },
-  { theoretical: 1.5, sample: 2.3 },
-  { theoretical: 2.0, sample: 3.5 },
-  { theoretical: 2.5, sample: 5.2 },
-]
+function CorrelogramCard({ title, subtitle, values, ci }: {
+  title: string; subtitle: string; values: number[]; ci: number
+}) {
+  const rows = values.map((value, i) => ({ lag: `L${i + 1}`, value }))
+  const lo = Math.min(-ci, ...values) - 0.1
+  return (
+    <div className="glass-card rounded-xl p-5">
+      <h3 className="text-headline-sm text-on-surface mb-1">{title}</h3>
+      <p className="text-body-sm text-on-surface-variant mb-4">{subtitle}</p>
+      <ResponsiveContainer width="100%" height={220}>
+        <BarChart data={rows} margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
+          <XAxis dataKey="lag" tick={{ fontSize: 11, fill: '#45464d' }} />
+          <YAxis domain={[Math.floor(lo * 10) / 10, 1]} tick={{ fontSize: 11, fill: '#45464d' }} />
+          <Tooltip contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }} />
+          <ReferenceLine y={ci} stroke="#006a61" strokeDasharray="4 2"
+            label={{ value: '95% band', position: 'right', fontSize: 10, fill: '#006a61' }} />
+          <ReferenceLine y={-ci} stroke="#006a61" strokeDasharray="4 2" />
+          <ReferenceLine y={0} stroke="#c6c6cd" />
+          <Bar dataKey="value" radius={[2, 2, 0, 0]}>
+            {rows.map((entry, i) => (
+              <Cell key={i} fill={Math.abs(entry.value) > ci ? '#000000' : '#c6c6cd'} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+      <p className="text-label-sm text-on-surface-variant mt-2">
+        Black bars lie outside the 95% band (±{ci.toFixed(3)}); grey bars are not significant.
+      </p>
+    </div>
+  )
+}
 
 export default function StatisticalTestsPanel({ data }: Props) {
-  const eda = data.edaSummary
+  const s = data.stats
+  if (!s) return <p className="text-body-md text-on-surface-variant">Loading statistical tests…</p>
 
-  const adfP = eda?.adf_p_value ?? 0.729
-  const kpssP = eda?.kpss_p_value ?? 0.024
-  const ljungP = eda?.ljung_box_q1_p ?? 0.0004
+  const adfStationary = s.adf.p_value < SIGNIFICANCE
+  const kpssNonStationary = s.kpss.p_value < SIGNIFICANCE
+  const lb1 = s.ljung_box.find(r => r.lag === 1) ?? s.ljung_box[0]
+  const lbAll = s.ljung_box.every(r => r.p_value < SIGNIFICANCE)
+  const swNormal = s.shapiro.p_value >= SIGNIFICANCE
+  const sigPacf = s.pacf.map((v, i) => ({ lag: i + 1, v })).filter(x => Math.abs(x.v) > s.ci95)
+  const acfAllSig = s.acf.filter(v => Math.abs(v) > s.ci95).length
+  const crit = s.adf.critical_values ?? {}
 
-  const SIGNIFICANCE = 0.05
+  const stationarityVerdict = !adfStationary && kpssNonStationary
+    ? 'Non-stationary (both tests agree)'
+    : adfStationary && !kpssNonStationary
+      ? 'Stationary (both tests agree)'
+      : 'Mixed evidence (tests disagree)'
+
+  // Q-Q scale
+  const xs = s.qq.map(p => p.theoretical)
+  const ys = s.qq.map(p => p.sample)
+  const lo = Math.min(...xs, ...ys)
+  const hi = Math.max(...xs, ...ys)
+  const sx = (v: number) => QQ_PAD + ((v - lo) / (hi - lo)) * (QQ_W - 2 * QQ_PAD)
+  const sy = (v: number) => QQ_H - QQ_PAD - ((v - lo) / (hi - lo)) * (QQ_H - 2 * QQ_PAD)
 
   return (
     <div className="flex flex-col gap-6">
       <p className="text-body-md text-on-surface-variant -mt-2 max-w-3xl">
-        Comprehensive stationarity and distributional analysis to justify the time-respecting
-        train-test split and lag-based feature engineering.
+        Tests on the weekly basket series (mean national price of the 51 items, {s.series_length} PBS
+        releases, after cleaning and outlier treatment). They justify the time-respecting train-test split and
+        the lag-based features.
       </p>
 
-      {/* Stationarity tests */}
       <div>
-        <h3 className="text-headline-sm text-on-surface mb-4">Stationarity Tests</h3>
+        <h3 className="text-headline-sm text-on-surface mb-4">Stationarity and autocorrelation</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <TestCard
             name="ADF Test"
-            pValue={adfP}
-            statLabel="ADF Statistic"
-            statValue={-2.450}
-            passed={adfP < SIGNIFICANCE}
-            interpretation={`p = ${adfP} > 0.05 → Fail to reject H₀. Series is NON-STATIONARY.
-              Confirmed by KPSS agreement. Differencing features (national_avg_diff1)
-              were added to capture stationarity.`}
+            pValue={s.adf.p_value}
+            statLabel="ADF statistic"
+            statValue={s.adf.statistic}
+            passed={adfStationary}
+            interpretation={adfStationary
+              ? `${pEq(s.adf.p_value)} < 0.05: reject H₀ (unit root). The series looks stationary.`
+              : `${pEq(s.adf.p_value)} ≥ 0.05: we cannot reject H₀ (unit root). The series behaves as non-stationary, so a first-difference feature (national_avg_diff1) is added and the split must respect time.`}
           />
           <TestCard
             name="KPSS Test"
-            pValue={kpssP}
-            statLabel="KPSS Statistic"
-            statValue={0.582}
-            passed={kpssP >= SIGNIFICANCE}
-            interpretation={`p = ${kpssP} < 0.05 → Reject H₀ (stationarity). Confirms
-              non-stationarity from ADF. ADF + KPSS agreement is the gold standard —
-              both agree the series has a unit root component.`}
+            pValue={s.kpss.p_value}
+            statLabel="KPSS statistic"
+            statValue={s.kpss.statistic}
+            passed={kpssNonStationary}
+            interpretation={kpssNonStationary
+              ? `${pEq(s.kpss.p_value)} < 0.05: reject H₀ (stationarity). KPSS also finds the series non-stationary${!adfStationary ? ', agreeing with ADF' : ''}.`
+              : `${pEq(s.kpss.p_value)} ≥ 0.05: KPSS cannot reject stationarity.`}
           />
           <TestCard
-            name="Ljung-Box Q(1)"
-            pValue={ljungP}
+            name={`Ljung-Box Q(${lb1.lag})`}
+            pValue={lb1.p_value}
             statLabel="Q statistic"
-            statValue={13.24}
-            passed={ljungP < SIGNIFICANCE}
-            interpretation={`p = ${ljungP} ≪ 0.05 → Strong autocorrelation at lag 1.
-              Justifies lag features: national_avg_lag1/2/3. PACF dominant at lag 1
-              motivates lag-1 as the primary predictor.`}
+            statValue={lb1.statistic}
+            passed={lb1.p_value < SIGNIFICANCE}
+            interpretation={lbAll
+              ? `p < 0.05 at every tested lag (${s.ljung_box.map(r => r.lag).join(', ')}): this week's price level is strongly related to earlier weeks. This justifies the lag-1/2/3 and rolling-mean features.`
+              : `Autocorrelation is not significant at every tested lag; lag features are less clearly justified.`}
           />
         </div>
       </div>
 
-      {/* ADF full table */}
       <div className="glass-card rounded-xl overflow-hidden">
         <div className="p-5 border-b border-outline-variant flex justify-between items-center">
           <div>
-            <h3 className="text-headline-sm text-on-surface">ADF Test — Full Results</h3>
-            <p className="text-label-md text-on-surface-variant mt-1">Augmented Dickey-Fuller, lag selection by AIC</p>
+            <h3 className="text-headline-sm text-on-surface">ADF Test — full results</h3>
+            <p className="text-label-md text-on-surface-variant mt-1">Augmented Dickey-Fuller, lag length chosen by AIC</p>
           </div>
           <span className="px-3 py-1 bg-error-container text-on-error-container text-label-sm rounded-full font-bold">
-            Non-Stationary
+            {stationarityVerdict}
           </span>
         </div>
         <div className="overflow-x-auto">
@@ -156,115 +176,93 @@ export default function StatisticalTestsPanel({ data }: Props) {
                 <th className="py-3 px-5 text-right">Critical (1%)</th>
                 <th className="py-3 px-5 text-right">Critical (5%)</th>
                 <th className="py-3 px-5 text-right">Critical (10%)</th>
-                <th className="py-3 px-5">Conclusion</th>
               </tr>
             </thead>
             <tbody className="text-body-sm text-on-surface divide-y divide-outline-variant/30">
-              <tr className="hover:bg-surface-container-low transition-colors">
-                <td className="py-3 px-5 font-medium">ADF Statistic</td>
-                <td className="py-3 px-5 text-right data-mono">−2.450</td>
-                <td className="py-3 px-5 text-right data-mono text-on-surface-variant">−3.432</td>
-                <td className="py-3 px-5 text-right data-mono text-on-surface-variant">−2.862</td>
-                <td className="py-3 px-5 text-right data-mono text-on-surface-variant">−2.567</td>
-                <td className="py-3 px-5" rowSpan={2}>
-                  <span className="inline-flex items-center gap-2 px-3 py-1.5 bg-surface-container rounded-lg border border-outline-variant/50 text-label-sm">
-                    <span className="material-symbols-outlined text-[16px] text-outline">warning</span>
-                    Unit root present
-                  </span>
-                </td>
+              <tr>
+                <td className="py-3 px-5 font-medium">ADF statistic</td>
+                <td className="py-3 px-5 text-right data-mono">{s.adf.statistic.toFixed(3)}</td>
+                <td className="py-3 px-5 text-right data-mono text-on-surface-variant">{crit['1%']?.toFixed(3)}</td>
+                <td className="py-3 px-5 text-right data-mono text-on-surface-variant">{crit['5%']?.toFixed(3)}</td>
+                <td className="py-3 px-5 text-right data-mono text-on-surface-variant">{crit['10%']?.toFixed(3)}</td>
               </tr>
-              <tr className="hover:bg-surface-container-low transition-colors">
+              <tr>
                 <td className="py-3 px-5 font-medium">p-value</td>
-                <td className="py-3 px-5 text-right data-mono font-bold text-error">0.7290</td>
-                <td className="py-3 px-5 text-right text-on-surface-variant text-label-sm" colSpan={3}>Threshold: &lt; 0.05</td>
+                <td className="py-3 px-5 text-right data-mono font-bold">{fmtP(s.adf.p_value)}</td>
+                <td className="py-3 px-5 text-right text-on-surface-variant text-label-sm" colSpan={3}>
+                  Stationary only if the statistic is below the critical value (p &lt; 0.05)
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      {/* ACF + PACF charts */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* ACF */}
-        <div className="glass-card rounded-xl p-5">
-          <h3 className="text-headline-sm text-on-surface mb-1">Autocorrelation Function (ACF)</h3>
-          <p className="text-body-sm text-on-surface-variant mb-4">Slow decay → non-stationary, strong trend persistence</p>
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={ACF_DATA} margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-              <XAxis dataKey="lag" tick={{ fontSize: 11, fill: '#45464d' }} />
-              <YAxis domain={[-0.2, 1]} tick={{ fontSize: 11, fill: '#45464d' }} />
-              <Tooltip contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }} />
-              <ReferenceLine y={0.196} stroke="#006a61" strokeDasharray="4 2" label={{ value: '+95% CI', position: 'right', fontSize: 10, fill: '#006a61' }} />
-              <ReferenceLine y={-0.196} stroke="#006a61" strokeDasharray="4 2" />
-              <ReferenceLine y={0} stroke="#c6c6cd" />
-              <Bar dataKey="value" radius={[2, 2, 0, 0]}>
-                {ACF_DATA.map((entry, i) => (
-                  <Cell key={i} fill={Math.abs(entry.value) > 0.196 ? '#000000' : '#c6c6cd'} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* PACF */}
-        <div className="glass-card rounded-xl p-5">
-          <h3 className="text-headline-sm text-on-surface mb-1">Partial Autocorrelation (PACF)</h3>
-          <p className="text-body-sm text-on-surface-variant mb-4">Dominant lag-1 spike → AR(1) structure, justifies lag features</p>
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={PACF_DATA} margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-              <XAxis dataKey="lag" tick={{ fontSize: 11, fill: '#45464d' }} />
-              <YAxis domain={[-0.3, 1]} tick={{ fontSize: 11, fill: '#45464d' }} />
-              <Tooltip contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }} />
-              <ReferenceLine y={0.196} stroke="#006a61" strokeDasharray="4 2" label={{ value: '+95% CI', position: 'right', fontSize: 10, fill: '#006a61' }} />
-              <ReferenceLine y={-0.196} stroke="#006a61" strokeDasharray="4 2" />
-              <ReferenceLine y={0} stroke="#c6c6cd" />
-              <Bar dataKey="value" radius={[2, 2, 0, 0]}>
-                {PACF_DATA.map((entry, i) => (
-                  <Cell key={i} fill={Math.abs(entry.value) > 0.196 ? (i === 0 ? '#000000' : '#006a61') : '#c6c6cd'} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+        <CorrelogramCard
+          title="Autocorrelation Function (ACF)"
+          subtitle={`${acfAllSig} of ${s.acf.length} lags significant; slow decay = strong persistence (trend)`}
+          values={s.acf}
+          ci={s.ci95}
+        />
+        <CorrelogramCard
+          title="Partial Autocorrelation (PACF)"
+          subtitle={sigPacf.length
+            ? `Significant at lag ${sigPacf.map(x => x.lag).join(', ')}; lag 1 dominates (${s.pacf[0].toFixed(2)})`
+            : 'No significant partial autocorrelation'}
+          values={s.pacf}
+          ci={s.ci95}
+        />
       </div>
 
-      {/* Q-Q plot + normality */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-4">
         <div className="glass-card rounded-xl p-5">
-          <h3 className="text-headline-sm text-on-surface mb-1">Q-Q Plot — Normality Check</h3>
+          <h3 className="text-headline-sm text-on-surface mb-1">Q-Q plot — normality check</h3>
           <p className="text-body-sm text-on-surface-variant mb-4">
-            Deviation from the 45° line → heavy tails, right skew. Justifies non-parametric models.
+            Standardised weekly basket values against normal quantiles. Shapiro-Wilk W = {s.shapiro.statistic.toFixed(3)},
+            {pEq(s.shapiro.p_value)}; D'Agostino K² = {s.dagostino.statistic.toFixed(2)}, {pEq(s.dagostino.p_value)}.
           </p>
           <div className="relative h-52 border-l border-b border-outline-variant mt-2">
-            <svg className="w-full h-full overflow-visible" viewBox="0 0 300 200">
-              {/* Reference line */}
-              <line x1="20" y1="185" x2="280" y2="15" stroke="#ba1a1a" strokeWidth="1" strokeDasharray="4 3" />
-              {/* Points */}
-              {QQ_POINTS.map((p, i) => {
-                const x = 20 + (p.theoretical + 2.5) / 5 * 260
-                const y = 185 - (p.sample + 4) / 9.2 * 170
-                return <circle key={i} cx={x} cy={y} r="4" fill="#006a61" opacity="0.8" />
-              })}
-              {/* Axes labels */}
-              <text x="150" y="198" textAnchor="middle" fontSize="10" fill="#45464d">Theoretical Quantiles</text>
-              <text x="8" y="100" textAnchor="middle" fontSize="10" fill="#45464d" transform="rotate(-90,8,100)">Sample Quantiles</text>
+            <svg className="w-full h-full overflow-visible" viewBox={`0 0 ${QQ_W} ${QQ_H}`}>
+              <line x1={sx(lo)} y1={sy(lo)} x2={sx(hi)} y2={sy(hi)} stroke="#ba1a1a" strokeWidth="1" strokeDasharray="4 3" />
+              {s.qq.map((p, i) => (
+                <circle key={i} cx={sx(p.theoretical)} cy={sy(p.sample)} r="3.5" fill="#006a61" opacity="0.8" />
+              ))}
+              <text x={QQ_W / 2} y={QQ_H - 2} textAnchor="middle" fontSize="10" fill="#45464d">Theoretical quantiles</text>
+              <text x="8" y={QQ_H / 2} textAnchor="middle" fontSize="10" fill="#45464d" transform={`rotate(-90,8,${QQ_H / 2})`}>Sample quantiles</text>
             </svg>
           </div>
           <p className="text-label-sm text-on-surface-variant mt-2 text-center">
-            Tail deviation confirms non-Gaussian distribution
+            {swNormal
+              ? 'Points stay close to the dashed line: no evidence against normality at the 5% level.'
+              : 'Points bend away from the dashed line: the weekly values are not normally distributed.'}
           </p>
         </div>
 
         <div className="glass-card rounded-xl p-5">
-          <h3 className="text-headline-sm text-on-surface mb-4">Key Findings Summary</h3>
+          <h3 className="text-headline-sm text-on-surface mb-4">Key findings</h3>
           <div className="flex flex-col gap-3">
             {[
-              { finding: 'ADF p = 0.729 → Non-stationary (unit root)', impact: 'Added diff1 feature; time-split mandatory', icon: 'trending_flat' },
-              { finding: 'KPSS p = 0.024 → Confirms non-stationarity', impact: 'Both tests agree — strongest evidence', icon: 'done_all' },
-              { finding: 'Ljung-Box Q(1) p = 0.0004 → Strong autocorrelation', impact: 'Justifies lag1/2/3 and rolling features', icon: 'repeat' },
-              { finding: 'PACF dominant at lag 1 only', impact: 'AR(1) structure → lag-1 as primary feature', icon: 'bar_chart' },
+              {
+                finding: `ADF ${pEq(s.adf.p_value)}, KPSS ${pEq(s.kpss.p_value)}: ${stationarityVerdict.toLowerCase()}`,
+                impact: 'Differenced feature added; random shuffling is ruled out, so the split is chronological',
+                icon: 'trending_flat',
+              },
+              {
+                finding: `Ljung-Box Q(${lb1.lag}) ${pEq(lb1.p_value)}: ${lb1.p_value < SIGNIFICANCE ? 'strong autocorrelation' : 'weak autocorrelation'}`,
+                impact: 'Justifies lag 1/2/3 and rolling-mean features',
+                icon: 'repeat',
+              },
+              {
+                finding: `PACF at lag 1 = ${s.pacf[0].toFixed(2)}`,
+                impact: 'Mostly AR(1)-like structure: last week\'s price is the main predictor',
+                icon: 'bar_chart',
+              },
+              {
+                finding: `Shapiro-Wilk ${pEq(s.shapiro.p_value)}: ${swNormal ? 'consistent with normal' : 'not normal'}`,
+                impact: swNormal ? 'Parametric error assumptions are acceptable' : 'No model here needs a normal target; residuals are checked after fitting',
+                icon: 'done_all',
+              },
             ].map(({ finding, impact, icon }) => (
               <div key={finding} className="flex gap-3 p-3 bg-surface-container-low rounded-lg">
                 <span className="material-symbols-outlined text-secondary text-[20px] mt-0.5 flex-shrink-0">{icon}</span>

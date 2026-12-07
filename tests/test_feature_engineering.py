@@ -10,6 +10,7 @@ from src.feature_engineering import (
     FEATURE_COLS,
     GROUP_COL,
     TARGET_COL,
+    TEST_WEEKS,
     VALUE_COL,
     add_city_aggregates,
     add_first_diff,
@@ -285,9 +286,9 @@ class TestBuildTarget:
 
 class TestTimeSplit:
     def test_default_test_size(self, raw_df):
-        train, test = time_split(raw_df, test_weeks=4)
+        train, test = time_split(raw_df)
         test_dates = pd.to_datetime(test["week_ending"], format=DATE_FMT).unique()
-        assert len(test_dates) == 4
+        assert len(test_dates) == TEST_WEEKS
 
     def test_train_size(self, raw_df):
         train, test = time_split(raw_df, test_weeks=4)
@@ -393,12 +394,12 @@ class TestBuildFeatureMatrix:
         assert result["X_train"].shape[1] == len(result["feature_cols"])
         assert result["X_test"].shape[1] == len(result["feature_cols"])
 
-    def test_test_has_four_distinct_weeks(self, real_df):
+    def test_test_has_test_weeks_distinct_weeks(self, real_df):
         result = build_feature_matrix(real_df)
         test_dates = pd.to_datetime(
             result["test_df"]["week_ending"], format=DATE_FMT
         ).unique()
-        assert len(test_dates) == 4
+        assert len(test_dates) == TEST_WEEKS
 
     def test_y_values_are_finite(self, real_df):
         result = build_feature_matrix(real_df)

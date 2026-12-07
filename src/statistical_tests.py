@@ -285,7 +285,7 @@ def ljung_box_test(
     """
     clean = series.dropna()
     if lags is None:
-        # For n=16, keep lags small to maintain test validity
+        # For a short series (56 weeks), keep lags small to maintain test validity
         lags = [1, 2, 4]
     lb = acorr_ljungbox(clean, lags=lags, return_df=True)
     lb = lb.reset_index().rename(columns={"index": "lag"})

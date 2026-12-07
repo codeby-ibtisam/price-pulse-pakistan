@@ -13,7 +13,8 @@ CITY_AVG_COLS: list[str] = [
 ]
 DEFAULT_LAGS: list[int] = [1, 2, 3]
 DEFAULT_WINDOWS: list[int] = [3, 4]
-TEST_WEEKS: int = 4
+# The last 8 weeks with a known next-week target (8 Oct - 26 Nov 2026, about two months) are the test set.
+TEST_WEEKS: int = 8
 DATE_COL: str = "week_ending"
 DATE_FMT: str = "%d-%m-%Y"
 GROUP_COL: str = "sl_no"

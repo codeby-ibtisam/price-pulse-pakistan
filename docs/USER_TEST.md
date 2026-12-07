@@ -13,9 +13,9 @@ three tasks. One team member reads the tasks aloud, does **not** help, and fills
 
 | # | Task (read aloud) | Expected answer | Where it is |
 | --- | --- | --- | --- |
-| T1 | "In the latest week, in which city was a 20 kg bag of wheat flour cheapest, and what did it cost?" | Sargodha, PKR 2,100 | Cities → second chart (default item is wheat flour) |
-| T2 | "Which item's price rose the most between October 2025 and May 2026?" | Bananas (dozen), about +59% | Overview → Biggest riser card, or Items → first chart |
-| T3 | "In the latest week, is Karachi dearer or cheaper than the national average, and by about how much?" | Dearer, about 6% (105.7) | Cities → first chart |
+| T1 | "In the latest week, in which city was a 20 kg bag of wheat flour cheapest, and what did it cost?" | Multan, PKR 2,731 | Cities → second chart (default item is wheat flour) |
+| T2 | "Which item's price rose the most between October 2025 and December 2026?" | LPG cylinder, about +81% | Overview → Biggest riser card, or Items → first chart |
+| T3 | "In the latest week, is Karachi dearer or cheaper than the national average, and by about how much?" | Dearer, about 4% (104.5) | Cities → first chart |
 
 A task counts as **success** if the answer is right without help, within 3 minutes.
 

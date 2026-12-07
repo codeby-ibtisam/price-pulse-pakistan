@@ -129,8 +129,8 @@ class TestDetectDateGaps:
 
     def test_finds_known_large_gaps(self, master: pd.DataFrame) -> None:
         gaps = detect_date_gaps(master)
-        # Oct→Dec 2025 and Dec→Feb 2026 are both 42-day gaps
-        assert len(gaps) >= 2
+        # PBS did not publish 4 Dec 2025, 28 May 2026 and 25 Jun 2026
+        assert len(gaps) == 3
 
     def test_gap_days_exceed_threshold(self, master: pd.DataFrame) -> None:
         gaps = detect_date_gaps(master)
@@ -144,17 +144,17 @@ class TestDetectDateGaps:
             assert "to_date" in g
             assert "gap_days" in g
 
-    def test_oct_dec_2025_gap_present(self, master: pd.DataFrame) -> None:
+    def test_dec_2025_gap_present(self, master: pd.DataFrame) -> None:
         gaps = detect_date_gaps(master)
         from_dates = [g["from_date"] for g in gaps]
-        # 2025-10-30 → 2025-12-11 = 42 days
-        assert pd.Timestamp("2025-10-30") in from_dates
+        # 2025-11-27 → 2025-12-11 = 14 days (4 Dec not published)
+        assert pd.Timestamp("2025-11-27") in from_dates
 
-    def test_dec_feb_gap_present(self, master: pd.DataFrame) -> None:
+    def test_jun_2026_gap_present(self, master: pd.DataFrame) -> None:
         gaps = detect_date_gaps(master)
         from_dates = [g["from_date"] for g in gaps]
-        # 2025-12-24 → 2026-02-04 = 42 days
-        assert pd.Timestamp("2025-12-24") in from_dates
+        # 2026-06-18 → 2026-07-02 = 14 days (25 Jun not published)
+        assert pd.Timestamp("2026-06-18") in from_dates
 
     def test_custom_threshold(self, master: pd.DataFrame) -> None:
         # With threshold=6, 7-day regular gaps should also appear

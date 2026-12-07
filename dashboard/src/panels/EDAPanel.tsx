@@ -13,12 +13,22 @@ const ALL_CITIES = [
   'Larkana', 'Peshawar', 'Bannu', 'Quetta', 'Khuzdar',
 ]
 
-const WEEK_LABELS = ['Apr 16', 'Apr 23', 'Apr 30', 'May 7']
+const DAY_MS = 86_400_000
 
 export default function EDAPanel({ data }: Props) {
   const [selectedCommodityCode, setSelectedCommodityCode] = useState<number>(0) // 0 = all
   const [selectedCity, setSelectedCity] = useState<string>('All Cities')
-  const { edaSummary, predictions, commodities, cityData } = data
+  const { edaSummary, predictions, commodities, cityData, stats } = data
+
+  // Test week n -> its real date (test_first + 7 days per week)
+  const weekLabel = (wk: number) => {
+    if (!stats) return `Week ${wk}`
+    const ms = Date.parse(`${stats.split.test_first}T00:00:00Z`) + (wk - 1) * 7 * DAY_MS
+    return new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  }
+  const nTestWeeks = predictions.reduce((m, r) => Math.max(m, r.week_in_test), 0)
+  const monthYear = (iso: string) =>
+    new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: '2-digit', timeZone: 'UTC' })
 
   // Filter predictions by selected commodity
   const filteredPredictions = useMemo(() => {
@@ -30,17 +40,17 @@ export default function EDAPanel({ data }: Props) {
   // SPI trajectory: group by week_in_test, take mean of actual
   const timeSeriesData = useMemo(() => {
     if (!filteredPredictions.length) return []
-    const weeks: Record<number, number[]> = { 1: [], 2: [], 3: [], 4: [] }
+    const weeks: Record<number, number[]> = {}
     filteredPredictions.forEach((row: PredictionRow) => {
-      weeks[row.week_in_test].push(row.actual)
+      ;(weeks[row.week_in_test] ??= []).push(row.actual)
     })
-    return [1, 2, 3, 4].map(wk => ({
-      week: WEEK_LABELS[wk - 1],
+    return Object.keys(weeks).map(Number).sort((a, b) => a - b).map(wk => ({
+      week: weekLabel(wk),
       avg: weeks[wk].length
         ? parseFloat((weeks[wk].reduce((a, b) => a + b, 0) / weeks[wk].length).toFixed(2))
         : null,
     })).filter(d => d.avg !== null)
-  }, [filteredPredictions])
+  }, [filteredPredictions, stats])
 
   // Price distribution histogram
   const histData = useMemo(() => {
@@ -63,15 +73,15 @@ export default function EDAPanel({ data }: Props) {
 
   // KPIs derived from filtered data
   const meanPrice = useMemo(() => {
-    if (!filteredPredictions.length) return edaSummary?.spi_mean_pkr ?? 679.09
+    if (!filteredPredictions.length) return edaSummary?.spi_mean_pkr ?? 0
     const vals = filteredPredictions.map((r: PredictionRow) => r.actual)
     return vals.reduce((a, b) => a + b, 0) / vals.length
   }, [filteredPredictions, edaSummary])
 
   const latestActual = useMemo(() => {
     if (!filteredPredictions.length) return 0
-    // Latest = week 4 average (or last available week)
-    const week4 = filteredPredictions.filter((r: PredictionRow) => r.week_in_test === 4)
+    // Latest = last test week average
+    const week4 = filteredPredictions.filter((r: PredictionRow) => r.week_in_test === nTestWeeks)
     const pool = week4.length ? week4 : filteredPredictions
     const vals = pool.map((r: PredictionRow) => r.actual)
     return vals.reduce((a, b) => a + b, 0) / vals.length
@@ -141,8 +151,13 @@ export default function EDAPanel({ data }: Props) {
       {/* KPI bento */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         {[
-          { label: 'Total Weeks', value: edaSummary?.n_weeks ?? 16, sub: undefined, highlight: false },
-          { label: 'Date Range', value: "Oct '25", sub: "– May '26", highlight: false },
+          { label: 'Total Weeks', value: edaSummary?.n_weeks ?? '–', sub: undefined, highlight: false },
+          {
+            label: 'Date Range',
+            value: stats ? monthYear(stats.preprocessing.first_week) : '–',
+            sub: stats ? `– ${monthYear(stats.preprocessing.last_week)}` : undefined,
+            highlight: false,
+          },
           { label: 'Commodities', value: selectedCommodityCode === 0 ? (edaSummary?.n_commodities ?? 51) : 1, sub: undefined, highlight: false },
           { label: 'Cities', value: selectedCity === 'All Cities' ? (edaSummary?.n_cities ?? 17) : 1, sub: undefined, highlight: false },
           {
@@ -154,7 +169,7 @@ export default function EDAPanel({ data }: Props) {
           {
             label: 'Latest Actual',
             value: `₨${latestActual.toFixed(0)}`,
-            sub: 'May 7',
+            sub: nTestWeeks ? weekLabel(nTestWeeks) : undefined,
             highlight: true,
           },
         ].map(({ label, value, sub, highlight }) => (
@@ -237,10 +252,10 @@ export default function EDAPanel({ data }: Props) {
           <h3 className="text-headline-sm text-primary mb-4">Dataset Facts</h3>
           <div className="grid grid-cols-2 gap-4">
             {[
-              { label: 'Master Rows', value: edaSummary?.master_rows ?? 816 },
-              { label: 'Train Rows', value: edaSummary?.train_rows ?? 357 },
-              { label: 'Test Rows', value: edaSummary?.test_rows ?? 204 },
-              { label: 'Features', value: edaSummary?.n_features ?? 16 },
+              { label: 'Master Rows', value: edaSummary?.master_rows ?? 0 },
+              { label: 'Train Rows', value: edaSummary?.train_rows ?? 0 },
+              { label: 'Test Rows', value: edaSummary?.test_rows ?? 0 },
+              { label: 'Features', value: edaSummary?.n_features ?? 0 },
             ].map(({ label, value }) => (
               <div key={label} className="bg-surface-container-low rounded-lg p-4">
                 <p className="text-label-sm text-on-surface-variant uppercase tracking-wider">{label}</p>

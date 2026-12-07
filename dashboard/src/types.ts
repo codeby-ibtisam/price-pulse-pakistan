@@ -25,6 +25,7 @@ export interface ModelMetrics {
   R2: number
   TrainMAE: number
   TrainTestRatio: number
+  ResidualStd?: number
   ResidualHealth?: string
   OverfitRisk?: string
 }
@@ -94,6 +95,52 @@ export interface ResidualRow {
   prophet_residual: number
 }
 
+export interface TestResult {
+  statistic: number
+  p_value: number
+  critical_values?: Record<string, number>
+}
+
+/** Statistical tests and preprocessing facts, written by scripts/export_dashboard_data.py. */
+export interface StatsSummary {
+  series_length: number
+  ci95: number
+  shapiro: TestResult
+  dagostino: TestResult
+  adf: TestResult
+  kpss: TestResult
+  ljung_box: { lag: number; statistic: number; p_value: number }[]
+  acf: number[]
+  pacf: number[]
+  qq: { theoretical: number; sample: number }[]
+  preprocessing: {
+    n_weeks: number
+    first_week: string
+    last_week: string
+    missing_weeks: number
+    gaps: { from: string; to: string; days: number }[]
+    zero_prices: number
+    null_cells: number
+    final_records: number
+    outliers_any_method: number
+    outliers_all_methods: number
+    outlier_items: { sl_no: number; description: string; iqr_count: number; classification: string; treatment: string }[]
+    outlier_treatment: Record<string, number>
+    basket: { week: string; raw: number; treated: number }[]
+    national_avg: { min: number; q1: number; median: number; mean: number; q3: number; max: number }
+  }
+  split: {
+    train_first: string
+    train_last: string
+    train_weeks: number
+    test_first: string
+    test_last: string
+    test_weeks: number
+    train_rows: number
+    test_rows: number
+  }
+}
+
 export interface DashboardData {
   modelComparison: ModelComparison | null
   featureImportance: FeatureImportance | null
@@ -102,4 +149,5 @@ export interface DashboardData {
   residuals: ResidualRow[]
   commodities: CommodityItem[]
   cityData: Record<number, Record<string, number>>
+  stats: StatsSummary | null
 }

@@ -36,8 +36,11 @@ interface TimeLineProps {
   compact?: boolean
 }
 
-/** Releases further apart than this are joined by a dotted "no data" segment. */
-export const GAP_DAYS = 14
+/**
+ * Releases further apart than this are joined by a dotted "no data" segment.
+ * Releases are normally 6-8 days apart; one missing week makes a 14-day gap.
+ */
+export const GAP_DAYS = 10
 const DAY_MS = 86_400_000
 const DOT_R = 3.5
 const TARGET_TICKS = 5

@@ -3,7 +3,7 @@
 This is the build plan for the Price Pulse Pakistan DV project. It follows `docs/DV_PROPOSAL.md` (Table 3).
 Tasks 1–9 are implemented (Dec 2026); see the task list for status. Every chart must follow `docs/DV_DESIGN_GUIDE.md`.
 
-Data source for every chart: `data/spi_master_commodities.csv` (816 rows: 51 items × 16 weeks, 17 city columns).
+Data source for every chart: `data/spi_master_commodities.csv` (2,856 rows: 51 items × 56 weeks, 17 city columns).
 Each chart gets one small pre-computed JSON file in `dashboard/public/data/dv/`, made by a Python script.
 
 ---

@@ -90,7 +90,7 @@ def _clone_estimator(model: Any) -> Any:
 
 
 # ---------------------------------------------------------------------------
-# Hyperparameter grids (small — n=16 means large grids overfit CV folds)
+# Hyperparameter grids (small — a short weekly panel means large grids overfit CV folds)
 # ---------------------------------------------------------------------------
 
 def _ridge_pipeline() -> Pipeline:

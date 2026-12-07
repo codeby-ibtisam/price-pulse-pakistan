@@ -27,6 +27,8 @@ const LEGEND_H = 56
 const RIGHT = 16
 const DAY_MS = 86_400_000
 const CELL_DAYS = 7
+/** Minimum horizontal room per month label ("Nov 2025"), px. */
+const MONTH_LABEL_PX = 84
 
 /**
  * Grey heatmap on a real date axis: each release is a column placed at its
@@ -54,15 +56,17 @@ export default function DateHeatmap({ rows, weeks, min, max, formatValue, legend
   const gridBottom = yy
   const height = gridBottom + AXIS_H + LEGEND_H
 
-  // month ticks
-  const months: number[] = []
+  // month ticks, thinned (every 2nd, 3rd ... month) so labels never overlap
+  const allMonths: number[] = []
   const d = new Date(t0)
   let m = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)
   while (m <= t1) {
-    months.push(m)
+    allMonths.push(m)
     const md = new Date(m)
     m = Date.UTC(md.getUTCFullYear(), md.getUTCMonth() + 1, 1)
   }
+  const monthStep = Math.max(1, Math.ceil((allMonths.length * MONTH_LABEL_PX) / plotW))
+  const months = allMonths.filter((_, i) => i % monthStep === 0)
 
   const groupStarts = rows.map((r, i) => (i === 0 || rows[i - 1].group !== r.group ? i : -1)).filter(i => i >= 0)
   const binW = 46

@@ -16,7 +16,7 @@ with sync_playwright() as p:
     for nav, names in pages.items():
         pg.get_by_role("button", name=nav).click(); pg.wait_for_timeout(700)
         pg.mouse.move(0, 0)
-        pg.add_style_tag(content=".dv-controls{display:none!important}")
+        pg.add_style_tag(content=".dv-controls{display:none!important} header{position:static!important}")
         figs = pg.locator("figure")
         for i, n in enumerate(names):
             figs.nth(i).screenshot(path=str(out / f"{n}.png"))

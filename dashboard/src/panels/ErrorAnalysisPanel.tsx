@@ -27,29 +27,38 @@ const MODEL_COLORS: Record<ModelKey, string> = {
   'Prophet': '#8e44ad',
 }
 
-const TRAIN_TEST_DATA = [
-  { model: 'Lasso',         train: 17.95, test: 25.70 },
-  { model: 'XGBoost',       train: 16.50, test: 26.20 },
-  { model: 'SARIMAX',       train: 15.91, test: 28.81 },
-  { model: 'Prophet',       train: 11.29, test: 29.86 },
-  { model: 'Random Forest', train: 31.73, test: 30.86 },
-  { model: 'Ridge',         train: 20.82, test: 37.62 },
-]
-
-const FIT_LABEL: Record<ModelKey, string> = {
-  'Random Forest': 'Healthy Fit',
-  'XGBoost': 'Mild Overfit',
-  'Ridge': 'Moderate Overfit',
-  'Lasso': 'Moderate Overfit',
-  'SARIMAX': 'Moderate Overfit',
-  'Prophet': 'High Overfit',
+/** Test MAE / train MAE: how much worse a model does on weeks it has not seen. */
+// Same bands as the notebook (Phase 10a): <1.2 none, <1.6 low, <2 mild, else high.
+const RATIO_NONE = 1.2
+const RATIO_LOW = 1.6
+const RATIO_MILD = 2
+function fitLabel(ratio: number): string {
+  if (ratio < RATIO_NONE) return 'No overfit'
+  if (ratio < RATIO_LOW) return 'Low overfit'
+  if (ratio < RATIO_MILD) return 'Mild overfit'
+  return 'High overfit'
 }
+
+// Histogram range: 2nd-98th percentile; residuals outside go into the end bins.
+const HIST_BINS = 14
+const HIST_TAIL = 0.02
 
 const ALL_MODELS: ModelKey[] = ['Random Forest', 'XGBoost', 'Ridge', 'Lasso', 'SARIMAX', 'Prophet']
 
 export default function ErrorAnalysisPanel({ data }: Props) {
-  const [selectedModel, setSelectedModel] = useState<ModelKey>('Random Forest')
-  const { residuals, modelComparison } = data
+  const [selectedModel, setSelectedModel] = useState<ModelKey>((data.edaSummary?.winner ?? 'Random Forest') as ModelKey)
+  const { residuals, modelComparison, edaSummary } = data
+  const winner = (edaSummary?.winner ?? 'Random Forest') as ModelKey
+
+  const trainTest = useMemo(() => {
+    if (!modelComparison) return []
+    return ALL_MODELS
+      .map(m => ({ model: m, train: modelComparison[m].TrainMAE, test: modelComparison[m].MAE, ratio: modelComparison[m].TrainTestRatio }))
+      .sort((a, b) => a.test - b.test)
+  }, [modelComparison])
+  const byRatio = [...trainTest].sort((a, b) => a.ratio - b.ratio)
+  const best = byRatio[0]
+  const worst = byRatio[byRatio.length - 1]
 
   // Residual scatter data (sample every 3rd)
   const scatterData = useMemo(() => {
@@ -66,12 +75,14 @@ export default function ErrorAnalysisPanel({ data }: Props) {
   const histData = useMemo(() => {
     if (!residuals.length) return []
     const vals = residuals.map(r => (r as any)[RES_KEY[selectedModel]] as number)
-    const min = Math.min(...vals), max = Math.max(...vals)
-    const bins = 14
-    const step = (max - min) / bins
+    const sorted = [...vals].sort((a, b) => a - b)
+    const q = (p: number) => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))]
+    const min = q(HIST_TAIL), max = q(1 - HIST_TAIL)
+    const bins = HIST_BINS
+    const step = (max - min) / bins || 1
     const counts = Array(bins).fill(0)
     vals.forEach(v => {
-      const i = Math.min(Math.floor((v - min) / step), bins - 1)
+      const i = Math.max(0, Math.min(Math.floor((v - min) / step), bins - 1))
       counts[i]++
     })
     return counts.map((count, i) => ({
@@ -82,7 +93,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
 
   const mc = modelComparison
   const mStats = mc ? (mc as any)[selectedModel] : null
-  const isHealthy = selectedModel === 'Random Forest'
+  const isHealthy = mStats ? mStats.TrainTestRatio < RATIO_LOW : false
 
   return (
     <div className="flex flex-col gap-6">
@@ -90,7 +101,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 -mt-2">
         <p className="text-body-md text-on-surface-variant max-w-2xl">
           Residual analysis and bias-variance tradeoff evaluation for each model.
-          Random Forest is the only model with train/test ratio ≤ 1 (healthy generalisation).
+          {best && ` ${best.model} generalises best (test/train MAE ratio ${best.ratio.toFixed(2)}×); ${winner} has the lowest test MAE.`}
         </p>
         <div>
           <label className="text-label-sm text-on-surface-variant block mb-1">Select Model</label>
@@ -112,9 +123,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
         <div className={`md:col-span-4 rounded-xl p-6 border flex flex-col justify-between
           ${isHealthy
             ? 'bg-secondary-container/20 border-secondary/30'
-            : selectedModel === 'Prophet'
-              ? 'bg-error-container/15 border-error/30'
-              : 'bg-error-container/10 border-error/20'}`}>
+            : 'bg-error-container/10 border-error/20'}`}>
           <div className="flex justify-between items-start mb-4">
             <div className={`w-10 h-10 rounded-full flex items-center justify-center
               ${isHealthy ? 'bg-secondary text-on-secondary' : 'bg-error text-on-error'}`}>
@@ -129,7 +138,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           </div>
           <div>
             <h3 className="text-headline-md text-on-surface mb-2">
-              {FIT_LABEL[selectedModel]}
+              {mStats ? fitLabel(mStats.TrainTestRatio) : ''}
             </h3>
             {mStats && (
               <div className="grid grid-cols-2 gap-2 mt-3">
@@ -180,8 +189,8 @@ export default function ErrorAnalysisPanel({ data }: Props) {
                   High Variance (Overfitting)
                 </h4>
                 <p className="text-body-sm text-on-surface-variant leading-relaxed">
-                  Model memorises noise. Very low train error, high test error. Prophet ratio=2.64× —
-                  51 independent per-commodity linear fits extrapolate aggressively on only 7 training points.
+                  Model memorises noise: low training error but much higher test error.
+                  {worst && ` The largest gap here is ${worst.model} (test MAE ${worst.ratio.toFixed(2)}× its training MAE).`}
                 </p>
               </div>
             </div>
@@ -221,7 +230,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
 
         <div className="md:col-span-4 glass-card rounded-xl p-5 flex flex-col">
           <h3 className="text-headline-sm text-on-surface mb-1">Error Distribution</h3>
-          <p className="text-body-sm text-on-surface-variant mb-4">Normality of residuals check</p>
+          <p className="text-body-sm text-on-surface-variant mb-4">Number of test rows per residual range (PKR)</p>
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={histData} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
@@ -231,11 +240,9 @@ export default function ErrorAnalysisPanel({ data }: Props) {
               <Bar dataKey="count" fill={MODEL_COLORS[selectedModel]} fillOpacity={0.7} radius={[2, 2, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
-          <div className="flex justify-between text-label-sm text-on-surface-variant mt-2 px-1">
-            <span>−σ</span>
-            <span>0</span>
-            <span>+σ</span>
-          </div>
+          <p className="text-label-sm text-on-surface-variant mt-2">
+            Range cut at the 2nd and 98th percentile; the end bars also hold the few larger errors.
+          </p>
         </div>
       </div>
 
@@ -245,7 +252,9 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           <div>
             <h3 className="text-headline-sm text-on-surface">Train vs Test MAE — All 6 Models</h3>
             <p className="text-label-sm text-on-surface-variant mt-1">
-              RF is the only model where test error ≤ train error (0.97×). Prophet has the highest overfit ratio (2.64×).
+              {best && worst
+                ? `Lowest test/train ratio: ${best.model} (${best.ratio.toFixed(2)}×). Highest: ${worst.model} (${worst.ratio.toFixed(2)}×). Sorted by test MAE.`
+                : ''}
             </p>
           </div>
           <div className="flex gap-4 text-label-sm">
@@ -260,7 +269,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           </div>
         </div>
         <ResponsiveContainer width="100%" height={260}>
-          <BarChart data={TRAIN_TEST_DATA} margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
+          <BarChart data={trainTest} margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
             <XAxis dataKey="model" tick={{ fontSize: 11, fill: '#45464d' }} />
             <YAxis tick={{ fontSize: 11, fill: '#45464d' }} tickFormatter={v => `₨${v}`} />
@@ -271,8 +280,8 @@ export default function ErrorAnalysisPanel({ data }: Props) {
             <Legend wrapperStyle={{ fontSize: 12 }} />
             <Bar dataKey="train" name="Train MAE" fill="#d8dadc" radius={[2, 2, 0, 0]} />
             <Bar dataKey="test" name="Test MAE" radius={[2, 2, 0, 0]}>
-              {TRAIN_TEST_DATA.map((entry, i) => (
-                <Cell key={i} fill={entry.model === 'Random Forest' ? '#006a61' : '#bec6e0'} />
+              {trainTest.map((entry, i) => (
+                <Cell key={i} fill={entry.model === winner ? '#006a61' : '#bec6e0'} />
               ))}
             </Bar>
           </BarChart>

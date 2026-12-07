@@ -1,19 +1,21 @@
 import { fmtDate } from '../dv/chartStyle'
 import { DvData } from '../dv/loadDv'
 
-const LIMITS: [string, string][] = [
-  [
-    'Our file has gaps: 16 releases spread over 30 weeks, because some weekly releases were not available to us.',
-    'Every time chart uses a real date axis, so gaps show as gaps (dotted grey or blank columns).',
-  ],
-  [
-    'Sixteen releases is a short period.',
-    'We describe only what happened in these seven months and make no claims about seasons or long-term trends.',
-  ],
-  [
-    'A price of zero means the item was not sold in that city that week (48 of 13,872 city prices).',
-    'These are shown as "not available", never as zero, and are left out of averages.',
-  ],
+const DAY_MS = 86_400_000
+/** Releases more than this many days apart have at least one missing week between them. */
+const GAP_DAYS = 10
+
+/** Number of weekly releases PBS did not publish between the first and last release. */
+function countMissingWeeks(weeks: string[]): number {
+  let missing = 0
+  for (let i = 1; i < weeks.length; i++) {
+    const days = (Date.parse(weeks[i]) - Date.parse(weeks[i - 1])) / DAY_MS
+    if (days > GAP_DAYS) missing += Math.round(days / 7) - 1
+  }
+  return missing
+}
+
+const FIXED_LIMITS: [string, string][] = [
   [
     'Items are priced in different units: a 20 kg bag, 1 kg, one litre, one packet.',
     'Items are compared only through % change or a price relative to the national average, never in raw rupees.',
@@ -29,6 +31,27 @@ const LIMITS: [string, string][] = [
 /** About the data: what SPI is, coverage, method notes, limits and sources. */
 export default function AboutDataPanel({ dv }: { dv: DvData }) {
   const { meta } = dv
+  const nMissing = countMissingWeeks(meta.weeks)
+  const nPrices = meta.items.length * meta.weeks.length * meta.cities.length
+  const nNotSold = dv.v3.items.reduce(
+    (sum, it) => sum + it.prices.reduce((s, wk) => s + wk.filter(p => p === null).length, 0),
+    0,
+  )
+  const LIMITS: [string, string][] = [
+    [
+      `PBS published no release for ${nMissing} of the weeks in this period, so our file has gaps.`,
+      'Every time chart uses a real date axis, so gaps show as gaps (dotted grey or blank columns).',
+    ],
+    [
+      'About a year of data shows each season only once.',
+      'We describe what happened in this period and do not separate seasonal patterns from long-term trends.',
+    ],
+    [
+      `A price of zero means the item was not sold in that city that week (${nNotSold.toLocaleString('en-US')} of ${nPrices.toLocaleString('en-US')} city prices).`,
+      'These are shown as "not available", never as zero, and are left out of averages.',
+    ],
+    ...FIXED_LIMITS,
+  ]
   const groupCounts = meta.groups.map(g => [g, meta.items.filter(i => i.group === g).length] as const)
 
   return (
@@ -48,7 +71,7 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
         <ul className="list-disc pl-5 text-[15px] leading-6 flex flex-col gap-1">
           <li>
             {meta.weeks.length} PBS releases from {fmtDate(meta.weeks[0])} to {fmtDate(meta.weeks[meta.weeks.length - 1])};
-            14 weekly releases in this period were not available to us.
+            PBS published no release for {nMissing} weeks in this period.
           </li>
           <li>
             {meta.items.length} items in four groups:{' '}
@@ -62,7 +85,10 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
           <li>
             {meta.cities.length} cities: {meta.cities.map(c => c.city).join(', ')}.
           </li>
-          <li>13,872 city prices in total; 48 of them are zero, meaning the item was not sold there that week.</li>
+          <li>
+            {nPrices.toLocaleString('en-US')} city prices in total; {nNotSold.toLocaleString('en-US')} of them are zero,
+            meaning the item was not sold there that week.
+          </li>
         </ul>
       </section>
 
