@@ -53,6 +53,7 @@ export default function EDAPanel({ data }: Props) {
   }, [filteredPredictions, stats])
 
   // Price distribution histogram
+  const kLabel = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v.toFixed(0))
   const histData = useMemo(() => {
     if (!filteredPredictions.length) return []
     const vals = filteredPredictions.map((r: PredictionRow) => r.actual)
@@ -66,7 +67,8 @@ export default function EDAPanel({ data }: Props) {
       counts[i]++
     })
     return counts.map((count, i) => ({
-      range: `${(min + i * step).toFixed(0)}`,
+      range: kLabel(min + i * step),
+      label: `Rs ${kLabel(min + i * step)} – ${kLabel(min + (i + 1) * step)}`,
       count,
     }))
   }, [filteredPredictions])
@@ -154,31 +156,32 @@ export default function EDAPanel({ data }: Props) {
           { label: 'Total Weeks', value: edaSummary?.n_weeks ?? '–', sub: undefined, highlight: false },
           {
             label: 'Date Range',
-            value: stats ? monthYear(stats.preprocessing.first_week) : '–',
-            sub: stats ? `– ${monthYear(stats.preprocessing.last_week)}` : undefined,
+            value: stats ? `${monthYear(stats.preprocessing.first_week)} – ${monthYear(stats.preprocessing.last_week)}` : '–',
+            sub: undefined,
+            small: true,
             highlight: false,
           },
           { label: 'Commodities', value: selectedCommodityCode === 0 ? (edaSummary?.n_commodities ?? 51) : 1, sub: undefined, highlight: false },
           { label: 'Cities', value: selectedCity === 'All Cities' ? (edaSummary?.n_cities ?? 17) : 1, sub: undefined, highlight: false },
           {
             label: 'Mean Price',
-            value: `₨${meanPrice.toFixed(0)}`,
+            value: `Rs ${meanPrice.toFixed(0)}`,
             sub: selectedCommodityCode !== 0 ? commodities.find(c => c.code === selectedCommodityCode)?.name?.split(' ')[0] : undefined,
             highlight: false,
           },
           {
             label: 'Latest Actual',
-            value: `₨${latestActual.toFixed(0)}`,
+            value: `Rs ${latestActual.toFixed(0)}`,
             sub: nTestWeeks ? weekLabel(nTestWeeks) : undefined,
             highlight: true,
           },
-        ].map(({ label, value, sub, highlight }) => (
+        ].map(({ label, value, sub, highlight, small }: { label: string; value: string | number; sub?: string; highlight: boolean; small?: boolean }) => (
           <div key={label} className={`glass-card rounded-lg p-4 flex flex-col justify-between ${highlight ? 'bg-primary border-primary' : ''}`}>
             <p className="text-label-sm uppercase tracking-wider" style={highlight ? { color: '#bec6e0' } : { color: '#45464d' }}>
               {label}
             </p>
-            <div className="mt-2 flex items-baseline gap-1">
-              <span className={`text-headline-md font-semibold ${highlight ? 'text-on-primary' : 'text-primary'}`}>
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-1">
+              <span className={`${small ? 'text-[17px] leading-6' : 'text-headline-md whitespace-nowrap'} font-semibold ${highlight ? 'text-on-primary' : 'text-primary'}`}>
                 {value}
               </span>
               {sub && (
@@ -194,7 +197,10 @@ export default function EDAPanel({ data }: Props) {
         {/* Time series — 8 cols */}
         <div className="lg:col-span-8 glass-card rounded-lg p-5 flex flex-col">
           <div className="flex justify-between items-center mb-4">
-            <h3 className="text-headline-sm text-primary">SPI Price Trajectory — Test Period</h3>
+            <div>
+              <h3 className="text-headline-sm text-primary">SPI Price Trajectory — Test Period</h3>
+              <p className="text-[13px] text-on-surface-variant">Average price per test week, PKR; axis zoomed to the data range</p>
+            </div>
             <span className="text-label-sm text-on-surface-variant bg-surface-container px-2 py-1 rounded">
               {selectedCity === 'All Cities' ? 'National Avg' : selectedCity}
               {' · '}
@@ -204,11 +210,12 @@ export default function EDAPanel({ data }: Props) {
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={timeSeriesData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-              <XAxis dataKey="week" tick={{ fontSize: 11, fill: '#45464d' }} />
-              <YAxis tick={{ fontSize: 11, fill: '#45464d' }} width={75}
-                tickFormatter={v => `₨${v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(0)}`} />
+              <XAxis dataKey="week" tick={{ fontSize: 12, fill: '#45464d' }} />
+              <YAxis tick={{ fontSize: 12, fill: '#45464d' }} width={75}
+                domain={[(lo: number) => Math.floor((lo * 0.98) / 10) * 10, (hi: number) => Math.ceil((hi * 1.02) / 10) * 10]}
+                tickFormatter={v => `Rs ${v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(0)}`} />
               <Tooltip
-                formatter={(v: number) => [`₨${v.toFixed(2)}`, 'Avg Price']}
+                formatter={(v: number) => [`Rs ${v.toFixed(2)}`, 'Avg Price']}
                 contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
               />
               <Line
@@ -221,26 +228,29 @@ export default function EDAPanel({ data }: Props) {
 
         {/* Distribution — 4 cols */}
         <div className="lg:col-span-4 glass-card rounded-lg p-5 flex flex-col">
-          <h3 className="text-headline-sm text-primary mb-4">Price Distribution</h3>
+          <h3 className="text-headline-sm text-primary">Price Distribution</h3>
+          <p className="text-[13px] text-on-surface-variant mb-3">Number of test prices in each price range; most items cost under Rs 1,000</p>
           <ResponsiveContainer width="100%" height={280}>
-            <BarChart data={histData} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
+            <BarChart data={histData} margin={{ top: 5, right: 8, left: 0, bottom: 18 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-              <XAxis dataKey="range" tick={{ fontSize: 9, fill: '#45464d' }} interval={2} />
-              <YAxis tick={{ fontSize: 10, fill: '#45464d' }} width={35} />
+              <XAxis dataKey="range" tick={{ fontSize: 11, fill: '#45464d' }} interval={1}
+                label={{ value: 'Price (PKR)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
+              <YAxis tick={{ fontSize: 11, fill: '#45464d' }} width={38} />
               <Tooltip
                 contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
-                formatter={(v: number) => [v, 'Count']}
+                formatter={(v: number) => [v, 'Prices']}
+                labelFormatter={(_l, p) => (p?.[0]?.payload as { label?: string } | undefined)?.label ?? ''}
               />
               <Bar dataKey="count" radius={[2, 2, 0, 0]}>
                 {histData.map((_, i) => (
-                  <Cell key={i} fill={i === Math.floor(histData.length / 2) ? '#006a61' : '#dae2fd'} />
+                  <Cell key={i} fill="#1F8A65" />
                 ))}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
           <div className="mt-2 flex justify-between text-label-sm text-on-surface-variant">
-            <span>Min: ₨{Math.min(...filteredPredictions.map((r: PredictionRow) => r.actual), edaSummary?.spi_min_pkr ?? 1.79).toFixed(2)}</span>
-            <span>Max: ₨{Math.max(...filteredPredictions.map((r: PredictionRow) => r.actual), 0).toFixed(0)}</span>
+            <span>Min: Rs {Math.min(...filteredPredictions.map((r: PredictionRow) => r.actual), edaSummary?.spi_min_pkr ?? 1.79).toFixed(2)}</span>
+            <span>Max: Rs {Math.max(...filteredPredictions.map((r: PredictionRow) => r.actual), 0).toFixed(0)}</span>
           </div>
         </div>
       </div>
@@ -270,9 +280,9 @@ export default function EDAPanel({ data }: Props) {
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-headline-sm text-primary">City-wise Price Intensity</h3>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] text-on-surface-variant">Low</span>
+              <span className="text-[12px] text-on-surface-variant">Cheaper</span>
               <div className="w-16 h-2 bg-gradient-to-r from-surface-container to-secondary rounded-full" />
-              <span className="text-[10px] text-on-surface-variant">High</span>
+              <span className="text-[12px] text-on-surface-variant">Dearer</span>
             </div>
           </div>
           <div className="flex-1 grid grid-cols-4 gap-1">
@@ -283,18 +293,18 @@ export default function EDAPanel({ data }: Props) {
                   key={city}
                   className={`rounded flex flex-col items-center justify-center p-1 cursor-pointer transition-all
                     ${isSelected ? 'ring-2 ring-primary ring-offset-1' : ''}`}
-                  style={{ background: `rgba(0,106,97,${0.08 + intensity * 0.85})`, minHeight: 44 }}
-                  title={`${city}: ₨${price.toFixed(0)}`}
+                  style={{ background: `rgba(0,106,97,${0.08 + intensity * 0.85})`, minHeight: 54 }}
+                  title={`${city}: Rs ${price.toFixed(0)}`}
                   onClick={() => setSelectedCity(isSelected ? 'All Cities' : city)}
                 >
-                  <span className="text-[8px] font-semibold text-center leading-tight"
+                  <span className="text-[12px] font-semibold text-center leading-tight"
                     style={{ color: intensity > 0.5 ? '#fff' : '#1a1c1e' }}>
-                    {city.slice(0, 4)}
+                    {city}
                   </span>
                   {price > 0 && (
-                    <span className="text-[7px] text-center leading-tight"
+                    <span className="text-[11px] text-center leading-tight"
                       style={{ color: intensity > 0.5 ? '#c6faf5' : '#45464d' }}>
-                      ₨{price >= 1000 ? (price / 1000).toFixed(1) + 'k' : price.toFixed(0)}
+                      Rs {price >= 1000 ? (price / 1000).toFixed(1) + 'k' : price.toFixed(0)}
                     </span>
                   )}
                 </div>

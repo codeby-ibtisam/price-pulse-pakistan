@@ -7,6 +7,10 @@ import { DashboardData } from '../types'
 
 interface Props { data: DashboardData }
 
+const DAY_MS = 86_400_000
+/** Item shown first in the trajectory chart: wheat flour, the most-watched staple. */
+const DEFAULT_ITEM = 1
+
 const MODEL_COLORS: Record<string, string> = {
   'Random Forest': '#000000',
   'XGBoost': '#006a61',
@@ -44,7 +48,8 @@ export default function ModelComparisonPanel({ data }: Props) {
     () => new Set(['Actual', data.edaSummary?.winner ?? 'Lasso', 'Random Forest'])
   )
 
-  const { modelComparison, predictions, edaSummary } = data
+  const { modelComparison, predictions, edaSummary, stats } = data
+  const [itemCode, setItemCode] = useState<number>(DEFAULT_ITEM)
   const winner = edaSummary?.winner ?? 'Random Forest'
 
   const toggleModel = (name: string) => {
@@ -55,12 +60,26 @@ export default function ModelComparisonPanel({ data }: Props) {
     })
   }
 
-  // Sample every 5th test row to keep the chart readable
+  // Test week n -> real date label (test weeks are 7 days apart)
+  const weekLabel = (wk: number) => {
+    if (!stats) return `Week ${wk}`
+    const ms = Date.parse(`${stats.split.test_first}T00:00:00Z`) + (wk - 1) * 7 * DAY_MS
+    return new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  }
+  const itemOptions = useMemo(() => {
+    const seen = new Map<number, string>()
+    predictions.forEach(r => seen.set(r.commodity_code, r.commodity_name))
+    return [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1]))
+  }, [predictions])
+  const itemName = itemOptions.find(([c]) => c === itemCode)?.[1] ?? ''
+
+  // One item, its 8 test weeks: actual price and each model's prediction
   const chartData = useMemo(() => {
     return predictions
-      .filter((_, i) => i % 5 === 0)
-      .map((row, i) => ({
-        idx: i + 1,
+      .filter(r => r.commodity_code === itemCode)
+      .sort((a, b) => a.week_in_test - b.week_in_test)
+      .map(row => ({
+        idx: weekLabel(row.week_in_test),
         actual: row.actual,
         'Random Forest': row.random_forest_pred,
         'XGBoost': row.xgboost_pred,
@@ -69,7 +88,8 @@ export default function ModelComparisonPanel({ data }: Props) {
         'SARIMAX': row.sarimax_pred,
         'Prophet': row.prophet_pred,
       }))
-  }, [predictions])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [predictions, itemCode, stats])
 
   // Radar chart data — normalise metrics (higher = better)
   const radarData = useMemo(() => {
@@ -142,8 +162,8 @@ export default function ModelComparisonPanel({ data }: Props) {
               </div>
               <div className="grid grid-cols-2 gap-y-2 gap-x-2 mt-1">
                 {[
-                  { label: 'MAE (PKR)', val: `₨${m.MAE.toFixed(2)}` },
-                  { label: 'RMSE (PKR)', val: `₨${m.RMSE.toFixed(2)}` },
+                  { label: 'MAE (PKR)', val: `Rs ${m.MAE.toFixed(2)}` },
+                  { label: 'RMSE (PKR)', val: `Rs ${m.RMSE.toFixed(2)}` },
                   { label: 'R²', val: m.R2.toFixed(4) },
                   { label: 'Train/Test', val: `${m.TrainTestRatio.toFixed(2)}×` },
                 ].map(({ label, val }) => (
@@ -165,11 +185,21 @@ export default function ModelComparisonPanel({ data }: Props) {
       {/* Chart row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Line chart — 8 cols */}
-        <div className="lg:col-span-8 glass-card rounded-xl p-5 flex flex-col">
+        <div className="lg:col-span-12 glass-card rounded-xl p-5 flex flex-col">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
             <div>
-              <h3 className="text-headline-sm text-on-surface">Actual vs Predicted Trajectories</h3>
-              <p className="text-body-sm text-on-surface-variant">Test set ({predictions.length} obs), every 5th shown</p>
+              <h3 className="text-headline-sm text-on-surface">Actual vs predicted price: {itemName}</h3>
+              <p className="text-body-sm text-on-surface-variant">
+                National average price in the 8 test weeks, PKR. Pick an item; click a model to show or hide it.
+              </p>
+              <select
+                value={itemCode}
+                onChange={e => setItemCode(Number(e.target.value))}
+                aria-label="Item"
+                className="mt-2 border border-[#9DBFAF] rounded-lg bg-[#F7FBF9] text-[14px] px-3 py-1.5 max-w-[320px]"
+              >
+                {itemOptions.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+              </select>
             </div>
             <div className="flex flex-wrap gap-2">
               {['Actual', ...MODEL_KEYS].map(name => (
@@ -190,23 +220,24 @@ export default function ModelComparisonPanel({ data }: Props) {
             </div>
           </div>
           <ResponsiveContainer width="100%" height={340}>
-            <LineChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+            <LineChart data={chartData} margin={{ top: 5, right: 16, left: 4, bottom: 18 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-              <XAxis dataKey="idx" tick={{ fontSize: 11, fill: '#45464d' }} />
-              <YAxis tick={{ fontSize: 11, fill: '#45464d' }} width={70}
-                tickFormatter={v => `₨${(v / 1000).toFixed(1)}k`} />
+              <XAxis dataKey="idx" tick={{ fontSize: 12, fill: '#45464d' }}
+                label={{ value: 'Test week (2026)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
+              <YAxis tick={{ fontSize: 12, fill: '#45464d' }} width={80} domain={['auto', 'auto']}
+                tickFormatter={v => `Rs ${Number(v).toLocaleString('en-PK', { maximumFractionDigits: 0 })}`} />
               <Tooltip
                 contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
-                formatter={(v: number, name: string) => [`₨${v.toFixed(2)}`, name]}
+                formatter={(v: number, name: string) => [`Rs ${v.toFixed(2)}`, name]}
               />
               {visibleModels.has('Actual') && (
-                <Line type="monotone" dataKey="actual" stroke="#c6c6cd" strokeWidth={2.5}
-                  dot={false} name="Actual" />
+                <Line type="linear" dataKey="actual" stroke="#9a9aa2" strokeWidth={4}
+                  dot={{ r: 4, fill: '#9a9aa2' }} name="Actual" />
               )}
               {MODEL_KEYS.map(name => visibleModels.has(name) && (
-                <Line key={name} type="monotone" dataKey={name}
-                  stroke={MODEL_COLORS[name]} strokeWidth={name === winner ? 2 : 1.5}
-                  dot={false} name={name}
+                <Line key={name} type="linear" dataKey={name}
+                  stroke={MODEL_COLORS[name]} strokeWidth={name === winner ? 2.5 : 1.75}
+                  dot={{ r: 3, fill: MODEL_COLORS[name] }} name={name}
                   strokeDasharray={
                     name === 'Ridge' || name === 'Lasso' ? '5 3' :
                     name === 'SARIMAX' ? '8 3' :
@@ -218,14 +249,15 @@ export default function ModelComparisonPanel({ data }: Props) {
         </div>
 
         {/* Radar — 4 cols */}
-        <div className="lg:col-span-4 glass-card rounded-xl p-5 flex flex-col">
+        <div className="lg:col-span-12 glass-card rounded-xl p-5 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div className="md:col-span-7">
           <h3 className="text-headline-sm text-on-surface mb-1">Performance Radar</h3>
           <p className="text-body-sm text-on-surface-variant mb-4">Normalised 5-axis comparison (higher = better)</p>
-          <ResponsiveContainer width="100%" height={300}>
-            <RadarChart data={radarData} outerRadius="62%">
-              <PolarGrid stroke="#eceef0" />
-              <PolarAngleAxis dataKey="metric" tick={{ fontSize: 11, fill: '#45464d' }} />
-              <PolarRadiusAxis domain={[0, 1]} tick={{ fontSize: 9, fill: '#c6c6cd' }} />
+          <ResponsiveContainer width="100%" height={380}>
+            <RadarChart data={radarData} outerRadius="70%" margin={{ top: 10, right: 40, bottom: 10, left: 40 }}>
+              <PolarGrid stroke="#dcdfe2" />
+              <PolarAngleAxis dataKey="metric" tick={{ fontSize: 13, fill: '#1a1c1e' }} />
+              <PolarRadiusAxis domain={[0, 1]} tick={false} axisLine={false} />
               {MODEL_KEYS.map(name => (
                 <Radar key={name} name={name} dataKey={name}
                   stroke={MODEL_COLORS[name]} fill={MODEL_COLORS[name]}
@@ -237,9 +269,16 @@ export default function ModelComparisonPanel({ data }: Props) {
                     name === 'Prophet' ? '2 2' : undefined
                   } />
               ))}
-              <Legend wrapperStyle={{ fontSize: 10 }} />
+              <Legend wrapperStyle={{ fontSize: 13 }} />
             </RadarChart>
           </ResponsiveContainer>
+          </div>
+          <div className="md:col-span-5 text-[14px] leading-6 text-on-surface-variant flex flex-col gap-2">
+            <p className="font-semibold text-on-surface">How to read the radar</p>
+            <p>Each corner is one measure, scaled so that the outer edge is best. "(inv)" means lower error is drawn further out.</p>
+            <p>A larger shape is a better model overall. {winner} (filled shape) reaches furthest on most corners.</p>
+            <p>Lines differ in dash pattern as well as colour, so the chart also reads in black and white.</p>
+          </div>
         </div>
       </div>
 

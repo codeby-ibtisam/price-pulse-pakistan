@@ -48,7 +48,7 @@ const RES_KEY: Record<ModelName, string> = {
 }
 
 const DAY_MS = 86_400_000
-const pkr = (v: number) => `₨${v.toFixed(2)}`
+const pkr = (v: number) => `Rs ${v.toFixed(2)}`
 
 export default function FinalModelPanel({ data }: Props) {
   const [showErrorBand, setShowErrorBand] = useState(true)
@@ -60,10 +60,10 @@ export default function FinalModelPanel({ data }: Props) {
   const short = winner === 'Random Forest' ? 'RF' : winner
 
   // Real dates of the test weeks: test_first + 7 days per week
-  const testWeekLabel = (wk: number) => {
+  const testWeekLabel = (wk: number, withYear = true) => {
     if (!stats) return `Week ${wk}`
     const ms = Date.parse(`${stats.split.test_first}T00:00:00Z`) + (wk - 1) * 7 * DAY_MS
-    return fmtDate(new Date(ms).toISOString().slice(0, 10))
+    return fmtDate(new Date(ms).toISOString().slice(0, 10), withYear)
   }
 
   // Filter predictions by selected commodity
@@ -95,11 +95,12 @@ export default function FinalModelPanel({ data }: Props) {
       const { actual, pred } = weeks.get(wk)!
       const predicted = mean(pred)
       return {
-        label: testWeekLabel(wk),
+        label: testWeekLabel(wk, false),
         actual: +mean(actual).toFixed(2),
         predicted: +predicted.toFixed(2),
         upper: +(predicted + sigma).toFixed(2),
         lower: +(predicted - sigma).toFixed(2),
+        band: [+(predicted - sigma).toFixed(2), +(predicted + sigma).toFixed(2)] as [number, number],
       }
     })
   }, [filteredPredictions, sigma, predKey, stats])
@@ -151,15 +152,15 @@ export default function FinalModelPanel({ data }: Props) {
       {/* 4 KPI cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Test MAE', value: w ? pkr(w.MAE) : '–', sub: 'PKR' },
-          { label: 'Test RMSE', value: w ? pkr(w.RMSE) : '–', sub: 'PKR' },
+          { label: 'Test MAE', value: w ? w.MAE.toFixed(2) : '–', sub: 'PKR' },
+          { label: 'Test RMSE', value: w ? w.RMSE.toFixed(2) : '–', sub: 'PKR' },
           { label: 'R² Score', value: w ? w.R2.toFixed(4) : '–', sub: '' },
           { label: 'Test / Train MAE', value: w ? `${w.TrainTestRatio.toFixed(2)}×` : '–', sub: !w ? '' : w.TrainTestRatio < 1.2 ? 'No overfit' : w.TrainTestRatio < 1.6 ? 'Low overfit' : w.TrainTestRatio < 2 ? 'Mild overfit' : 'High overfit' },
         ].map(({ label, value, sub }) => (
           <div key={label} className="glass-card rounded-xl p-6 flex flex-col justify-between">
             <div className="text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">{label}</div>
             <div className="flex items-baseline gap-2">
-              <span className="text-headline-lg font-semibold data-mono text-primary">{value}</span>
+              <span className="text-headline-lg font-semibold data-mono text-primary whitespace-nowrap">{value}</span>
               {sub && <span className="text-label-md text-on-surface-variant">{sub}</span>}
             </div>
           </div>
@@ -211,7 +212,7 @@ export default function FinalModelPanel({ data }: Props) {
             </div>
             <div className="flex items-center gap-4 text-label-sm text-on-surface-variant">
               <span className="flex items-center gap-1">
-                <span className="w-6 h-0.5 bg-[#9e9e9e] inline-block" /> Actual
+                <span className="w-6 h-0.5 bg-[#6b6b6b] inline-block" /> Actual
               </span>
               <span className="flex items-center gap-1">
                 <span className="w-6 border-t-2 border-dashed border-[#8b0000] inline-block" /> {short} predicted
@@ -219,40 +220,35 @@ export default function FinalModelPanel({ data }: Props) {
             </div>
           </div>
           <ResponsiveContainer width="100%" height={340}>
-            <ComposedChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+            <ComposedChart data={chartData} margin={{ top: 5, right: 28, left: 4, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-              <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#45464d' }} interval="preserveStartEnd" />
-              <YAxis tick={{ fontSize: 11, fill: '#45464d' }} width={80}
-                tickFormatter={v => `₨${v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(0)}`} />
+              <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#45464d' }} interval={0} />
+              <YAxis tick={{ fontSize: 12, fill: '#45464d' }} width={80}
+                domain={[(lo: number) => Math.floor((lo * 0.97) / 10) * 10, (hi: number) => Math.ceil((hi * 1.03) / 10) * 10]}
+                tickFormatter={v => `Rs ${v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(0)}`} />
               <Tooltip
                 contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
                 formatter={(v: unknown, name: string) => {
                   if (v === null || v === undefined || typeof v !== 'number') return null
-                  return [`₨${v.toFixed(2)}`, name]
+                  return [`Rs ${v.toFixed(2)}`, name]
                 }}
               />
               {showErrorBand && (
                 <Area
-                  type="monotone" dataKey="upper"
-                  fill="#006a61" fillOpacity={0.07}
-                  stroke="none" legendType="none"
-                />
-              )}
-              {showErrorBand && (
-                <Area
-                  type="monotone" dataKey="lower"
-                  fill="#006a61" fillOpacity={0}
-                  stroke="none" legendType="none"
+                  type="linear" dataKey="band" name="±1σ band"
+                  fill="#006a61" fillOpacity={0.12}
+                  stroke="#006a61" strokeOpacity={0.35} strokeWidth={1} legendType="none"
+                  isAnimationActive={false}
                 />
               )}
               <Line
-                type="monotone" dataKey="actual" stroke="#9e9e9e" strokeWidth={2.5}
-                dot={false} name="Actual" connectNulls={false}
+                type="linear" dataKey="actual" stroke="#6b6b6b" strokeWidth={3}
+                dot={{ r: 4, fill: '#6b6b6b' }} name="Actual" connectNulls={false}
               />
               <Line
-                type="monotone" dataKey="predicted" stroke="#8b0000" strokeWidth={2}
+                type="linear" dataKey="predicted" stroke="#8b0000" strokeWidth={2.25}
                 strokeDasharray="6 3"
-                dot={false} name={`${short} predicted`}
+                dot={{ r: 4, fill: '#ffffff', stroke: '#8b0000', strokeWidth: 2 }} name={`${short} predicted`}
               />
             </ComposedChart>
           </ResponsiveContainer>
@@ -300,7 +296,7 @@ export default function FinalModelPanel({ data }: Props) {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
           <div>
             <h3 className="text-headline-sm text-on-surface">Feature Importance</h3>
-            <p className="text-body-sm text-on-surface-variant">Top 10 features by impurity-based importance</p>
+            <p className="text-body-sm text-on-surface-variant">Top 10 features by impurity-based importance; the top 3 are in green</p>
           </div>
           <div className="flex gap-2">
             {(['Random_Forest', 'XGBoost'] as const).map(m => (
@@ -322,15 +318,15 @@ export default function FinalModelPanel({ data }: Props) {
             <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" horizontal={false} />
             <XAxis type="number" tickFormatter={v => `${(v * 100).toFixed(1)}%`}
               tick={{ fontSize: 11, fill: '#45464d' }} />
-            <YAxis type="category" dataKey="feature" width={140}
-              tick={{ fontSize: 11, fill: '#45464d' }} />
+            <YAxis type="category" dataKey="feature" width={150}
+              tick={{ fontSize: 12, fill: '#1a1c1e' }} />
             <Tooltip
               contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
               formatter={(v: number) => [`${(v * 100).toFixed(2)}%`, 'Importance']}
             />
             <Bar dataKey="importance" radius={[0, 2, 2, 0]}>
               {featureData.map((_, i) => (
-                <Cell key={i} fill={i === 0 ? '#006a61' : i <= 2 ? '#000000' : '#bec6e0'} />
+                <Cell key={i} fill={i <= 2 ? '#006a61' : '#9aa0a6'} />
               ))}
             </Bar>
           </BarChart>

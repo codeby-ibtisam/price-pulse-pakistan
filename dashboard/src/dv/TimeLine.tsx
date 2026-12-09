@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { COLOR, FONT, GREY, STROKE, fmtDate, fmtDateTick, toMs } from './chartStyle'
+import { COLOR, FONT, GREY, STROKE, fmtDate, toMs } from './chartStyle'
 import { niceStep } from './RankedBars'
 import { useWidth } from './useWidth'
 
@@ -44,6 +44,11 @@ export const GAP_DAYS = 10
 const DAY_MS = 86_400_000
 const DOT_R = 3.5
 const TARGET_TICKS = 5
+/** Minimum horizontal room (px) per month label, so labels never overlap. */
+const MIN_TICK_PX = 64
+/** Allowed spacings between labelled months. */
+const MONTH_STEPS = [1, 2, 3, 4, 6, 12]
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /**
  * Line chart on a real date axis. Each PBS release is a dot; consecutive
@@ -57,8 +62,8 @@ export default function TimeLine({
   const [hover, setHover] = useState<number | null>(null)
 
   const margin = compact
-    ? { top: 12, right: endLabels ? 90 : 14, bottom: 30, left: 58 }
-    : { top: 28, right: endLabels ? 130 : 20, bottom: 48, left: 60 }
+    ? { top: 12, right: endLabels ? 90 : 14, bottom: 40, left: 58 }
+    : { top: 28, right: endLabels ? 130 : 20, bottom: 58, left: 60 }
   const ms = weeks.map(toMs)
   const t0 = ms[0]
   const t1 = ms[ms.length - 1]
@@ -77,7 +82,7 @@ export default function TimeLine({
   const x = (t: number) => margin.left + ((t - t0) / (t1 - t0 || 1)) * plotW
   const y = (v: number) => margin.top + (1 - (v - lo) / (hi - lo || 1)) * plotH
 
-  // month ticks (every month, or every other when narrow)
+  // month ticks: month name on one line, year underneath (first tick and wherever the year changes)
   const months: number[] = []
   const d0 = new Date(t0)
   let m = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1)
@@ -86,7 +91,9 @@ export default function TimeLine({
     const md = new Date(m)
     m = Date.UTC(md.getUTCFullYear(), md.getUTCMonth() + 1, 1)
   }
-  const monthEvery = plotW / Math.max(1, months.length) < 70 ? 2 : 1
+  const pxPerMonth = plotW / Math.max(1, months.length)
+  const monthEvery = MONTH_STEPS.find(k => pxPerMonth * k >= MIN_TICK_PX) ?? MONTH_STEPS[MONTH_STEPS.length - 1]
+  const shownMonths = months.filter((_, i) => i % monthEvery === 0)
 
   const isGap = (i: number) => (ms[i + 1] - ms[i]) / DAY_MS > GAP_DAYS
 
@@ -132,16 +139,23 @@ export default function TimeLine({
 
         {/* x axis */}
         <line x1={margin.left} x2={margin.left + plotW} y1={margin.top + plotH} y2={margin.top + plotH} stroke={GREY.ink} />
-        {months.map((t, i) =>
-          i % monthEvery === 0 ? (
+        {shownMonths.map((t, i) => {
+          const d = new Date(t)
+          const showYear = i === 0 || new Date(shownMonths[i - 1]).getUTCFullYear() !== d.getUTCFullYear()
+          return (
             <g key={t}>
               <line x1={x(t)} x2={x(t)} y1={margin.top + plotH} y2={margin.top + plotH + 5} stroke={GREY.ink} />
               <text x={x(t)} y={margin.top + plotH + 19} fontSize={FONT.tick} textAnchor="middle" fill={GREY.ink}>
-                {fmtDateTick(t)}
+                {MONTH_NAMES[d.getUTCMonth()]}
               </text>
+              {showYear && (
+                <text x={x(t)} y={margin.top + plotH + 33} fontSize={FONT.tick} textAnchor="middle" fill={GREY.secondaryText} fontWeight={600}>
+                  {d.getUTCFullYear()}
+                </text>
+              )}
             </g>
-          ) : null,
-        )}
+          )
+        })}
         {!compact && (
           <text x={margin.left + plotW / 2} y={height - 6} fontSize={FONT.axisLabel} textAnchor="middle" fill={GREY.secondaryText}>
             Release date (each dot is one PBS release; dotted grey = weeks with no data)

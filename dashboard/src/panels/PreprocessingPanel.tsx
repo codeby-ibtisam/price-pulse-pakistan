@@ -10,7 +10,7 @@ interface Props { data: DashboardData }
 const DAY_MS = 86_400_000
 const GAP_DAYS = 10
 
-const pkr = (v: number) => `₨${v.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+const pkr = (v: number) => `Rs ${v.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
 
 export default function PreprocessingPanel({ data }: Props) {
   const [openIndex, setOpenIndex] = useState<number | null>(0)
@@ -110,7 +110,7 @@ export default function PreprocessingPanel({ data }: Props) {
                 tickFormatter={v => new Date(v).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })}
                 tick={{ fontSize: 11, fill: '#45464d' }}
               />
-              <YAxis tick={{ fontSize: 11, fill: '#45464d' }} width={60} tickFormatter={v => `₨${v}`} domain={['auto', 'auto']} />
+              <YAxis tick={{ fontSize: 11, fill: '#45464d' }} width={60} tickFormatter={v => `Rs ${v}`} domain={['auto', 'auto']} />
               <Tooltip
                 contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
                 labelFormatter={v => fmtDate(new Date(v as number).toISOString().slice(0, 10))}

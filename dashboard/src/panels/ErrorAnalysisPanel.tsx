@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import {
-  ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  ScatterChart, LabelList, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, Cell, ReferenceLine, Legend,
 } from 'recharts'
 import { DashboardData } from '../types'
@@ -143,8 +143,8 @@ export default function ErrorAnalysisPanel({ data }: Props) {
             {mStats && (
               <div className="grid grid-cols-2 gap-2 mt-3">
                 {[
-                  { label: 'Test MAE', val: `₨${mStats.MAE.toFixed(2)}` },
-                  { label: 'Test RMSE', val: `₨${mStats.RMSE.toFixed(2)}` },
+                  { label: 'Test MAE', val: `Rs ${mStats.MAE.toFixed(2)}` },
+                  { label: 'Test RMSE', val: `Rs ${mStats.RMSE.toFixed(2)}` },
                   { label: 'R²', val: mStats.R2.toFixed(4) },
                   { label: 'Train/Test', val: `${mStats.TrainTestRatio.toFixed(2)}×` },
                 ].map(({ label, val }) => (
@@ -210,14 +210,15 @@ export default function ErrorAnalysisPanel({ data }: Props) {
             </div>
           </div>
           <ResponsiveContainer width="100%" height={280}>
-            <ScatterChart margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+            <ScatterChart margin={{ top: 5, right: 12, left: 4, bottom: 18 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-              <XAxis dataKey="idx" name="Observation" tick={{ fontSize: 11, fill: '#45464d' }} />
-              <YAxis dataKey="residual" name="Residual (PKR)" tick={{ fontSize: 11, fill: '#45464d' }}
-                tickFormatter={v => `₨${v.toFixed(0)}`} />
+              <XAxis dataKey="idx" name="Observation" tick={{ fontSize: 12, fill: '#45464d' }}
+                label={{ value: 'Test row (item × week)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
+              <YAxis dataKey="residual" name="Residual (PKR)" tick={{ fontSize: 12, fill: '#45464d' }} width={72}
+                tickFormatter={v => `Rs ${Number(v).toFixed(0)}`} />
               <Tooltip
                 contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
-                formatter={(v: number, name: string) => [`₨${v.toFixed(2)}`, name]}
+                formatter={(v: number, name: string) => [`Rs ${v.toFixed(2)}`, name]}
               />
               <ReferenceLine y={0} stroke="#c6c6cd" strokeWidth={1.5} strokeDasharray="4 2" />
               <Scatter
@@ -232,10 +233,11 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           <h3 className="text-headline-sm text-on-surface mb-1">Error Distribution</h3>
           <p className="text-body-sm text-on-surface-variant mb-4">Number of test rows per residual range (PKR)</p>
           <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={histData} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
+            <BarChart data={histData} margin={{ top: 5, right: 8, left: 0, bottom: 18 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-              <XAxis dataKey="bin" tick={{ fontSize: 9, fill: '#45464d' }} interval={3} />
-              <YAxis tick={{ fontSize: 10, fill: '#45464d' }} width={30} />
+              <XAxis dataKey="bin" tick={{ fontSize: 11, fill: '#45464d' }} interval={3}
+                label={{ value: 'Error, actual − predicted (PKR)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
+              <YAxis tick={{ fontSize: 11, fill: '#45464d' }} width={36} />
               <Tooltip contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }} />
               <Bar dataKey="count" fill={MODEL_COLORS[selectedModel]} fillOpacity={0.7} radius={[2, 2, 0, 0]} />
             </BarChart>
@@ -259,30 +261,30 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           </div>
           <div className="flex gap-4 text-label-sm">
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-sm bg-surface-dim border border-outline-variant" />
+              <div className="w-3 h-3 rounded-sm bg-[#c9ccd0] border border-[#7c7f85]" />
               <span className="text-on-surface-variant">Train MAE</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-sm bg-secondary" />
+              <div className="w-3 h-3 rounded-sm bg-[#006a61]" />
               <span className="text-on-surface-variant">Test MAE</span>
             </div>
           </div>
         </div>
         <ResponsiveContainer width="100%" height={260}>
-          <BarChart data={trainTest} margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-            <XAxis dataKey="model" tick={{ fontSize: 11, fill: '#45464d' }} />
-            <YAxis tick={{ fontSize: 11, fill: '#45464d' }} tickFormatter={v => `₨${v}`} />
+          <BarChart data={trainTest} margin={{ top: 22, right: 10, left: 4, bottom: 5 }} barGap={4}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" vertical={false} />
+            <XAxis dataKey="model" tick={{ fontSize: 13, fill: '#1a1c1e' }} />
+            <YAxis tick={{ fontSize: 12, fill: '#45464d' }} tickFormatter={v => `Rs ${v}`} width={60}
+              label={{ value: 'MAE (PKR)', angle: -90, position: 'insideLeft', fontSize: 12, fill: '#45464d', style: { textAnchor: 'middle' } }} />
             <Tooltip
               contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
-              formatter={(v: number) => [`₨${v.toFixed(2)} PKR`, '']}
+              formatter={(v: number) => [`Rs ${v.toFixed(2)} PKR`, '']}
             />
-            <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="train" name="Train MAE" fill="#d8dadc" radius={[2, 2, 0, 0]} />
-            <Bar dataKey="test" name="Test MAE" radius={[2, 2, 0, 0]}>
-              {trainTest.map((entry, i) => (
-                <Cell key={i} fill={entry.model === winner ? '#006a61' : '#bec6e0'} />
-              ))}
+            <Bar dataKey="train" name="Train MAE" fill="#c9ccd0" stroke="#7c7f85" radius={[2, 2, 0, 0]}>
+              <LabelList dataKey="train" position="top" fontSize={11} fill="#45464d" formatter={(v: number) => v.toFixed(1)} />
+            </Bar>
+            <Bar dataKey="test" name="Test MAE" fill="#006a61" radius={[2, 2, 0, 0]}>
+              <LabelList dataKey="test" position="top" fontSize={11} fill="#1a1c1e" fontWeight={600} formatter={(v: number) => v.toFixed(1)} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>

@@ -1,15 +1,12 @@
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  ReferenceLine, Cell,
+  ReferenceLine, Cell, ScatterChart, Scatter,
 } from 'recharts'
 import { DashboardData } from '../types'
 
 interface Props { data: DashboardData }
 
 const SIGNIFICANCE = 0.05
-const QQ_W = 300
-const QQ_H = 200
-const QQ_PAD = 20
 
 function fmtP(p: number): string {
   return p < 0.0001 ? '< 0.0001' : p.toFixed(4)
@@ -57,19 +54,22 @@ function CorrelogramCard({ title, subtitle, values, ci }: {
   title: string; subtitle: string; values: number[]; ci: number
 }) {
   const rows = values.map((value, i) => ({ lag: `L${i + 1}`, value }))
-  const lo = Math.min(-ci, ...values) - 0.1
+  const lo = Math.floor((Math.min(-ci, ...values) - 0.05) * 5) / 5
+  const yTicks: number[] = []
+  for (let t = lo; t <= 1.0001; t += 0.2) yTicks.push(Math.round(t * 10) / 10)
   return (
     <div className="glass-card rounded-xl p-5">
       <h3 className="text-headline-sm text-on-surface mb-1">{title}</h3>
       <p className="text-body-sm text-on-surface-variant mb-4">{subtitle}</p>
       <ResponsiveContainer width="100%" height={220}>
-        <BarChart data={rows} margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
+        <BarChart data={rows} margin={{ top: 10, right: 10, left: 0, bottom: 18 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-          <XAxis dataKey="lag" tick={{ fontSize: 11, fill: '#45464d' }} />
-          <YAxis domain={[Math.floor(lo * 10) / 10, 1]} tick={{ fontSize: 11, fill: '#45464d' }} />
+          <XAxis dataKey="lag" tick={{ fontSize: 12, fill: '#45464d' }}
+            label={{ value: 'Lag (weeks back)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
+          <YAxis domain={[lo, 1]} ticks={yTicks} tick={{ fontSize: 12, fill: '#45464d' }} width={40}
+            tickFormatter={(v: number) => v.toFixed(1)} />
           <Tooltip contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }} />
-          <ReferenceLine y={ci} stroke="#006a61" strokeDasharray="4 2"
-            label={{ value: '95% band', position: 'right', fontSize: 10, fill: '#006a61' }} />
+          <ReferenceLine y={ci} stroke="#006a61" strokeDasharray="4 2" />
           <ReferenceLine y={-ci} stroke="#006a61" strokeDasharray="4 2" />
           <ReferenceLine y={0} stroke="#c6c6cd" />
           <Bar dataKey="value" radius={[2, 2, 0, 0]}>
@@ -80,7 +80,7 @@ function CorrelogramCard({ title, subtitle, values, ci }: {
         </BarChart>
       </ResponsiveContainer>
       <p className="text-label-sm text-on-surface-variant mt-2">
-        Black bars lie outside the 95% band (±{ci.toFixed(3)}); grey bars are not significant.
+        Dashed lines mark the 95% band (±{ci.toFixed(3)}). Black bars lie outside it (significant); grey bars are not significant.
       </p>
     </div>
   )
@@ -110,8 +110,8 @@ export default function StatisticalTestsPanel({ data }: Props) {
   const ys = s.qq.map(p => p.sample)
   const lo = Math.min(...xs, ...ys)
   const hi = Math.max(...xs, ...ys)
-  const sx = (v: number) => QQ_PAD + ((v - lo) / (hi - lo)) * (QQ_W - 2 * QQ_PAD)
-  const sy = (v: number) => QQ_H - QQ_PAD - ((v - lo) / (hi - lo)) * (QQ_H - 2 * QQ_PAD)
+  const qqTicks: number[] = []
+  for (let t = Math.floor(lo); t <= Math.ceil(hi); t++) qqTicks.push(t)
 
   return (
     <div className="flex flex-col gap-6">
@@ -222,16 +222,22 @@ export default function StatisticalTestsPanel({ data }: Props) {
             Standardised weekly basket values against normal quantiles. Shapiro-Wilk W = {s.shapiro.statistic.toFixed(3)},
             {pEq(s.shapiro.p_value)}; D'Agostino K² = {s.dagostino.statistic.toFixed(2)}, {pEq(s.dagostino.p_value)}.
           </p>
-          <div className="relative h-52 border-l border-b border-outline-variant mt-2">
-            <svg className="w-full h-full overflow-visible" viewBox={`0 0 ${QQ_W} ${QQ_H}`}>
-              <line x1={sx(lo)} y1={sy(lo)} x2={sx(hi)} y2={sy(hi)} stroke="#ba1a1a" strokeWidth="1" strokeDasharray="4 3" />
-              {s.qq.map((p, i) => (
-                <circle key={i} cx={sx(p.theoretical)} cy={sy(p.sample)} r="3.5" fill="#006a61" opacity="0.8" />
-              ))}
-              <text x={QQ_W / 2} y={QQ_H - 2} textAnchor="middle" fontSize="10" fill="#45464d">Theoretical quantiles</text>
-              <text x="8" y={QQ_H / 2} textAnchor="middle" fontSize="10" fill="#45464d" transform={`rotate(-90,8,${QQ_H / 2})`}>Sample quantiles</text>
-            </svg>
-          </div>
+          <ResponsiveContainer width="100%" height={260}>
+            <ScatterChart margin={{ top: 10, right: 16, left: 4, bottom: 22 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
+              <XAxis type="number" dataKey="theoretical" domain={[Math.floor(lo), Math.ceil(hi)]} ticks={qqTicks}
+                tick={{ fontSize: 12, fill: '#45464d' }}
+                label={{ value: 'Expected if normal (theoretical quantiles)', position: 'insideBottom', offset: -14, fontSize: 12, fill: '#45464d' }} />
+              <YAxis type="number" dataKey="sample" domain={[Math.floor(lo), Math.ceil(hi)]} ticks={qqTicks}
+                tick={{ fontSize: 12, fill: '#45464d' }} width={44}
+                label={{ value: 'Observed quantiles', angle: -90, position: 'insideLeft', offset: 10, fontSize: 12, fill: '#45464d', style: { textAnchor: 'middle' } }} />
+              <Tooltip contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+                formatter={(v: number) => v.toFixed(2)} />
+              <ReferenceLine segment={[{ x: Math.floor(lo), y: Math.floor(lo) }, { x: Math.ceil(hi), y: Math.ceil(hi) }]}
+                stroke="#ba1a1a" strokeDasharray="4 3" ifOverflow="hidden" />
+              <Scatter data={s.qq} fill="#006a61" fillOpacity={0.85} isAnimationActive={false} />
+            </ScatterChart>
+          </ResponsiveContainer>
           <p className="text-label-sm text-on-surface-variant mt-2 text-center">
             {swNormal
               ? 'Points stay close to the dashed line: no evidence against normality at the 5% level.'
