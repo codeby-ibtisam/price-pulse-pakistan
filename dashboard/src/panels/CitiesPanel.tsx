@@ -128,8 +128,8 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
     })
     .sort((x, y) => y.mean - x.mean)
   const v7Plain = [
-    'Each row is a city and each box is a week. Dark colour = dearer than the national average, light colour = cheaper.',
-    `The darkest row is ${cityMean[0].city} (dearest over the whole period) and the lightest is ${cityMean[cityMean.length - 1].city} (cheapest).`,
+    'Each row is a city and each box is a week. Red = dearer than the national average, green = cheaper, almost white = about the same. The darker the colour, the bigger the difference.',
+    `The reddest row is ${cityMean[0].city} (dearest over the whole period) and the greenest is ${cityMean[cityMean.length - 1].city} (cheapest).`,
     always.length ? `${always.length} cities (${always.join(', ')}) were dearer than the national average in every week.` : '',
     `${lowest.prov} cities were dearer than the national average in only ${Math.round(lowest.above * 100)}% of weeks.`,
     'Blank stripes are weeks when PBS published no data.',
@@ -190,6 +190,7 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
           weeks={meta.weeks}
           min={dv.v7.min}
           max={dv.v7.max}
+          center={NATIONAL}
           formatValue={v => `${v.toFixed(1)} (national = 100)`}
           legendLabel="Price level (national average = 100)"
         />

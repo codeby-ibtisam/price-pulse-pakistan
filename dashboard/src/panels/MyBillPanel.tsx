@@ -285,7 +285,7 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
           }
           subtitle={`Change in the monthly bill caused by each item, ${dA} to ${dB}, PKR`}
           plain={[
-            'Dark orange bar = this item made your bill go up. Light teal bar = this item saved you money.',
+            'Red bar = this item made your bill go up. Green bar = this item saved you money.',
             'The longer the bar, the bigger the effect. The change depends on the quantities you entered.',
           ]}
         >

@@ -97,7 +97,7 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
           `Between ${fmtDate(meta.weeks[a])} and ${fmtDate(meta.weeks[b])}, ${risers} of ${v1Rows.length} items (${groupWord}) got dearer and ${fallers} got cheaper.`,
           top.value > 0 ? `▲ ${top.name} rose the most: something that cost Rs 100 before now costs ${fmtRs(100 + top.value)}.` : '',
           bottom.value < 0 ? `▼ ${bottom.name} fell the most: Rs 100 worth before now costs ${fmtRs(100 + bottom.value)}.` : '',
-          'Dark orange bar = price went up (to the right). Light teal bar = price went down (to the left). The longer the bar, the bigger the change.',
+          'Red bar = price went up (to the right). Green bar = price went down (to the left). The longer the bar, the bigger the change.',
           'Each item is compared with its own earlier price, so items sold by the kg, litre or dozen can be ranked together.',
         ]
   const v4Plain = v4Rows.length
@@ -132,7 +132,7 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
         plain={v1Plain}
         note={
           <>
-            Dark orange bars: price went up ({risers}). Light teal bars: price went down ({fallers}). Each item is compared with
+            Red bars: price went up ({risers}). Green bars: price went down ({fallers}). Each item is compared with
             its own earlier price, so items sold in different units can be ranked together.
           </>
         }

@@ -4,6 +4,7 @@ import {
   BarChart, Bar, Cell, LabelList,
 } from 'recharts'
 import { DashboardData, PredictionRow } from '../types'
+import { GREY, HEAT_RAMP, heatGrey, heatText } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
 
@@ -117,6 +118,9 @@ export default function EDAPanel({ data }: Props) {
       intensity: cityPrices[city] > 0 ? (cityPrices[city] - minP) / range : 0,
     }))
   }, [cityData, selectedCommodityCode])
+  const pricedCities = heatmapData.filter(d => d.price > 0)
+  const cityAvg = pricedCities.length ? pricedCities.reduce((a, d) => a + d.price, 0) / pricedCities.length : 0
+  const cityGapMax = Math.max(1, ...pricedCities.map(d => Math.abs((d.price / cityAvg - 1) * 100)))
 
   return (
     <div className="flex flex-col gap-6">
@@ -282,30 +286,34 @@ export default function EDAPanel({ data }: Props) {
             <h3 className="text-headline-sm text-primary">City-wise Price Intensity</h3>
             <div className="flex items-center gap-2">
               <span className="text-[12px] text-on-surface-variant">Cheaper</span>
-              <div className="w-16 h-2 bg-gradient-to-r from-surface-container to-secondary rounded-full" />
+              <div className="w-20 h-2.5 rounded-full" style={{ background: `linear-gradient(to right, ${HEAT_RAMP.join(', ')})` }} />
               <span className="text-[12px] text-on-surface-variant">Dearer</span>
             </div>
           </div>
           <div className="flex-1 grid grid-cols-4 gap-1">
-            {heatmapData.map(({ city, price, intensity }) => {
+            {heatmapData.map(({ city, price }) => {
               const isSelected = selectedCity === city
+              // Colour = how far the city is from the average of all cities: green cheaper, red dearer
+              const gap = cityAvg > 0 && price > 0 ? (price / cityAvg - 1) * 100 : 0
+              const fill = price > 0 ? heatGrey(gap, -cityGapMax, cityGapMax) : GREY.white
+              const ink = heatText(fill)
               return (
                 <div
                   key={city}
                   className={`rounded flex flex-col items-center justify-center p-1 cursor-pointer transition-all
                     ${isSelected ? 'ring-2 ring-primary ring-offset-1' : ''}`}
-                  style={{ background: `rgba(0,106,97,${0.08 + intensity * 0.85})`, minHeight: 54 }}
-                  title={`${city}: Rs ${price.toFixed(0)}`}
+                  style={{ background: fill, minHeight: 54 }}
+                  title={`${city}: Rs ${price.toFixed(0)} (${gap >= 0 ? '+' : ''}${gap.toFixed(1)}% vs average city)`}
                   onClick={() => setSelectedCity(isSelected ? 'All Cities' : city)}
                 >
                   <span className="text-[12px] font-semibold text-center leading-tight"
-                    style={{ color: intensity > 0.5 ? '#fff' : '#1a1c1e' }}>
+                    style={{ color: ink }}>
                     {city}
                   </span>
                   {price > 0 && (
                     <span className="text-[11px] text-center leading-tight"
-                      style={{ color: intensity > 0.5 ? '#c6faf5' : '#45464d' }}>
-                      Rs {price >= 1000 ? (price / 1000).toFixed(1) + 'k' : price.toFixed(0)}
+                      style={{ color: ink }}>
+                      Rs {price >= 1000 ? (price / 1000).toFixed(1) + 'k' : price.toFixed(0)} · {gap >= 0 ? '▲' : '▼'}{Math.abs(gap).toFixed(0)}%
                     </span>
                   )}
                 </div>
@@ -314,7 +322,7 @@ export default function EDAPanel({ data }: Props) {
           </div>
           <p className="text-label-sm text-on-surface-variant mt-3 text-center">
             {selectedCommodityCode === 0 ? 'All commodities' : commodities.find(c => c.code === selectedCommodityCode)?.name}
-            {' · Click a city to filter'}
+            {' · ▲ red = dearer than the average city, ▼ green = cheaper · Click a city to filter'}
           </p>
         </div>
       </div>

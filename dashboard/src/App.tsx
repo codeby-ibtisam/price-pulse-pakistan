@@ -13,7 +13,7 @@ import OverviewPanel from './panels/OverviewPanel'
 import AboutDataPanel from './panels/AboutDataPanel'
 import MyBillPanel from './panels/MyBillPanel'
 import { useDvData } from './dv/loadDv'
-import { fmtDateTick, toMs } from './dv/chartStyle'
+import { STATUS, StatusKey, fmtDateTick, toMs } from './dv/chartStyle'
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'overview', label: 'Overview', icon: 'dashboard', section: 'Price Pulse' },
@@ -40,6 +40,27 @@ const PAGE_INTRO: Partial<Record<PanelId, string>> = {
   cities: 'How each city compares with the national price level, item by item and week by week.',
   'big-picture': 'How the overall price level moved, and which item groups drove it.',
   about: 'Where the numbers come from, how they are calculated, and their limits.',
+}
+
+/** One-line key so every reader knows what the colours mean on every page. */
+function ColourGuide() {
+  const items: { status: StatusKey; text: string }[] = [
+    { status: 'bad', text: 'Red: price went up, or a warning' },
+    { status: 'warn', text: 'Amber: moderate, keep an eye on it' },
+    { status: 'good', text: 'Green: price went down, or good' },
+  ]
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px] text-[#4A5A53]" aria-label="Colour guide">
+      <span className="font-semibold mr-1">Colour guide:</span>
+      {items.map(i => (
+        <span key={i.status} className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1"
+          style={{ background: STATUS[i.status].bg, color: STATUS[i.status].fg }}>
+          <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: STATUS[i.status].solid }} />
+          {i.text}
+        </span>
+      ))}
+    </div>
+  )
 }
 
 export default function App() {
@@ -204,6 +225,7 @@ export default function App() {
               <p className="text-body-lg text-[#4A5A53] mt-1">{PAGE_INTRO[activePanel]}</p>
             )}
             <div className="mt-3 h-1 w-20 rounded-full bg-gradient-to-r from-[#0B5D44] to-[#F2A93B]" />
+            <ColourGuide />
           </div>
 
           {DV_PANELS.includes(activePanel) && !dv && (

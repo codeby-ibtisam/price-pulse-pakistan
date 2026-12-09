@@ -3,6 +3,8 @@ import {
   ReferenceLine, Cell, ScatterChart, Scatter,
 } from 'recharts'
 import { DashboardData } from '../types'
+import StatusPill from '../dv/StatusPill'
+import { StatusKey } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
 
@@ -18,7 +20,7 @@ function pEq(p: number): string {
 }
 
 function TestCard({
-  name, pValue, statValue, statLabel, passed, interpretation,
+  name, pValue, statValue, statLabel, passed, interpretation, verdict, status,
 }: {
   name: string
   pValue: number
@@ -26,16 +28,19 @@ function TestCard({
   statLabel: string
   passed: boolean
   interpretation: string
+  /** Plain-language result, e.g. "Prices follow a trend". */
+  verdict: string
+  status: StatusKey
 }) {
   return (
     <div className="glass-card rounded-xl p-5">
       <div className="flex justify-between items-start mb-3">
         <h4 className="text-headline-sm text-on-surface">{name}</h4>
-        <span className={`px-2 py-1 text-[10px] font-bold rounded uppercase tracking-wider
-          ${passed ? 'bg-secondary-container text-on-secondary-container' : 'bg-error-container text-on-error-container'}`}>
+        <span className="text-[11px] text-on-surface-variant uppercase tracking-wider">
           {passed ? 'Significant' : 'Not significant'}
         </span>
       </div>
+      <div className="mb-3"><StatusPill status={status}>{verdict}</StatusPill></div>
       <div className="flex items-baseline gap-2 mb-3">
         <span className="text-headline-md font-semibold data-mono text-primary">{fmtP(pValue)}</span>
         <span className="text-label-sm text-on-surface-variant">p-value</span>
@@ -130,6 +135,8 @@ export default function StatisticalTestsPanel({ data }: Props) {
             statLabel="ADF statistic"
             statValue={s.adf.statistic}
             passed={adfStationary}
+            verdict={adfStationary ? 'Prices hold a steady level' : 'Prices follow a trend (handled)'}
+            status={adfStationary ? 'good' : 'warn'}
             interpretation={adfStationary
               ? `${pEq(s.adf.p_value)} < 0.05: reject H₀ (unit root). The series looks stationary.`
               : `${pEq(s.adf.p_value)} ≥ 0.05: we cannot reject H₀ (unit root). The series behaves as non-stationary, so a first-difference feature (national_avg_diff1) is added and the split must respect time.`}
@@ -140,6 +147,8 @@ export default function StatisticalTestsPanel({ data }: Props) {
             statLabel="KPSS statistic"
             statValue={s.kpss.statistic}
             passed={kpssNonStationary}
+            verdict={kpssNonStationary ? 'Confirms the trend (handled)' : 'Prices hold a steady level'}
+            status={kpssNonStationary ? 'warn' : 'good'}
             interpretation={kpssNonStationary
               ? `${pEq(s.kpss.p_value)} < 0.05: reject H₀ (stationarity). KPSS also finds the series non-stationary${!adfStationary ? ', agreeing with ADF' : ''}.`
               : `${pEq(s.kpss.p_value)} ≥ 0.05: KPSS cannot reject stationarity.`}
@@ -150,6 +159,8 @@ export default function StatisticalTestsPanel({ data }: Props) {
             statLabel="Q statistic"
             statValue={lb1.statistic}
             passed={lb1.p_value < SIGNIFICANCE}
+            verdict={lb1.p_value < SIGNIFICANCE ? 'Past weeks help predict the next' : 'Past weeks say little'}
+            status={lb1.p_value < SIGNIFICANCE ? 'good' : 'warn'}
             interpretation={lbAll
               ? `p < 0.05 at every tested lag (${s.ljung_box.map(r => r.lag).join(', ')}): this week's price level is strongly related to earlier weeks. This justifies the lag-1/2/3 and rolling-mean features.`
               : `Autocorrelation is not significant at every tested lag; lag features are less clearly justified.`}
@@ -163,9 +174,7 @@ export default function StatisticalTestsPanel({ data }: Props) {
             <h3 className="text-headline-sm text-on-surface">ADF Test — full results</h3>
             <p className="text-label-md text-on-surface-variant mt-1">Augmented Dickey-Fuller, lag length chosen by AIC</p>
           </div>
-          <span className="px-3 py-1 bg-error-container text-on-error-container text-label-sm rounded-full font-bold">
-            {stationarityVerdict}
-          </span>
+          <StatusPill status={adfStationary ? 'good' : 'warn'}>{stationarityVerdict}</StatusPill>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left">

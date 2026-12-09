@@ -69,10 +69,10 @@ export default function PreprocessingPanel({ data }: Props) {
   ]
 
   const cards = [
-    { icon: 'playlist_remove', label: 'Missing weeks', value: String(p.missing_weeks), badge: 'Not published by PBS', badgeColor: 'bg-error-container text-on-error-container' },
-    { icon: 'content_copy', label: 'Empty cells', value: String(p.null_cells), badge: 'None to fill', badgeColor: 'bg-surface-container text-on-surface-variant' },
-    { icon: 'warning', label: 'Zero prices', value: String(p.zero_prices), badge: 'Kept as not sold', badgeColor: 'bg-secondary-container text-on-secondary-container' },
-    { icon: 'check_circle', label: 'Final records', value: p.final_records.toLocaleString('en-US'), badge: `${p.n_weeks} weeks × 51 items`, badgeColor: 'bg-secondary-container text-on-secondary-container' },
+    { icon: 'playlist_remove', label: 'Missing weeks', value: String(p.missing_weeks), badge: 'Not published by PBS', badgeColor: 'bg-warn-bg text-warn' },
+    { icon: 'content_copy', label: 'Empty cells', value: String(p.null_cells), badge: 'None to fill', badgeColor: 'bg-good-bg text-good' },
+    { icon: 'warning', label: 'Zero prices', value: String(p.zero_prices), badge: 'Kept as not sold', badgeColor: 'bg-warn-bg text-warn' },
+    { icon: 'check_circle', label: 'Final records', value: p.final_records.toLocaleString('en-US'), badge: `${p.n_weeks} weeks × 51 items`, badgeColor: 'bg-good-bg text-good' },
   ]
 
   return (

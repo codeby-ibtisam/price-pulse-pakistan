@@ -4,6 +4,7 @@ import {
   BarChart, Bar, Cell, Legend, ReferenceLine,
 } from 'recharts'
 import { DashboardData, ModelComparison, PredictionRow } from '../types'
+import { STATUS, StatusKey } from '../dv/chartStyle'
 import { fmtDate } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
@@ -140,17 +141,27 @@ export default function FinalModelPanel({ data }: Props) {
       {/* 4 KPI cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Test MAE', value: w ? w.MAE.toFixed(2) : '–', sub: 'PKR' },
-          { label: 'Test RMSE', value: w ? w.RMSE.toFixed(2) : '–', sub: 'PKR' },
-          { label: 'R² Score', value: w ? w.R2.toFixed(4) : '–', sub: '' },
-          { label: 'Test / Train MAE', value: w ? `${w.TrainTestRatio.toFixed(2)}×` : '–', sub: !w ? '' : w.TrainTestRatio < 1.2 ? 'No overfit' : w.TrainTestRatio < 1.6 ? 'Low overfit' : w.TrainTestRatio < 2 ? 'Mild overfit' : 'High overfit' },
-        ].map(({ label, value, sub }) => (
-          <div key={label} className="glass-card rounded-xl p-6 flex flex-col justify-between">
+          { label: 'Test MAE', value: w ? w.MAE.toFixed(2) : '–', sub: 'PKR',
+            status: !w ? 'neutral' : w.MAPE < 5 ? 'good' : w.MAPE < 10 ? 'warn' : 'bad',
+            note: w ? `Off by about ${w.MAPE.toFixed(1)}% of the price on average` : '' },
+          { label: 'Test RMSE', value: w ? w.RMSE.toFixed(2) : '–', sub: 'PKR',
+            status: 'neutral', note: 'Like MAE, but a few big misses count more' },
+          { label: 'R² Score', value: w ? w.R2.toFixed(4) : '–', sub: '',
+            status: !w ? 'neutral' : w.R2 >= 0.9 ? 'good' : w.R2 >= 0.7 ? 'warn' : 'bad',
+            note: w ? `Explains ${(w.R2 * 100).toFixed(1)}% of price differences` : '' },
+          { label: 'Test / Train MAE', value: w ? `${w.TrainTestRatio.toFixed(2)}×` : '–',
+            sub: !w ? '' : w.TrainTestRatio < 1.2 ? 'No overfit' : w.TrainTestRatio < 1.6 ? 'Low overfit' : w.TrainTestRatio < 2 ? 'Mild overfit' : 'High overfit',
+            status: !w ? 'neutral' : w.TrainTestRatio < 1.6 ? 'good' : w.TrainTestRatio < 2 ? 'warn' : 'bad',
+            note: 'Close to 1× = works on new weeks too' },
+        ].map(({ label, value, sub, status, note }) => (
+          <div key={label} className="glass-card rounded-xl p-6 flex flex-col justify-between"
+            style={{ borderTop: `4px solid ${STATUS[status as StatusKey].solid}` }}>
             <div className="text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">{label}</div>
             <div className="flex items-baseline gap-2">
-              <span className="text-headline-lg font-semibold data-mono text-primary whitespace-nowrap">{value}</span>
+              <span className="text-headline-lg font-semibold data-mono whitespace-nowrap" style={{ color: STATUS[status as StatusKey].fg }}>{value}</span>
               {sub && <span className="text-label-md text-on-surface-variant">{sub}</span>}
             </div>
+            {note && <p className="text-[12px] text-on-surface-variant mt-2">{note}</p>}
           </div>
         ))}
       </div>
@@ -203,11 +214,11 @@ export default function FinalModelPanel({ data }: Props) {
                 <span className="w-6 h-0.5 bg-[#6b6b6b] inline-block" /> Actual
               </span>
               <span className="flex items-center gap-1">
-                <span className="w-6 border-t-2 border-dashed border-[#8b0000] inline-block" /> {short} predicted
+                <span className="w-6 border-t-2 border-dashed border-[#2F6DB5] inline-block" /> {short} predicted
               </span>
               {showErrorBand && (
                 <span className="flex items-center gap-1">
-                  <span className="w-5 h-3 rounded-sm bg-[#006a61]/20 inline-block" /> Typical miss
+                  <span className="w-5 h-3 rounded-sm bg-[#2F6DB5]/20 inline-block" /> Typical miss
                 </span>
               )}
             </div>
@@ -229,8 +240,8 @@ export default function FinalModelPanel({ data }: Props) {
               {showErrorBand && (
                 <Area
                   type="linear" dataKey="band" name="Typical miss (±RMSE)"
-                  fill="#006a61" fillOpacity={0.12}
-                  stroke="#006a61" strokeOpacity={0.35} strokeWidth={1} legendType="none"
+                  fill="#2F6DB5" fillOpacity={0.12}
+                  stroke="#2F6DB5" strokeOpacity={0.35} strokeWidth={1} legendType="none"
                   animationDuration={900} animationEasing="ease-out"
                 />
               )}
@@ -239,14 +250,14 @@ export default function FinalModelPanel({ data }: Props) {
                 dot={{ r: 4, fill: '#6b6b6b' }} name="Actual" connectNulls={false} animationDuration={900} animationEasing="ease-out"
               />
               <Line
-                type="linear" dataKey="predicted" stroke="#8b0000" strokeWidth={2.25}
+                type="linear" dataKey="predicted" stroke="#2F6DB5" strokeWidth={2.25}
                 strokeDasharray="6 3"
-                dot={{ r: 4, fill: '#ffffff', stroke: '#8b0000', strokeWidth: 2 }} name={`${short} predicted`} animationDuration={900} animationEasing="ease-out"
+                dot={{ r: 4, fill: '#ffffff', stroke: '#2F6DB5', strokeWidth: 2 }} name={`${short} predicted`} animationDuration={900} animationEasing="ease-out"
               />
             </ComposedChart>
           </ResponsiveContainer>
           <p className="text-label-sm text-on-surface-variant mt-2">
-            {showErrorBand ? 'Shaded band = forecast ± its typical miss (RMSE) on this line; the grey line staying inside it means the forecast is reliable. ' : ''}
+            {showErrorBand ? 'Shaded band = forecast ± its typical miss (RMSE) on this line; the grey line (real price) staying inside it means the forecast is reliable. ' : ''}
             Source: PBS weekly SPI.
           </p>
         </div>

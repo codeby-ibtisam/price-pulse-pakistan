@@ -14,6 +14,8 @@ interface DateHeatmapProps {
   weeks: string[]
   min: number
   max: number
+  /** Neutral value (e.g. national = 100): colours spread evenly either side of it. */
+  center?: number
   formatValue: (v: number) => string
   legendLabel: string
 }
@@ -35,7 +37,11 @@ const MONTH_LABEL_PX = 84
  * date, one week wide, so the missing PBS weeks appear as blank gaps.
  * Rows are grouped (e.g. by province) with a small gap between groups.
  */
-export default function DateHeatmap({ rows, weeks, min, max, formatValue, legendLabel }: DateHeatmapProps) {
+export default function DateHeatmap({ rows, weeks, min: dataMin, max: dataMax, center, formatValue, legendLabel }: DateHeatmapProps) {
+  // With a center, use a range symmetric around it so the middle colour means "about the same"
+  const half = center === undefined ? 0 : Math.max(center - dataMin, dataMax - center)
+  const min = center === undefined ? dataMin : center - half
+  const max = center === undefined ? dataMax : center + half
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<{ r: number; w: number } | null>(null)
 
@@ -124,7 +130,7 @@ export default function DateHeatmap({ rows, weeks, min, max, formatValue, legend
             </g>
           ))}
           <text x={HEAT_RAMP.length * binW + 6} y={30} fontSize={FONT.tick} fill={GREY.secondaryText}>
-            light = cheaper, dark = dearer; blank columns = no PBS release
+            green = cheaper, red = dearer, darker = bigger gap; blank columns = no PBS release
           </text>
         </g>
       </svg>

@@ -5,6 +5,7 @@ import {
 } from 'recharts'
 import { DashboardData } from '../types'
 import PlainBox from '../dv/PlainBox'
+import { STATUS, StatusKey } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
 
@@ -24,7 +25,7 @@ const MODEL_COLORS: Record<ModelKey, string> = {
   'XGBoost': '#006a61',
   'Ridge': '#7c839b',
   'Lasso': '#565e74',
-  'SARIMAX': '#c0392b',
+  'SARIMAX': '#2F6DB5',
   'Prophet': '#8e44ad',
 }
 
@@ -57,6 +58,19 @@ const BUCKETS: { label: string; lo: number; hi: number }[] = [
   { label: 'above +5%', lo: 5, hi: Infinity },
 ]
 const CENTER_BUCKET = 3
+/** Miss size -> status colour: within ±1% good, up to ±5% moderate, more is bad. */
+const WARN_PCT = 5
+const HARD_BAD_PCT = 10
+function missStatus(absPct: number): StatusKey {
+  if (absPct <= CLOSE_PCT) return 'good'
+  if (absPct <= WARN_PCT) return 'warn'
+  return 'bad'
+}
+function fitStatus(ratio: number): StatusKey {
+  if (ratio < RATIO_LOW) return 'good'
+  if (ratio < RATIO_MILD) return 'warn'
+  return 'bad'
+}
 
 /** Stable pseudo-random offset in [-1, 1] so dots do not jump on re-render. */
 function jitter(i: number): number {
@@ -72,11 +86,13 @@ interface ErrDot {
 }
 
 /** Dot that turns into ▲ / ▼ when the real value lies off the chart. */
-function ErrShape(props: { cx?: number; cy?: number; fill?: string; payload?: ErrDot }) {
-  const { cx = 0, cy = 0, fill, payload } = props
-  if (payload?.clipped === 1) return <path d={`M${cx},${cy - 6} L${cx + 5},${cy + 3} L${cx - 5},${cy + 3} Z`} fill="#b3261e" />
-  if (payload?.clipped === -1) return <path d={`M${cx},${cy + 6} L${cx + 5},${cy - 3} L${cx - 5},${cy - 3} Z`} fill="#b3261e" />
-  return <circle cx={cx} cy={cy} r={3.5} fill={fill} fillOpacity={0.55} stroke="#fff" strokeWidth={0.5} />
+function ErrShape(props: { cx?: number; cy?: number; payload?: ErrDot }) {
+  const { cx = 0, cy = 0, payload } = props
+  const bad = STATUS.bad.solid
+  if (payload?.clipped === 1) return <path d={`M${cx},${cy - 6} L${cx + 5},${cy + 3} L${cx - 5},${cy + 3} Z`} fill={bad} />
+  if (payload?.clipped === -1) return <path d={`M${cx},${cy + 6} L${cx + 5},${cy - 3} L${cx - 5},${cy - 3} Z`} fill={bad} />
+  const st = STATUS[missStatus(Math.abs(payload?.pct ?? 0))]
+  return <circle cx={cx} cy={cy} r={3.5} fill={st.solid} fillOpacity={0.75} stroke="#fff" strokeWidth={0.5} />
 }
 
 function ErrTooltip({ active, payload }: { active?: boolean; payload?: { payload: ErrDot }[] }) {
@@ -88,7 +104,7 @@ function ErrTooltip({ active, payload }: { active?: boolean; payload?: { payload
       <p className="text-[#45464d]">Week of {d.week}</p>
       <p className="text-[#45464d]">Real price: Rs {d.actual.toLocaleString('en-PK', { maximumFractionDigits: 2 })}</p>
       <p className="text-[#45464d]">Forecast: Rs {d.predicted.toLocaleString('en-PK', { maximumFractionDigits: 2 })}</p>
-      <p className="font-semibold mt-1">
+      <p className="font-semibold mt-1" style={{ color: STATUS[missStatus(Math.abs(d.pct))].fg }}>
         {fmtPct(d.pct)} — forecast was {d.pct > 0 ? 'too low' : d.pct < 0 ? 'too high' : 'exact'}
       </p>
     </div>
@@ -147,6 +163,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
   const histData = useMemo(() => BUCKETS.map((b, i) => ({
     label: b.label,
     center: i === CENTER_BUCKET,
+    status: (i === CENTER_BUCKET ? 'good' : Math.abs(i - CENTER_BUCKET) <= 2 ? 'warn' : 'bad') as StatusKey,
     count: errDots.filter(d => d.pct >= b.lo && d.pct < b.hi).length,
   })), [errDots])
 
@@ -164,7 +181,8 @@ export default function ErrorAnalysisPanel({ data }: Props) {
 
   const mc = modelComparison
   const mStats = mc ? (mc as any)[selectedModel] : null
-  const isHealthy = mStats ? mStats.TrainTestRatio < RATIO_LOW : false
+  const fit = STATUS[mStats ? fitStatus(mStats.TrainTestRatio) : 'neutral']
+  const fitIcon = mStats ? ({ good: 'check_circle', warn: 'error', bad: 'warning', neutral: 'help' } as const)[fitStatus(mStats.TrainTestRatio)] : 'help'
 
   return (
     <div className="flex flex-col gap-6">
@@ -191,16 +209,11 @@ export default function ErrorAnalysisPanel({ data }: Props) {
 
       {/* Status card + bias-variance explanation */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-        <div className={`md:col-span-4 rounded-xl p-6 border flex flex-col justify-between
-          ${isHealthy
-            ? 'bg-secondary-container/20 border-secondary/30'
-            : 'bg-error-container/10 border-error/20'}`}>
+        <div className="md:col-span-4 rounded-xl p-6 border-2 flex flex-col justify-between"
+          style={{ background: fit.bg, borderColor: fit.solid }}>
           <div className="flex justify-between items-start mb-4">
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center
-              ${isHealthy ? 'bg-secondary text-on-secondary' : 'bg-error text-on-error'}`}>
-              <span className="material-symbols-outlined icon-fill">
-                {isHealthy ? 'check_circle' : 'warning'}
-              </span>
+            <div className="w-10 h-10 rounded-full flex items-center justify-center text-white" style={{ background: fit.solid }}>
+              <span className="material-symbols-outlined icon-fill">{fitIcon}</span>
             </div>
             <span className="text-label-sm font-bold border rounded-full px-2 py-1"
               style={{ color: MODEL_COLORS[selectedModel], borderColor: MODEL_COLORS[selectedModel] }}>
@@ -208,9 +221,12 @@ export default function ErrorAnalysisPanel({ data }: Props) {
             </span>
           </div>
           <div>
-            <h3 className="text-headline-md text-on-surface mb-2">
+            <h3 className="text-headline-md mb-1" style={{ color: fit.fg }}>
               {mStats ? fitLabel(mStats.TrainTestRatio) : ''}
             </h3>
+            <p className="text-[13px] text-on-surface-variant">
+              Green = the model works as well on new weeks as on old ones; amber = a little worse; red = much worse (it memorised the past).
+            </p>
             {mStats && (
               <div className="grid grid-cols-2 gap-2 mt-3">
                 {[
@@ -279,15 +295,16 @@ export default function ErrorAnalysisPanel({ data }: Props) {
             How far off each forecast was, for all {residuals.length} test rows (51 items × {nWeeks} weeks). One dot = one item in one week.
           </p>
           <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-on-surface-variant mb-1">
-            <span className="flex items-center gap-1.5"><span className="inline-block w-4 h-3 rounded-sm bg-[#006a61]/25" />Within ±{CLOSE_PCT}% (close enough)</span>
-            <span>Above the line: forecast too low (price came in higher)</span>
-            <span>Below the line: forecast too high</span>
-            <span className="text-[#b3261e]">▲ ▼ off the scale (more than ±{CLIP_PCT}%)</span>
+            <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: STATUS.good.solid }} />Good: off by ≤ {CLOSE_PCT}%</span>
+            <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: STATUS.warn.solid }} />Fair: {CLOSE_PCT}–{WARN_PCT}%</span>
+            <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: STATUS.bad.solid }} />Poor: more than {WARN_PCT}%</span>
+            <span style={{ color: STATUS.bad.fg }}>▲ ▼ off the scale (more than ±{CLIP_PCT}%)</span>
+            <span>Above the line = forecast too low; below = too high</span>
           </div>
           <ResponsiveContainer width="100%" height={330}>
             <ScatterChart margin={{ top: 8, right: 16, left: 8, bottom: 24 }}>
               <CartesianGrid stroke="#eceef0" vertical={false} />
-              <ReferenceArea y1={-CLOSE_PCT} y2={CLOSE_PCT} fill="#006a61" fillOpacity={0.12} stroke="none" />
+              <ReferenceArea y1={-CLOSE_PCT} y2={CLOSE_PCT} fill={STATUS.good.solid} fillOpacity={0.12} stroke="none" />
               <ReferenceLine y={0} stroke="#1a1c1e" strokeWidth={1} />
               <XAxis type="number" dataKey="x" domain={[0.5, nWeeks + 0.5]} ticks={weekTicks} interval={0}
                 tickFormatter={v => weekLabel(v)} tick={{ fontSize: 12, fill: '#45464d' }}
@@ -296,7 +313,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
                 tickFormatter={v => fmtPct(v, 0)} tick={{ fontSize: 12, fill: '#45464d' }} width={52}
                 label={{ value: 'Forecast error (% of price)', angle: -90, position: 'insideLeft', offset: -2, fontSize: 12, fill: '#45464d', style: { textAnchor: 'middle' } }} />
               <Tooltip content={<ErrTooltip />} cursor={false} />
-              <Scatter data={errDots} fill={MODEL_COLORS[selectedModel]} shape={<ErrShape />} animationDuration={900} animationEasing="ease-out" />
+              <Scatter data={errDots} shape={<ErrShape />} animationDuration={900} animationEasing="ease-out" />
             </ScatterChart>
           </ResponsiveContainer>
           <p className="text-label-sm text-on-surface-variant mt-2">
@@ -323,13 +340,13 @@ export default function ErrorAnalysisPanel({ data }: Props) {
               <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
                 formatter={(v: number) => [`${v} forecasts`, '']} />
               <Bar dataKey="count" radius={[0, 3, 3, 0]} animationDuration={900} animationEasing="ease-out">
-                {histData.map(d => <Cell key={d.label} fill={d.center ? '#006a61' : '#c9ccd0'} stroke={d.center ? 'none' : '#7c7f85'} />)}
+                {histData.map(d => <Cell key={d.label} fill={STATUS[d.status].solid} />)}
                 <LabelList dataKey="count" position="right" fontSize={12} fill="#1a1c1e" fontWeight={600} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
           <p className="text-label-sm text-on-surface-variant mt-2">
-            Minus = forecast too high, plus = too low. A tall middle bar and short, even sides mean the errors are small and not one-sided.
+            Green = good (off by 1% or less), amber = fair (1–5%), red = poor (more than 5%). Minus = forecast too high, plus = too low.
           </p>
         </div>
       </div>
@@ -340,7 +357,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           {hardItems.length >= 2 ? `${hardItems[0].item} and ${hardItems[1].item} are the hardest to forecast` : 'Hardest items to forecast'}
         </h3>
         <p className="text-label-sm text-on-surface-variant mt-1 mb-3">
-          Average miss of {selectedModel} per item over the {nWeeks} test weeks, % of real price — the {TOP_HARD} worst of 51 items
+          Average miss of {selectedModel} per item over the {nWeeks} test weeks, % of real price — the {TOP_HARD} worst of 51 items. Red = off by {HARD_BAD_PCT}% or more, amber = {CLOSE_PCT}–{HARD_BAD_PCT}%
         </p>
         <ResponsiveContainer width="100%" height={TOP_HARD * 30 + 40}>
           <BarChart data={hardItems} layout="vertical" margin={{ top: 4, right: 48, left: 8, bottom: 18 }}>
@@ -351,7 +368,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
             <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
               formatter={(v: number) => [`${v.toFixed(1)}% average miss`, '']} />
             <Bar dataKey="err" radius={[0, 3, 3, 0]} animationDuration={900} animationEasing="ease-out">
-              {hardItems.map((d, i) => <Cell key={d.item} fill={i < 2 ? '#b3261e' : '#9aa0a6'} />)}
+              {hardItems.map(d => <Cell key={d.item} fill={STATUS[d.err >= HARD_BAD_PCT ? 'bad' : d.err > CLOSE_PCT ? 'warn' : 'good'].solid} />)}
               <LabelList dataKey="err" position="right" fontSize={12} fill="#1a1c1e" fontWeight={600} formatter={(v: number) => `${v.toFixed(1)}%`} />
             </Bar>
           </BarChart>

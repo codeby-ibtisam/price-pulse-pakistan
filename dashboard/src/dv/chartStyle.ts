@@ -15,19 +15,35 @@ export const GREY = {
 } as const
 
 /**
- * Colour as an extra channel (never the only one). Every pair used together
- * also differs in lightness, line style or label, so charts still read in
- * greyscale print and for colour-blind readers (orange/teal is CVD-safe).
+ * Colour as an extra channel (never the only one). Meaning is fixed across the
+ * dashboard so a non-expert can read it at a glance:
+ *   red   = price went up / warning / bad
+ *   amber = moderate / keep an eye on it
+ *   green = price went down / good
+ * Every pair also differs in lightness, marker (▲/▼) or label, so charts still
+ * read in greyscale print and for colour-blind readers.
  */
 export const COLOR = {
   primary: '#0B5D44', // main series (deep Pakistan green)
   primaryFill: '#1F8A65',
-  rise: '#E8772E', // price went up (orange, mid-dark)
-  riseDark: '#9A3F0A',
-  fallFill: '#B9E3DB', // price went down (light teal fill)
-  fall: '#0F766E',
+  rise: '#D64545', // price went up = bad (red)
+  riseDark: '#B42318',
+  fallFill: '#BFE3CB', // price went down = good (light green fill)
+  fall: '#1E7B45',
+  warn: '#E0A100', // moderate (amber)
+  warnDark: '#9A6200',
+  compare: '#2F6DB5', // a second series that is neither good nor bad (blue)
   accent: '#F2A93B', // amber highlight
 } as const
+
+/** Status colours: text (fg), soft background (bg) and solid mark (solid). */
+export const STATUS = {
+  good: { fg: '#1E7B45', bg: '#E3F4EA', solid: '#2E9E5B' },
+  warn: { fg: '#9A6200', bg: '#FFF1CC', solid: '#E0A100' },
+  bad: { fg: '#B42318', bg: '#FDE4E1', solid: '#D64545' },
+  neutral: { fg: '#45464D', bg: '#EEF0F2', solid: '#9AA0A6' },
+} as const
+export type StatusKey = keyof typeof STATUS
 
 /** Colours for the four item groups (small multiples also carry the name). */
 export const GROUP_COLOR: Record<string, string> = {
@@ -38,11 +54,11 @@ export const GROUP_COLOR: Record<string, string> = {
 }
 
 /**
- * Heatmap ramp, ColorBrewer "YlOrBr": light = cheaper, dark = dearer.
- * Lightness falls steadily, so the ramp also works in greyscale.
+ * Heatmap ramp, diverging around the national level: green = cheaper,
+ * near-white = about the same, red = dearer. Darker = further from national.
  */
 export const HEAT_RAMP = [
-  '#FFF7BC', '#FEE391', '#FEC44F', '#FE9929', '#EC7014', '#CC4C02', '#8C2D04',
+  '#1B7F4B', '#5DB37E', '#BFE3CB', '#F4F4F2', '#F7C3B8', '#E06B5A', '#A61B1B',
 ] as const
 
 /** Line styles (section 2): at most three per chart. */
@@ -123,8 +139,8 @@ export function heatGrey(v: number | null, min: number, max: number): string {
 
 /** Text colour that stays readable on a heatmap cell. */
 export function heatText(fill: string): string {
-  const darkIndex = HEAT_RAMP.indexOf(fill as (typeof HEAT_RAMP)[number])
-  return darkIndex >= 4 ? GREY.white : GREY.ink
+  const i = HEAT_RAMP.indexOf(fill as (typeof HEAT_RAMP)[number])
+  return i === 0 || i >= HEAT_RAMP.length - 2 ? GREY.white : GREY.ink
 }
 
 // ---------------------------------------------------------------- formatting

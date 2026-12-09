@@ -5,6 +5,8 @@ import {
 } from 'recharts'
 import { DashboardData } from '../types'
 import PlainBox from '../dv/PlainBox'
+import StatusPill, { statusOf } from '../dv/StatusPill'
+import { STATUS } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
 
@@ -24,7 +26,7 @@ const MODEL_COLORS: Record<string, string> = {
   'XGBoost': '#006a61',
   'Ridge': '#7c839b',
   'Lasso': '#565e74',
-  'SARIMAX': '#c0392b',
+  'SARIMAX': '#2F6DB5',
   'Prophet': '#8e44ad',
   'Actual': '#c6c6cd',
 }
@@ -153,14 +155,7 @@ export default function ModelComparisonPanel({ data }: Props) {
                     ${visibleModels.has(name) ? 'opacity-100' : 'opacity-40'}`}>
                     {MODEL_TYPE_LABEL[name]}
                   </span>
-                  {m.OverfitRisk && (
-                    <span className={`text-label-sm px-2 py-0.5 rounded font-semibold
-                      ${m.OverfitRisk === 'Low' || m.OverfitRisk === 'None' ? 'bg-secondary/10 text-secondary' :
-                        m.OverfitRisk === 'High' ? 'bg-error/10 text-error' :
-                        'bg-outline-variant/30 text-on-surface-variant'}`}>
-                      {m.OverfitRisk} Overfit
-                    </span>
-                  )}
+                  {m.OverfitRisk && <StatusPill status={statusOf(m.OverfitRisk)}>{m.OverfitRisk} overfit</StatusPill>}
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-y-2 gap-x-2 mt-1">
@@ -259,7 +254,7 @@ export default function ModelComparisonPanel({ data }: Props) {
               : `${winner} is best on ${winsAll} of ${scorecard.length} measures`}
           </h3>
           <p className="text-body-sm text-on-surface-variant mb-4">
-            Each panel ranks the 6 models on one measure, best at the top. Shorter bar = better. {winner} in green.
+            Each panel ranks the 6 models on one measure, best at the top. Shorter bar = better. Green = best, red = worst.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
             {scorecard.map(m => (
@@ -273,7 +268,7 @@ export default function ModelComparisonPanel({ data }: Props) {
                     <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
                       formatter={(v: number) => [m.fmt(v), m.title]} />
                     <Bar dataKey="value" radius={[0, 3, 3, 0]} animationDuration={900} animationEasing="ease-out" barSize={18}>
-                      {m.rows.map(r => <Cell key={r.model} fill={r.model === winner ? '#006a61' : '#c9ccd0'} />)}
+                      {m.rows.map((r, i) => <Cell key={r.model} fill={i === 0 ? STATUS.good.solid : i === m.rows.length - 1 ? STATUS.bad.solid : STATUS.neutral.solid} />)}
                       <LabelList dataKey="value" position="right" fontSize={12} fill="#1a1c1e"
                         formatter={(v: number) => (m.key === 'TrainTestRatio' ? `${v.toFixed(2)}×` : v.toFixed(1))} />
                     </Bar>
@@ -324,16 +319,15 @@ export default function ModelComparisonPanel({ data }: Props) {
                     <td className="py-3 px-5 text-right data-mono">{m.RMSE.toFixed(2)}</td>
                     <td className="py-3 px-5 text-right data-mono">{m.MAPE.toFixed(2)}</td>
                     <td className={`py-3 px-5 text-right data-mono ${isWinner ? 'text-secondary' : ''}`}>{m.R2.toFixed(4)}</td>
-                    <td className={`py-3 px-5 text-right data-mono ${m.TrainTestRatio <= 1.0 ? 'text-secondary' : m.TrainTestRatio > 1.8 ? 'text-error' : ''}`}>
+                    <td className="py-3 px-5 text-right data-mono font-semibold"
+                      style={{ color: STATUS[statusOf(m.OverfitRisk)].fg }}>
                       {m.TrainTestRatio.toFixed(2)}×
                     </td>
-                    <td className={`py-3 px-5 text-right text-label-sm
-                      ${m.ResidualHealth === 'Good' ? 'text-secondary' : m.ResidualHealth === 'Poor' ? 'text-error' : 'text-on-surface-variant'}`}>
-                      {m.ResidualHealth ?? '—'}
+                    <td className="py-3 px-5 text-right">
+                      {m.ResidualHealth ? <StatusPill status={statusOf(m.ResidualHealth)}>{m.ResidualHealth}</StatusPill> : '—'}
                     </td>
-                    <td className={`py-3 px-5 text-right text-label-sm
-                      ${m.OverfitRisk === 'Low' || m.OverfitRisk === 'None' ? 'text-secondary' : m.OverfitRisk === 'High' ? 'text-error' : 'text-on-surface-variant'}`}>
-                      {m.OverfitRisk ?? '—'}
+                    <td className="py-3 px-5 text-right">
+                      {m.OverfitRisk ? <StatusPill status={statusOf(m.OverfitRisk)}>{m.OverfitRisk}</StatusPill> : '—'}
                     </td>
                   </tr>
                 )

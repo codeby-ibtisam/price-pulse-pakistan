@@ -8,6 +8,10 @@ export default {
         'inverse-on-surface': '#eff1f3',
         'surface': '#f7f9fb',
         'on-error': '#ffffff',
+        // Status colours used everywhere: good = green, warn = amber, bad = red
+        'good': '#1E7B45', 'good-bg': '#E3F4EA',
+        'warn': '#9A6200', 'warn-bg': '#FFF1CC',
+        'bad': '#B42318', 'bad-bg': '#FDE4E1',
         'surface-container': '#eceef0',
         'tertiary-container': '#0b1c30',
         'outline-variant': '#c6c6cd',

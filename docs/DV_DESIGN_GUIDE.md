@@ -9,18 +9,22 @@ colour-blind readers. (Changed Dec 2026: the dashboard now uses colour; before t
 | Use | Value |
 | --- | --- |
 | Main data (lines, single-series bars, dots) | Deep green `#0B5D44` (bar fill `#1F8A65`) |
-| Price went up (rising bars, dearer-than-national dots) | Orange `#E8772E`, outline `#9A3F0A` |
-| Price went down (falling bars, cheaper-than-national dots) | Light teal fill `#B9E3DB`, outline/dot `#0F766E` |
+| Price went up / warning / bad (rising bars, dearer dots, poor fit) | Red `#D64545`, outline/text `#B42318` |
+| Price went down / good (falling bars, cheaper dots, good fit) | Light green fill `#BFE3CB`, outline/dot `#1E7B45` |
+| Moderate / keep an eye on it | Amber `#E0A100`, text `#9A6200` |
+| A second series that is neither good nor bad (comparison city, forecast line) | Blue `#2F6DB5` |
 | Item groups (small multiples) | Energy `#E8772E`, food `#0B5D44`, clothing `#5B4B9A`, household `#0F766E` |
 | Background / context / no-data segments | `#BBBBBB` |
 | Gridlines | `#DDDDDD`, thin (0.6 px) |
 | Text | `#000000`; secondary text `#444444` |
-| Heatmap | ColorBrewer "YlOrBr", light yellow `#FFF7BC` = cheaper, dark brown `#8C2D04` = dearer |
+| Heatmap | Diverging around the national level: dark green `#1B7F4B` = much cheaper, near-white `#F4F4F2` = about the same, dark red `#A61B1B` = much dearer |
 | App chrome | Sidebar dark green `#0B3D2E`, accent amber `#F2A93B` |
 
 Rules for colour:
 
-- Orange vs teal is safe for the common kinds of colour blindness.
+- Fixed meaning on every page (shown in the colour guide under each page title): red = up / warning,
+  amber = moderate, green = down / good. Status labels also carry an icon (✓, !, ⚠) so they do not rely on colour.
+- Red and green also differ in lightness and always come with ▲/▼, +/− labels or words, for colour-blind readers.
 - Every colour pair used together also differs in **lightness**, line style, position or label, so a greyscale
   print still separates them (rising bars are dark, falling bars are light).
 - Colour never carries meaning alone: rise/fall is also shown by bar direction and the +/− value label;
@@ -30,7 +34,7 @@ Rules for colour:
 ## 2. Telling series apart without colour
 
 - Lines: solid, dashed (`6 3`) and dotted (`2 2`), no more than three per chart
-- Bars: dark (orange) vs light (teal) fill, plus direction and value labels
+- Bars: dark (red) vs light (green) fill, plus direction and value labels
 - Label each line or bar directly at its end, instead of a legend
 - More than three series → use small multiples (one small chart each, same scales)
 

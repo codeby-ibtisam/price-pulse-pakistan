@@ -17,8 +17,8 @@ interface RankedBarsProps {
   /** Text shown at the end of each bar. */
   formatValue: (v: number) => string
   /**
-   * Diverging: rises are dark orange bars, falls are light teal bars with a
-   * teal outline (they differ in lightness too). Otherwise every bar is green.
+   * Diverging: rises are red bars, falls are light green bars with a
+   * green outline (they differ in lightness too). Otherwise every bar is green.
    */
   diverging?: boolean
   rowHeight?: number

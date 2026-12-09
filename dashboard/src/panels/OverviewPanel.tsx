@@ -67,7 +67,7 @@ export default function OverviewPanel({ dv, onOpen }: { dv: DvData; onOpen?: (pa
   const dearer = movers.filter(m => m.pct > 0).length
 
   const series: TimeSeries[] = [{ name: 'Pakistan', values: dv.v5.national }]
-  if (city !== NATIONAL) series.push({ name: city, values: dv.v5.cities[city], dash: DASH.dashed, color: COLOR.rise })
+  if (city !== NATIONAL) series.push({ name: city, values: dv.v5.cities[city], dash: DASH.dashed, color: COLOR.compare })
 
   const lastIdx = lastValue(index) ?? BASE
   const basketNow = indexToRs(lastIdx)
@@ -105,7 +105,7 @@ export default function OverviewPanel({ dv, onOpen }: { dv: DvData; onOpen?: (pa
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4" aria-label="Summary">
         <KpiCard
           label="Overall price level"
-          color={COLOR.primary}
+          color={overall > 0 ? COLOR.riseDark : COLOR.fall}
           icon="monitoring"
           value={fmtPct(overall)}
           detail={`${place}, ${period}; ${dearer} of ${movers.length} items got dearer`}
