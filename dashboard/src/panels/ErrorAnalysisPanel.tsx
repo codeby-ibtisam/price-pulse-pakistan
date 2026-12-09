@@ -1,9 +1,10 @@
 import { useState, useMemo } from 'react'
 import {
   ScatterChart, LabelList, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, Cell, ReferenceLine, Legend,
+  BarChart, Bar, Cell, ReferenceLine, ReferenceArea,
 } from 'recharts'
 import { DashboardData } from '../types'
+import PlainBox from '../dv/PlainBox'
 
 interface Props { data: DashboardData }
 
@@ -39,9 +40,60 @@ function fitLabel(ratio: number): string {
   return 'High overfit'
 }
 
-// Histogram range: 2nd-98th percentile; residuals outside go into the end bins.
-const HIST_BINS = 14
-const HIST_TAIL = 0.02
+/** Errors are shown as % of the real price, so a Rs 20 item and a Rs 3,000 item compare fairly. */
+const CLIP_PCT = 10          // dots beyond ±10% are drawn on the edge as ▲ / ▼
+const CLOSE_PCT = 1          // "close enough" band shaded on the chart
+const JITTER = 0.32          // horizontal spread of dots inside one week
+const TOP_HARD = 10          // items in the "hardest to forecast" chart
+const DAY_MS = 86_400_000
+/** Error buckets for the distribution chart (% of real price). */
+const BUCKETS: { label: string; lo: number; hi: number }[] = [
+  { label: 'below −5%', lo: -Infinity, hi: -5 },
+  { label: '−5 to −3%', lo: -5, hi: -3 },
+  { label: '−3 to −1%', lo: -3, hi: -1 },
+  { label: 'within ±1%', lo: -1, hi: 1 },
+  { label: '+1 to +3%', lo: 1, hi: 3 },
+  { label: '+3 to +5%', lo: 3, hi: 5 },
+  { label: 'above +5%', lo: 5, hi: Infinity },
+]
+const CENTER_BUCKET = 3
+
+/** Stable pseudo-random offset in [-1, 1] so dots do not jump on re-render. */
+function jitter(i: number): number {
+  const x = Math.sin(i * 12.9898) * 43758.5453
+  return (x - Math.floor(x)) * 2 - 1
+}
+
+const fmtPct = (v: number, d = 1) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}%`
+
+interface ErrDot {
+  x: number; y: number; pct: number; clipped: 0 | 1 | -1
+  item: string; week: string; actual: number; predicted: number
+}
+
+/** Dot that turns into ▲ / ▼ when the real value lies off the chart. */
+function ErrShape(props: { cx?: number; cy?: number; fill?: string; payload?: ErrDot }) {
+  const { cx = 0, cy = 0, fill, payload } = props
+  if (payload?.clipped === 1) return <path d={`M${cx},${cy - 6} L${cx + 5},${cy + 3} L${cx - 5},${cy + 3} Z`} fill="#b3261e" />
+  if (payload?.clipped === -1) return <path d={`M${cx},${cy + 6} L${cx + 5},${cy - 3} L${cx - 5},${cy - 3} Z`} fill="#b3261e" />
+  return <circle cx={cx} cy={cy} r={3.5} fill={fill} fillOpacity={0.55} stroke="#fff" strokeWidth={0.5} />
+}
+
+function ErrTooltip({ active, payload }: { active?: boolean; payload?: { payload: ErrDot }[] }) {
+  if (!active || !payload?.length) return null
+  const d = payload[0].payload
+  return (
+    <div className="bg-white border border-[#c6c6cd] rounded px-3 py-2 text-[12px] shadow-sm">
+      <p className="font-semibold text-[#1a1c1e]">{d.item}</p>
+      <p className="text-[#45464d]">Week of {d.week}</p>
+      <p className="text-[#45464d]">Real price: Rs {d.actual.toLocaleString('en-PK', { maximumFractionDigits: 2 })}</p>
+      <p className="text-[#45464d]">Forecast: Rs {d.predicted.toLocaleString('en-PK', { maximumFractionDigits: 2 })}</p>
+      <p className="font-semibold mt-1">
+        {fmtPct(d.pct)} — forecast was {d.pct > 0 ? 'too low' : d.pct < 0 ? 'too high' : 'exact'}
+      </p>
+    </div>
+  )
+}
 
 const ALL_MODELS: ModelKey[] = ['Random Forest', 'XGBoost', 'Ridge', 'Lasso', 'SARIMAX', 'Prophet']
 
@@ -60,36 +112,55 @@ export default function ErrorAnalysisPanel({ data }: Props) {
   const best = byRatio[0]
   const worst = byRatio[byRatio.length - 1]
 
-  // Residual scatter data (sample every 3rd)
-  const scatterData = useMemo(() => {
-    return residuals
-      .filter((_, i) => i % 3 === 0)
-      .map((row, i) => ({
-        idx: i,
-        residual: (row as any)[RES_KEY[selectedModel]] as number,
-        actual: row.actual,
-      }))
-  }, [residuals, selectedModel])
+  // Test week n -> real date label (test weeks are 7 days apart)
+  const testFirst = data.stats?.split.test_first
+  const weekLabel = (wk: number) => {
+    if (!testFirst) return `Week ${wk}`
+    const ms = Date.parse(`${testFirst}T00:00:00Z`) + (wk - 1) * 7 * DAY_MS
+    return new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  }
+  const nWeeks = residuals.reduce((m, r) => Math.max(m, r.week_in_test ?? 0), 0)
 
-  // Histogram of residuals
-  const histData = useMemo(() => {
-    if (!residuals.length) return []
-    const vals = residuals.map(r => (r as any)[RES_KEY[selectedModel]] as number)
-    const sorted = [...vals].sort((a, b) => a - b)
-    const q = (p: number) => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))]
-    const min = q(HIST_TAIL), max = q(1 - HIST_TAIL)
-    const bins = HIST_BINS
-    const step = (max - min) / bins || 1
-    const counts = Array(bins).fill(0)
-    vals.forEach(v => {
-      const i = Math.max(0, Math.min(Math.floor((v - min) / step), bins - 1))
-      counts[i]++
-    })
-    return counts.map((count, i) => ({
-      bin: `${(min + i * step + step / 2).toFixed(0)}`,
-      count,
-    }))
-  }, [residuals, selectedModel])
+  // Every test row as a % error: (actual − forecast) / actual
+  const errDots = useMemo<ErrDot[]>(() => residuals
+    .filter(r => r.actual > 0)
+    .map((r, i) => {
+      const res = (r as any)[RES_KEY[selectedModel]] as number
+      const pct = (100 * res) / r.actual
+      const clipped: ErrDot['clipped'] = pct > CLIP_PCT ? 1 : pct < -CLIP_PCT ? -1 : 0
+      return {
+        x: r.week_in_test + JITTER * jitter(i),
+        y: Math.max(-CLIP_PCT, Math.min(CLIP_PCT, pct)),
+        pct, clipped,
+        item: r.commodity_name,
+        week: weekLabel(r.week_in_test),
+        actual: r.actual,
+        predicted: r.actual - res,
+      }
+    }), [residuals, selectedModel, testFirst]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const nClose = errDots.filter(d => Math.abs(d.pct) <= CLOSE_PCT).length
+  const shareClose = errDots.length ? nClose / errDots.length : 0
+  const nClipped = errDots.filter(d => d.clipped !== 0).length
+
+  // Count of test rows per error bucket
+  const histData = useMemo(() => BUCKETS.map((b, i) => ({
+    label: b.label,
+    center: i === CENTER_BUCKET,
+    count: errDots.filter(d => d.pct >= b.lo && d.pct < b.hi).length,
+  })), [errDots])
+
+  // Items with the largest average % miss
+  const hardItems = useMemo(() => {
+    const by = new Map<string, number[]>()
+    errDots.forEach(d => by.set(d.item, [...(by.get(d.item) ?? []), Math.abs(d.pct)]))
+    return [...by.entries()]
+      .map(([item, v]) => ({ item, err: v.reduce((a, b) => a + b, 0) / v.length }))
+      .sort((a, b) => b.err - a.err)
+      .slice(0, TOP_HARD)
+  }, [errDots])
+  const sharePct = Math.round(shareClose * 100)
+  const weekTicks = Array.from({ length: nWeeks }, (_, i) => i + 1)
 
   const mc = modelComparison
   const mStats = mc ? (mc as any)[selectedModel] : null
@@ -201,51 +272,93 @@ export default function ErrorAnalysisPanel({ data }: Props) {
       {/* Residual scatter + histogram */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
         <div className="md:col-span-8 glass-card rounded-xl p-5 flex flex-col">
-          <div className="flex justify-between items-center mb-4">
-            <div>
-              <h3 className="text-headline-sm text-on-surface">Residuals Over Test Set</h3>
-              <p className="text-label-sm text-on-surface-variant mt-1">
-                Checking homoscedasticity — residuals should scatter randomly around 0
-              </p>
-            </div>
+          <h3 className="text-headline-sm text-on-surface">
+            {sharePct}% of {selectedModel} forecasts land within ±{CLOSE_PCT}% of the real price
+          </h3>
+          <p className="text-label-sm text-on-surface-variant mt-1 mb-3">
+            How far off each forecast was, for all {residuals.length} test rows (51 items × {nWeeks} weeks). One dot = one item in one week.
+          </p>
+          <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-on-surface-variant mb-1">
+            <span className="flex items-center gap-1.5"><span className="inline-block w-4 h-3 rounded-sm bg-[#006a61]/25" />Within ±{CLOSE_PCT}% (close enough)</span>
+            <span>Above the line: forecast too low (price came in higher)</span>
+            <span>Below the line: forecast too high</span>
+            <span className="text-[#b3261e]">▲ ▼ off the scale (more than ±{CLIP_PCT}%)</span>
           </div>
-          <ResponsiveContainer width="100%" height={280}>
-            <ScatterChart margin={{ top: 5, right: 12, left: 4, bottom: 18 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-              <XAxis dataKey="idx" name="Observation" tick={{ fontSize: 12, fill: '#45464d' }}
-                label={{ value: 'Test row (item × week)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
-              <YAxis dataKey="residual" name="Residual (PKR)" tick={{ fontSize: 12, fill: '#45464d' }} width={72}
-                tickFormatter={v => `Rs ${Number(v).toFixed(0)}`} />
-              <Tooltip
-                contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
-                formatter={(v: number, name: string) => [`Rs ${v.toFixed(2)}`, name]}
-              />
-              <ReferenceLine y={0} stroke="#c6c6cd" strokeWidth={1.5} strokeDasharray="4 2" />
-              <Scatter
-                data={scatterData} fill={MODEL_COLORS[selectedModel]}
-                opacity={0.6} name={`${selectedModel} Residuals`}
-              />
+          <ResponsiveContainer width="100%" height={330}>
+            <ScatterChart margin={{ top: 8, right: 16, left: 8, bottom: 24 }}>
+              <CartesianGrid stroke="#eceef0" vertical={false} />
+              <ReferenceArea y1={-CLOSE_PCT} y2={CLOSE_PCT} fill="#006a61" fillOpacity={0.12} stroke="none" />
+              <ReferenceLine y={0} stroke="#1a1c1e" strokeWidth={1} />
+              <XAxis type="number" dataKey="x" domain={[0.5, nWeeks + 0.5]} ticks={weekTicks} interval={0}
+                tickFormatter={v => weekLabel(v)} tick={{ fontSize: 12, fill: '#45464d' }}
+                label={{ value: 'Test week (2026)', position: 'insideBottom', offset: -14, fontSize: 12, fill: '#45464d' }} />
+              <YAxis type="number" dataKey="y" domain={[-CLIP_PCT, CLIP_PCT]} ticks={[-10, -5, 0, 5, 10]}
+                tickFormatter={v => fmtPct(v, 0)} tick={{ fontSize: 12, fill: '#45464d' }} width={52}
+                label={{ value: 'Forecast error (% of price)', angle: -90, position: 'insideLeft', offset: -2, fontSize: 12, fill: '#45464d', style: { textAnchor: 'middle' } }} />
+              <Tooltip content={<ErrTooltip />} cursor={false} />
+              <Scatter data={errDots} fill={MODEL_COLORS[selectedModel]} shape={<ErrShape />} isAnimationActive={false} />
             </ScatterChart>
           </ResponsiveContainer>
+          <p className="text-label-sm text-on-surface-variant mt-2">
+            Error = (real − forecast) ÷ real price. {nClipped > 0 && `${nClipped} misses larger than ±${CLIP_PCT}% are drawn on the edge as red ▲/▼ (hover for the real value). `}
+            No funnel shape or drift across weeks means the errors are random, not a pattern the model missed. Source: PBS weekly SPI.
+          </p>
+          <PlainBox lines={[
+            `Each dot is one item in one week. The closer a dot sits to the middle line, the better the forecast.`,
+            `${sharePct}% of the dots are inside the green band, so the forecast was off by less than 1% of the price — about Rs 1 on a Rs 100 item.`,
+            `Dots above the line mean the real price turned out higher than forecast; dots below mean it turned out lower.`,
+            `The few big misses are items whose price jumps suddenly, like tomatoes or a tariff change — see the chart further down.`,
+          ]} />
         </div>
 
         <div className="md:col-span-4 glass-card rounded-xl p-5 flex flex-col">
-          <h3 className="text-headline-sm text-on-surface mb-1">Error Distribution</h3>
-          <p className="text-body-sm text-on-surface-variant mb-4">Number of test rows per residual range (PKR)</p>
-          <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={histData} margin={{ top: 5, right: 8, left: 0, bottom: 18 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-              <XAxis dataKey="bin" tick={{ fontSize: 11, fill: '#45464d' }} interval={3}
-                label={{ value: 'Error, actual − predicted (PKR)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
-              <YAxis tick={{ fontSize: 11, fill: '#45464d' }} width={36} />
-              <Tooltip contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }} />
-              <Bar dataKey="count" fill={MODEL_COLORS[selectedModel]} fillOpacity={0.7} radius={[2, 2, 0, 0]} />
+          <h3 className="text-headline-sm text-on-surface">Most misses are tiny</h3>
+          <p className="text-label-sm text-on-surface-variant mt-1 mb-3">Number of forecasts in each error range</p>
+          <ResponsiveContainer width="100%" height={330}>
+            <BarChart data={histData} layout="vertical" margin={{ top: 4, right: 36, left: 4, bottom: 18 }}>
+              <CartesianGrid stroke="#eceef0" horizontal={false} />
+              <XAxis type="number" tick={{ fontSize: 11, fill: '#45464d' }} allowDecimals={false}
+                label={{ value: 'Forecasts (count)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
+              <YAxis type="category" dataKey="label" width={86} tick={{ fontSize: 12, fill: '#1a1c1e' }} />
+              <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+                formatter={(v: number) => [`${v} forecasts`, '']} />
+              <Bar dataKey="count" radius={[0, 3, 3, 0]} isAnimationActive={false}>
+                {histData.map(d => <Cell key={d.label} fill={d.center ? '#006a61' : '#c9ccd0'} stroke={d.center ? 'none' : '#7c7f85'} />)}
+                <LabelList dataKey="count" position="right" fontSize={12} fill="#1a1c1e" fontWeight={600} />
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
           <p className="text-label-sm text-on-surface-variant mt-2">
-            Range cut at the 2nd and 98th percentile; the end bars also hold the few larger errors.
+            Minus = forecast too high, plus = too low. A tall middle bar and short, even sides mean the errors are small and not one-sided.
           </p>
         </div>
+      </div>
+
+      {/* Hardest items to forecast */}
+      <div className="glass-card rounded-xl p-5">
+        <h3 className="text-headline-sm text-on-surface">
+          {hardItems.length >= 2 ? `${hardItems[0].item} and ${hardItems[1].item} are the hardest to forecast` : 'Hardest items to forecast'}
+        </h3>
+        <p className="text-label-sm text-on-surface-variant mt-1 mb-3">
+          Average miss of {selectedModel} per item over the {nWeeks} test weeks, % of real price — the {TOP_HARD} worst of 51 items
+        </p>
+        <ResponsiveContainer width="100%" height={TOP_HARD * 30 + 40}>
+          <BarChart data={hardItems} layout="vertical" margin={{ top: 4, right: 48, left: 8, bottom: 18 }}>
+            <CartesianGrid stroke="#eceef0" horizontal={false} />
+            <XAxis type="number" tickFormatter={v => `${v}%`} tick={{ fontSize: 12, fill: '#45464d' }}
+              label={{ value: 'Average miss (% of price)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
+            <YAxis type="category" dataKey="item" width={210} tick={{ fontSize: 12, fill: '#1a1c1e' }} />
+            <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+              formatter={(v: number) => [`${v.toFixed(1)}% average miss`, '']} />
+            <Bar dataKey="err" radius={[0, 3, 3, 0]} isAnimationActive={false}>
+              {hardItems.map((d, i) => <Cell key={d.item} fill={i < 2 ? '#b3261e' : '#9aa0a6'} />)}
+              <LabelList dataKey="err" position="right" fontSize={12} fill="#1a1c1e" fontWeight={600} formatter={(v: number) => `${v.toFixed(1)}%`} />
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+        <p className="text-label-sm text-on-surface-variant mt-2">
+          Fresh vegetables swing with weather and supply; tariffs and fuel change by government decision — neither shows up in past prices, so no price-history model can see them coming. Source: PBS weekly SPI.
+        </p>
       </div>
 
       {/* Train vs Test MAE grouped bar — 6 models */}
@@ -280,10 +393,10 @@ export default function ErrorAnalysisPanel({ data }: Props) {
               contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
               formatter={(v: number) => [`Rs ${v.toFixed(2)} PKR`, '']}
             />
-            <Bar dataKey="train" name="Train MAE" fill="#c9ccd0" stroke="#7c7f85" radius={[2, 2, 0, 0]}>
+            <Bar dataKey="train" name="Train MAE" isAnimationActive={false} fill="#c9ccd0" stroke="#7c7f85" radius={[2, 2, 0, 0]}>
               <LabelList dataKey="train" position="top" fontSize={11} fill="#45464d" formatter={(v: number) => v.toFixed(1)} />
             </Bar>
-            <Bar dataKey="test" name="Test MAE" fill="#006a61" radius={[2, 2, 0, 0]}>
+            <Bar dataKey="test" name="Test MAE" isAnimationActive={false} fill="#006a61" radius={[2, 2, 0, 0]}>
               <LabelList dataKey="test" position="top" fontSize={11} fill="#1a1c1e" fontWeight={600} formatter={(v: number) => v.toFixed(1)} />
             </Bar>
           </BarChart>

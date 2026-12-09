@@ -38,15 +38,6 @@ const PRED_KEY: Record<ModelName, keyof PredictionRow> = {
   Prophet: 'prophet_pred',
 }
 
-const RES_KEY: Record<ModelName, string> = {
-  Ridge: 'ridge_residual',
-  'Random Forest': 'random_forest_residual',
-  XGBoost: 'xgboost_residual',
-  Lasso: 'lasso_residual',
-  SARIMAX: 'sarimax_residual',
-  Prophet: 'prophet_residual',
-}
-
 const DAY_MS = 86_400_000
 const pkr = (v: number) => `Rs ${v.toFixed(2)}`
 
@@ -54,7 +45,7 @@ export default function FinalModelPanel({ data }: Props) {
   const [showErrorBand, setShowErrorBand] = useState(true)
   const [featureModel, setFeatureModel] = useState<'Random_Forest' | 'XGBoost'>('Random_Forest')
   const [selectedCommodityCode, setSelectedCommodityCode] = useState<number>(0) // 0 = all
-  const { predictions, residuals, featureImportance, edaSummary, commodities, modelComparison, stats } = data
+  const { predictions, featureImportance, edaSummary, commodities, modelComparison, stats } = data
   const winner = (edaSummary?.winner ?? 'Random Forest') as ModelName
   const predKey = PRED_KEY[winner]
   const short = winner === 'Random Forest' ? 'RF' : winner
@@ -73,13 +64,6 @@ export default function FinalModelPanel({ data }: Props) {
     return predictions.filter((r: PredictionRow) => r.commodity_code === selectedCommodityCode)
   }, [predictions, selectedCommodityCode])
 
-  // Winner's residual RMS for the ±1σ band
-  const sigma = useMemo(() => {
-    if (!residuals.length) return 0
-    const res = residuals.map(r => (r as unknown as Record<string, number>)[RES_KEY[winner]])
-    return Math.sqrt(res.reduce((s, r) => s + r * r, 0) / res.length)
-  }, [residuals, winner])
-
   // One point per test week: mean across the filtered commodities
   const chartData = useMemo(() => {
     if (!filteredPredictions.length) return []
@@ -91,19 +75,23 @@ export default function FinalModelPanel({ data }: Props) {
       weeks.set(row.week_in_test, w)
     })
     const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length
-    return [...weeks.keys()].sort((a, b) => a - b).map(wk => {
+    const rows = [...weeks.keys()].sort((a, b) => a - b).map(wk => {
       const { actual, pred } = weeks.get(wk)!
-      const predicted = mean(pred)
+      return { wk, actual: mean(actual), predicted: mean(pred) }
+    })
+    // Band = typical miss (RMSE) of the line shown, so it fits one item or the average alike
+    const sigma = Math.sqrt(rows.reduce((s, r) => s + (r.actual - r.predicted) ** 2, 0) / rows.length)
+    return rows.map(({ wk, actual, predicted }) => {
       return {
         label: testWeekLabel(wk, false),
-        actual: +mean(actual).toFixed(2),
+        actual: +actual.toFixed(2),
         predicted: +predicted.toFixed(2),
         upper: +(predicted + sigma).toFixed(2),
         lower: +(predicted - sigma).toFixed(2),
         band: [+(predicted - sigma).toFixed(2), +(predicted + sigma).toFixed(2)] as [number, number],
       }
     })
-  }, [filteredPredictions, sigma, predKey, stats])
+  }, [filteredPredictions, predKey, stats])
 
   // Feature importance
   const featureData = useMemo(() => {
@@ -193,7 +181,7 @@ export default function FinalModelPanel({ data }: Props) {
               onChange={e => setShowErrorBand(e.target.checked)}
               className="accent-secondary"
             />
-            ±1σ band
+            Typical-miss band
           </label>
         </div>
       </div>
@@ -217,6 +205,11 @@ export default function FinalModelPanel({ data }: Props) {
               <span className="flex items-center gap-1">
                 <span className="w-6 border-t-2 border-dashed border-[#8b0000] inline-block" /> {short} predicted
               </span>
+              {showErrorBand && (
+                <span className="flex items-center gap-1">
+                  <span className="w-5 h-3 rounded-sm bg-[#006a61]/20 inline-block" /> Typical miss
+                </span>
+              )}
             </div>
           </div>
           <ResponsiveContainer width="100%" height={340}>
@@ -235,7 +228,7 @@ export default function FinalModelPanel({ data }: Props) {
               />
               {showErrorBand && (
                 <Area
-                  type="linear" dataKey="band" name="±1σ band"
+                  type="linear" dataKey="band" name="Typical miss (±RMSE)"
                   fill="#006a61" fillOpacity={0.12}
                   stroke="#006a61" strokeOpacity={0.35} strokeWidth={1} legendType="none"
                   isAnimationActive={false}
@@ -243,15 +236,19 @@ export default function FinalModelPanel({ data }: Props) {
               )}
               <Line
                 type="linear" dataKey="actual" stroke="#6b6b6b" strokeWidth={3}
-                dot={{ r: 4, fill: '#6b6b6b' }} name="Actual" connectNulls={false}
+                dot={{ r: 4, fill: '#6b6b6b' }} name="Actual" connectNulls={false} isAnimationActive={false}
               />
               <Line
                 type="linear" dataKey="predicted" stroke="#8b0000" strokeWidth={2.25}
                 strokeDasharray="6 3"
-                dot={{ r: 4, fill: '#ffffff', stroke: '#8b0000', strokeWidth: 2 }} name={`${short} predicted`}
+                dot={{ r: 4, fill: '#ffffff', stroke: '#8b0000', strokeWidth: 2 }} name={`${short} predicted`} isAnimationActive={false}
               />
             </ComposedChart>
           </ResponsiveContainer>
+          <p className="text-label-sm text-on-surface-variant mt-2">
+            {showErrorBand ? 'Shaded band = forecast ± its typical miss (RMSE) on this line; the grey line staying inside it means the forecast is reliable. ' : ''}
+            Source: PBS weekly SPI.
+          </p>
         </div>
 
         {/* Justification accordion — 4 cols */}

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, Cell,
+  BarChart, Bar, Cell, LabelList,
 } from 'recharts'
 import { DashboardData, PredictionRow } from '../types'
 
@@ -14,6 +14,16 @@ const ALL_CITIES = [
 ]
 
 const DAY_MS = 86_400_000
+/** Price bands for the distribution chart (PKR); widths grow because prices span Rs 2 to Rs 6,500. */
+const PRICE_BANDS: { label: string; lo: number; hi: number }[] = [
+  { label: 'under Rs 50', lo: 0, hi: 50 },
+  { label: 'Rs 50–100', lo: 50, hi: 100 },
+  { label: 'Rs 100–250', lo: 100, hi: 250 },
+  { label: 'Rs 250–500', lo: 250, hi: 500 },
+  { label: 'Rs 500–1,000', lo: 500, hi: 1000 },
+  { label: 'Rs 1,000–2,500', lo: 1000, hi: 2500 },
+  { label: 'over Rs 2,500', lo: 2500, hi: Infinity },
+]
 
 export default function EDAPanel({ data }: Props) {
   const [selectedCommodityCode, setSelectedCommodityCode] = useState<number>(0) // 0 = all
@@ -52,26 +62,15 @@ export default function EDAPanel({ data }: Props) {
     })).filter(d => d.avg !== null)
   }, [filteredPredictions, stats])
 
-  // Price distribution histogram
-  const kLabel = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v.toFixed(0))
+  // Price distribution: count of test prices in fixed, readable price bands
   const histData = useMemo(() => {
-    if (!filteredPredictions.length) return []
     const vals = filteredPredictions.map((r: PredictionRow) => r.actual)
-    const min = Math.min(...vals), max = Math.max(...vals)
-    if (min === max) return [{ range: min.toFixed(0), count: vals.length }]
-    const bins = 10
-    const step = (max - min) / bins
-    const counts = Array(bins).fill(0)
-    vals.forEach(v => {
-      const i = Math.min(Math.floor((v - min) / step), bins - 1)
-      counts[i]++
-    })
-    return counts.map((count, i) => ({
-      range: kLabel(min + i * step),
-      label: `Rs ${kLabel(min + i * step)} – ${kLabel(min + (i + 1) * step)}`,
-      count,
+    return PRICE_BANDS.map(b => ({
+      label: b.label,
+      count: vals.filter(v => v >= b.lo && v < b.hi).length,
     }))
   }, [filteredPredictions])
+  const topBand = histData.reduce((m, d) => (d.count > m.count ? d : m), histData[0] ?? { label: '', count: 0 })
 
   // KPIs derived from filtered data
   const meanPrice = useMemo(() => {
@@ -220,7 +219,7 @@ export default function EDAPanel({ data }: Props) {
               />
               <Line
                 type="monotone" dataKey="avg" stroke="#006a61"
-                strokeWidth={2.5} dot={{ r: 4, fill: '#006a61' }} name="Avg Price"
+                strokeWidth={2.5} dot={{ r: 4, fill: '#006a61' }} name="Avg Price" isAnimationActive={false}
               />
             </LineChart>
           </ResponsiveContainer>
@@ -229,22 +228,24 @@ export default function EDAPanel({ data }: Props) {
         {/* Distribution — 4 cols */}
         <div className="lg:col-span-4 glass-card rounded-lg p-5 flex flex-col">
           <h3 className="text-headline-sm text-primary">Price Distribution</h3>
-          <p className="text-[13px] text-on-surface-variant mb-3">Number of test prices in each price range; most items cost under Rs 1,000</p>
+          <p className="text-[13px] text-on-surface-variant mb-3">
+            How many test prices fall in each price range{topBand.count ? ` — most are ${topBand.label}` : ''}
+          </p>
           <ResponsiveContainer width="100%" height={280}>
-            <BarChart data={histData} margin={{ top: 5, right: 8, left: 0, bottom: 18 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-              <XAxis dataKey="range" tick={{ fontSize: 11, fill: '#45464d' }} interval={1}
-                label={{ value: 'Price (PKR)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
-              <YAxis tick={{ fontSize: 11, fill: '#45464d' }} width={38} />
-              <Tooltip
+            <BarChart data={histData} layout="vertical" margin={{ top: 4, right: 40, left: 4, bottom: 18 }}>
+              <CartesianGrid stroke="#eceef0" horizontal={false} />
+              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: '#45464d' }}
+                label={{ value: 'Prices (count)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
+              <YAxis type="category" dataKey="label" width={104} tick={{ fontSize: 12, fill: '#1a1c1e' }} />
+              <Tooltip cursor={{ fill: '#f3f4f6' }}
                 contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
-                formatter={(v: number) => [v, 'Prices']}
-                labelFormatter={(_l, p) => (p?.[0]?.payload as { label?: string } | undefined)?.label ?? ''}
+                formatter={(v: number) => [`${v} prices`, '']}
               />
-              <Bar dataKey="count" radius={[2, 2, 0, 0]}>
-                {histData.map((_, i) => (
-                  <Cell key={i} fill="#1F8A65" />
+              <Bar dataKey="count" radius={[0, 3, 3, 0]} isAnimationActive={false}>
+                {histData.map(d => (
+                  <Cell key={d.label} fill={d.label === topBand.label ? '#006a61' : '#9fc9bc'} />
                 ))}
+                <LabelList dataKey="count" position="right" fontSize={12} fill="#1a1c1e" fontWeight={600} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>

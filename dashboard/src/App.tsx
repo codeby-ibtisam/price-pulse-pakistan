@@ -122,13 +122,13 @@ export default function App() {
                 >
                   <span className="material-symbols-outlined text-[20px]">insights</span>
                   <span className="flex-1">{section}</span>
-                  <span className="material-symbols-outlined text-[20px]">{open ? 'expand_less' : 'expand_more'}</span>
+                  <span className={`material-symbols-outlined text-[20px] chevron ${open ? 'is-open' : ''}`}>expand_more</span>
                 </button>
               ) : (
                 <p className="px-4 pb-1 text-label-md uppercase tracking-wide text-[#8FC3AE]">{section}</p>
               )}
-              {open && (
-              <div id={collapsible ? 'nav-analysis' : undefined} className={`flex flex-col gap-1 ${collapsible ? 'pl-4 border-l border-white/15 ml-6' : ''}`}>
+              <div className={collapsible ? `nav-collapse ${open ? 'is-open' : ''}` : ''}>
+              <div id={collapsible ? 'nav-analysis' : undefined} aria-hidden={!open} className={`flex flex-col gap-1 ${collapsible ? 'pl-4 border-l border-white/15 ml-6 mt-1' : ''}`}>
           {items.map(item => {
             const isActive = item.id === activePanel
             return (
@@ -149,7 +149,7 @@ export default function App() {
             )
           })}
               </div>
-              )}
+              </div>
             </div>
             )
           })}
@@ -197,6 +197,7 @@ export default function App() {
 
         {/* Panel content */}
         <main className="flex-1 p-8 max-w-[1440px] mx-auto w-full">
+          <div key={activePanel} className="page-enter">
           <div className="mb-6">
             <h2 className="text-headline-lg text-[#0B3D2E]">{activeNav.label}</h2>
             {PAGE_INTRO[activePanel] && (
@@ -223,6 +224,7 @@ export default function App() {
           {activePanel === 'model-comparison' && <ModelComparisonPanel data={data} />}
           {activePanel === 'error-analysis' && <ErrorAnalysisPanel data={data} />}
           {activePanel === 'final-model' && <FinalModelPanel data={data} />}
+          </div>
         </main>
       </div>
     </div>

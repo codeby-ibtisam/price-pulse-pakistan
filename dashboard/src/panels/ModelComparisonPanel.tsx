@@ -1,13 +1,21 @@
 import { useState, useMemo } from 'react'
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
-  RadarChart, PolarGrid, PolarAngleAxis, Radar, PolarRadiusAxis,
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  BarChart, Bar, Cell, LabelList,
 } from 'recharts'
 import { DashboardData } from '../types'
+import PlainBox from '../dv/PlainBox'
 
 interface Props { data: DashboardData }
 
 const DAY_MS = 86_400_000
+/** Scorecard measures: for every one of them a shorter bar is better. */
+const SCORE_METRICS: { key: 'MAE' | 'RMSE' | 'MAPE' | 'TrainTestRatio'; title: string; unit: string; fmt: (v: number) => string }[] = [
+  { key: 'MAE', title: 'Average miss (MAE)', unit: 'PKR', fmt: v => `Rs ${v.toFixed(1)}` },
+  { key: 'RMSE', title: 'Big misses weigh more (RMSE)', unit: 'PKR', fmt: v => `Rs ${v.toFixed(1)}` },
+  { key: 'MAPE', title: 'Average miss in % (MAPE)', unit: '%', fmt: v => `${v.toFixed(1)}%` },
+  { key: 'TrainTestRatio', title: 'Overfitting (test ÷ train MAE)', unit: '×', fmt: v => `${v.toFixed(2)}×` },
+]
 /** Item shown first in the trajectory chart: wheat flour, the most-watched staple. */
 const DEFAULT_ITEM = 1
 
@@ -91,24 +99,19 @@ export default function ModelComparisonPanel({ data }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [predictions, itemCode, stats])
 
-  // Radar chart data — normalise metrics (higher = better)
-  const radarData = useMemo(() => {
+  // Scorecard: each metric ranked best (shortest) first
+  const scorecard = useMemo(() => {
     if (!modelComparison) return []
     const models = modelComparison as Record<string, any>
-    const maxMAE = Math.max(...Object.values(models).map((m: any) => m.MAE))
-    const maxRMSE = Math.max(...Object.values(models).map((m: any) => m.RMSE))
-    const maxMAPE = Math.max(...Object.values(models).map((m: any) => m.MAPE))
-    return [
-      { metric: 'R²', ...Object.fromEntries(MODEL_KEYS.map(k => [k, models[k]?.R2 ?? 0])) },
-      { metric: 'MAE (inv)', ...Object.fromEntries(MODEL_KEYS.map(k => [k, 1 - (models[k]?.MAE / maxMAE)])) },
-      { metric: 'RMSE (inv)', ...Object.fromEntries(MODEL_KEYS.map(k => [k, 1 - (models[k]?.RMSE / maxRMSE)])) },
-      { metric: 'Overfit (inv)', ...Object.fromEntries(MODEL_KEYS.map(k => {
-        const ratio = models[k]?.TrainTestRatio ?? 1
-        return [k, Math.max(0, 1 - Math.abs(ratio - 1))]
-      })) },
-      { metric: 'MAPE (inv)', ...Object.fromEntries(MODEL_KEYS.map(k => [k, 1 - (models[k]?.MAPE / maxMAPE)])) },
-    ]
+    return SCORE_METRICS.map(m => ({
+      ...m,
+      rows: MODEL_KEYS
+        .filter(k => models[k])
+        .map(k => ({ model: k, value: models[k][m.key] as number }))
+        .sort((x, y) => x.value - y.value),
+    }))
   }, [modelComparison])
+  const winsAll = scorecard.filter(m => m.rows[0]?.model === winner).length
 
   if (!modelComparison) {
     return <div className="text-on-surface-variant">Loading model data…</div>
@@ -232,12 +235,12 @@ export default function ModelComparisonPanel({ data }: Props) {
               />
               {visibleModels.has('Actual') && (
                 <Line type="linear" dataKey="actual" stroke="#9a9aa2" strokeWidth={4}
-                  dot={{ r: 4, fill: '#9a9aa2' }} name="Actual" />
+                  dot={{ r: 4, fill: '#9a9aa2' }} name="Actual" isAnimationActive={false} />
               )}
               {MODEL_KEYS.map(name => visibleModels.has(name) && (
                 <Line key={name} type="linear" dataKey={name}
                   stroke={MODEL_COLORS[name]} strokeWidth={name === winner ? 2.5 : 1.75}
-                  dot={{ r: 3, fill: MODEL_COLORS[name] }} name={name}
+                  dot={{ r: 3, fill: MODEL_COLORS[name] }} name={name} isAnimationActive={false}
                   strokeDasharray={
                     name === 'Ridge' || name === 'Lasso' ? '5 3' :
                     name === 'SARIMAX' ? '8 3' :
@@ -248,37 +251,43 @@ export default function ModelComparisonPanel({ data }: Props) {
           </ResponsiveContainer>
         </div>
 
-        {/* Radar — 4 cols */}
-        <div className="lg:col-span-12 glass-card rounded-xl p-5 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-          <div className="md:col-span-7">
-          <h3 className="text-headline-sm text-on-surface mb-1">Performance Radar</h3>
-          <p className="text-body-sm text-on-surface-variant mb-4">Normalised 5-axis comparison (higher = better)</p>
-          <ResponsiveContainer width="100%" height={380}>
-            <RadarChart data={radarData} outerRadius="70%" margin={{ top: 10, right: 40, bottom: 10, left: 40 }}>
-              <PolarGrid stroke="#dcdfe2" />
-              <PolarAngleAxis dataKey="metric" tick={{ fontSize: 13, fill: '#1a1c1e' }} />
-              <PolarRadiusAxis domain={[0, 1]} tick={false} axisLine={false} />
-              {MODEL_KEYS.map(name => (
-                <Radar key={name} name={name} dataKey={name}
-                  stroke={MODEL_COLORS[name]} fill={MODEL_COLORS[name]}
-                  fillOpacity={name === winner ? 0.15 : 0.04}
-                  strokeWidth={name === winner ? 2 : 1.5}
-                  strokeDasharray={
-                    name === 'Ridge' || name === 'Lasso' ? '4 2' :
-                    name === 'SARIMAX' ? '6 2' :
-                    name === 'Prophet' ? '2 2' : undefined
-                  } />
-              ))}
-              <Legend wrapperStyle={{ fontSize: 13 }} />
-            </RadarChart>
-          </ResponsiveContainer>
+        {/* Scorecard — small multiples, one ranked bar chart per measure */}
+        <div className="lg:col-span-12 glass-card rounded-xl p-5">
+          <h3 className="text-headline-sm text-on-surface mb-1">
+            {winsAll === scorecard.length
+              ? `${winner} has the smallest error on all ${scorecard.length} measures`
+              : `${winner} is best on ${winsAll} of ${scorecard.length} measures`}
+          </h3>
+          <p className="text-body-sm text-on-surface-variant mb-4">
+            Each panel ranks the 6 models on one measure, best at the top. Shorter bar = better. {winner} in green.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+            {scorecard.map(m => (
+              <div key={m.key} className="rounded-lg border border-outline-variant/60 p-3">
+                <p className="text-label-md font-semibold text-on-surface">{m.title}</p>
+                <p className="text-[12px] text-on-surface-variant mb-1">Unit: {m.unit} · lower is better</p>
+                <ResponsiveContainer width="100%" height={200}>
+                  <BarChart data={m.rows} layout="vertical" margin={{ top: 4, right: 40, left: 0, bottom: 0 }}>
+                    <XAxis type="number" hide domain={[0, 'dataMax']} />
+                    <YAxis type="category" dataKey="model" width={90} tick={{ fontSize: 12, fill: '#1a1c1e' }} axisLine={false} tickLine={false} />
+                    <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+                      formatter={(v: number) => [m.fmt(v), m.title]} />
+                    <Bar dataKey="value" radius={[0, 3, 3, 0]} isAnimationActive={false} barSize={18}>
+                      {m.rows.map(r => <Cell key={r.model} fill={r.model === winner ? '#006a61' : '#c9ccd0'} />)}
+                      <LabelList dataKey="value" position="right" fontSize={12} fill="#1a1c1e"
+                        formatter={(v: number) => (m.key === 'TrainTestRatio' ? `${v.toFixed(2)}×` : v.toFixed(1))} />
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ))}
           </div>
-          <div className="md:col-span-5 text-[14px] leading-6 text-on-surface-variant flex flex-col gap-2">
-            <p className="font-semibold text-on-surface">How to read the radar</p>
-            <p>Each corner is one measure, scaled so that the outer edge is best. "(inv)" means lower error is drawn further out.</p>
-            <p>A larger shape is a better model overall. {winner} (filled shape) reaches furthest on most corners.</p>
-            <p>Lines differ in dash pattern as well as colour, so the chart also reads in black and white.</p>
-          </div>
+          <PlainBox lines={[
+            'Each small chart asks one question about the forecasts, and the model at the top answers it best.',
+            'MAE is the average miss in rupees; RMSE is similar but punishes a few big misses more; MAPE is the average miss as a % of the price.',
+            'The last panel compares errors on new weeks with errors on the training weeks: close to 1× means the model did not just memorise the past.',
+            `${winner} is at the top in ${winsAll} of the ${scorecard.length} panels, which is why it was chosen as the final model.`,
+          ]} />
         </div>
       </div>
 

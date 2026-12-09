@@ -94,6 +94,9 @@ export interface ResidualRow {
   lasso_residual: number
   sarimax_residual: number
   prophet_residual: number
+  commodity_code: number
+  commodity_name: string
+  week_in_test: number
 }
 
 export interface TestResult {

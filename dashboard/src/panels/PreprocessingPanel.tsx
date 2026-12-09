@@ -116,7 +116,7 @@ export default function PreprocessingPanel({ data }: Props) {
                 labelFormatter={v => fmtDate(new Date(v as number).toISOString().slice(0, 10))}
                 formatter={(v: number) => [pkr(v), 'Basket mean']}
               />
-              <Line type="linear" dataKey="raw" stroke="#006a61" strokeWidth={2} dot={{ r: 2.5, fill: '#006a61' }} connectNulls={false} />
+              <Line type="linear" dataKey="raw" stroke="#006a61" strokeWidth={2} dot={{ r: 2.5, fill: '#006a61' }} connectNulls={false} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>
           <p className="text-label-sm text-on-surface-variant mt-2 text-center">

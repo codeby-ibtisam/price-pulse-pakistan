@@ -35,7 +35,7 @@ export default function PlainBox({ lines, title = 'What does this mean?' }: Plai
       {open && (
         <aside
           id={panelId}
-          className="mt-2 rounded-lg bg-[#FFF8EA] border border-[#F5D9A3] border-l-4 border-l-[#F2A93B] px-5 py-3"
+          className="tips-enter mt-2 rounded-lg bg-[#FFF8EA] border border-[#F5D9A3] border-l-4 border-l-[#F2A93B] px-5 py-3"
         >
           <p className="text-[16px] font-bold text-[#0B3D2E]">{title}</p>
           <ul className="mt-1 list-disc pl-5 flex flex-col gap-1 text-[15px] leading-6 text-[#1E2B26]">
