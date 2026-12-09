@@ -4,6 +4,7 @@ import {
 } from 'recharts'
 import { DashboardData } from '../types'
 import StatusPill from '../dv/StatusPill'
+import { PageHero } from '../dv/hero'
 import { StatusKey } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
@@ -120,11 +121,17 @@ export default function StatisticalTestsPanel({ data }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-body-md text-on-surface-variant -mt-2 max-w-3xl">
-        Tests on the weekly basket series (mean national price of the 51 items, {s.series_length} PBS
-        releases, after cleaning and outlier treatment). They justify the time-respecting train-test split and
-        the lag-based features.
-      </p>
+      <PageHero
+        eyebrow={`Statistical tests · weekly basket series · ${s.series_length} PBS releases`}
+        title={<>Prices follow a trend and {lbAll ? 'each week strongly echoes the last' : 'weeks are only loosely linked'}, so the forecast must respect time order</>}
+        subtitle="These tests decide how the models are built: the train-test split keeps weeks in order (no shuffling), and last weeks’ prices are used as inputs."
+        facts={[
+          { icon: 'trending_up', value: adfStationary ? 'Steady level' : 'Has a trend', label: `ADF p = ${s.adf.p_value.toFixed(3)}, KPSS p = ${s.kpss.p_value.toFixed(3)}`, tone: adfStationary ? 'good' : 'warn' },
+          { icon: 'repeat', value: s.pacf[0] ?? 0, format: v => v.toFixed(2), label: 'link to last week (PACF lag 1)', tone: 'good' },
+          { icon: 'stacked_line_chart', value: `${acfAllSig} of ${s.acf.length}`, label: 'past weeks clearly related (ACF)' },
+          { icon: 'query_stats', value: swNormal ? 'Normal' : 'Not normal', label: `Shapiro-Wilk p = ${s.shapiro.p_value.toFixed(4)}`, tone: swNormal ? 'good' : 'warn' },
+        ]}
+      />
 
       <div>
         <h3 className="text-headline-sm text-on-surface mb-4">Stationarity and autocorrelation</h3>
@@ -169,7 +176,7 @@ export default function StatisticalTestsPanel({ data }: Props) {
       </div>
 
       <div className="glass-card rounded-xl overflow-hidden">
-        <div className="p-5 border-b border-outline-variant flex justify-between items-center">
+        <div className="p-5 border-b border-outline-variant flex flex-wrap gap-3 justify-between items-center">
           <div>
             <h3 className="text-headline-sm text-on-surface">ADF Test — full results</h3>
             <p className="text-label-md text-on-surface-variant mt-1">Augmented Dickey-Fuller, lag length chosen by AIC</p>

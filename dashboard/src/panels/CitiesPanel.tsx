@@ -5,6 +5,7 @@ import DotPlot, { DotRow } from '../dv/DotPlot'
 import { fmtDate, fmtPkr, perUnit } from '../dv/chartStyle'
 import { DvData, itemMap } from '../dv/loadDv'
 import { fmtRs, indexToRs } from '../dv/plain'
+import { DeltaPill, PageHero } from '../dv/hero'
 
 const NATIONAL = 100
 const DEFAULT_ITEM = 1 // wheat flour
@@ -137,8 +138,24 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
 
   const weekControl = <DvSelect label="Week" value={week} options={weekOptions} onChange={setWeek} />
 
+  const aboveNow = v2Rows.filter(r => r.value !== null && r.value > NATIONAL).length
   return (
     <div className="flex flex-col gap-8">
+      <PageHero
+        eyebrow={`Cities · 17 cities in 5 regions · week ending ${weekText}`}
+        title={v2Top?.value != null && v2Bottom?.value != null
+          ? <>{v2Top.name} is the dearest city <DeltaPill value={v2Top.value - NATIONAL} />{' '}and {v2Bottom.name} the cheapest <DeltaPill value={v2Bottom.value - NATIONAL} /></>
+          : 'How each city compares with the national price level'}
+        subtitle={v2Top?.value != null && v2Bottom?.value != null
+          ? <>A basket worth <b className="text-white">Rs 1,000</b> at the national average costs about <b className="text-[#F2C46B]">{fmtRs(indexToRs(v2Top.value))}</b> in {v2Top.name} and <b className="text-[#9BE7B4]">{fmtRs(indexToRs(v2Bottom.value))}</b> in {v2Bottom.name}.</>
+          : undefined}
+        facts={[
+          { icon: 'arrow_upward', value: aboveNow, label: 'cities dearer than national', tone: 'bad' },
+          { icon: 'arrow_downward', value: v2Rows.filter(r => r.value !== null).length - aboveNow, label: 'cities cheaper or equal', tone: 'good' },
+          { icon: 'push_pin', value: always.length, label: 'cities dearer every week', tone: 'warn' },
+          { icon: 'map', value: lowest.prov, label: `cheapest region (${Math.round(lowest.above * 100)}% of weeks dearer)` },
+        ]}
+      />
       <ChartFrame
         title={v2Title}
         subtitle={`Average city price across items, national average = 100, week ending ${weekText}`}

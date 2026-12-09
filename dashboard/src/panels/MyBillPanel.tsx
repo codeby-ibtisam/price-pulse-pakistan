@@ -6,6 +6,7 @@ import PlainBox from '../dv/PlainBox'
 import { COLOR, fmtDate, perUnit } from '../dv/chartStyle'
 import { DvData, Num, itemMap } from '../dv/loadDv'
 import { absPct, fmtRs } from '../dv/plain'
+import { DeltaPill, PageHero } from '../dv/hero'
 
 const NATIONAL = 'national'
 const MONTHS_PER_YEAR = 12
@@ -137,43 +138,24 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <section className="flex flex-col gap-3">
-        <p className="text-[16px] leading-6 text-black max-w-[900px]">
-          Enter what your household buys in a month and see what the same shopping cost before and what it costs now.
-          An example for an ordinary household is filled in below: change any quantity, or set it to 0.
-        </p>
-        <div className="dv-controls flex flex-wrap items-end gap-4">
-          <DvSelect label="City" value={city} options={cityOptions} onChange={setCity} />
-          <DvSelect label="Before (week)" value={from} options={weekOptions} onChange={setFrom} />
-          <DvSelect label="Now (week)" value={to} options={weekOptions} onChange={setTo} />
-        </div>
-      </section>
-
-      {/* Result cards */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4" aria-label="Summary">
-        <div className="bg-white rounded-xl border border-[#E3E8E5] shadow-sm p-5" style={{ borderTop: `5px solid ${COLOR.primary}` }}>
-          <p className="text-[12px] font-semibold uppercase tracking-wide text-[#444444]">Before: {dA}</p>
-          <p className="text-[32px] leading-10 font-semibold text-[#0B3D2E]">{fmtRs(costFrom)}</p>
-          <p className="text-[14px] text-[#444444]">monthly bill</p>
-        </div>
-        <div className="bg-white rounded-xl border border-[#E3E8E5] shadow-sm p-5" style={{ borderTop: `5px solid ${COLOR.primary}` }}>
-          <p className="text-[12px] font-semibold uppercase tracking-wide text-[#444444]">Now: {dB}</p>
-          <p className="text-[32px] leading-10 font-semibold text-[#0B3D2E]">{fmtRs(costTo)}</p>
-          <p className="text-[14px] text-[#444444]">monthly bill</p>
-        </div>
-        <div
-          className="bg-white rounded-xl border border-[#E3E8E5] shadow-sm p-5"
-          style={{ borderTop: `5px solid ${up ? COLOR.riseDark : COLOR.fall}` }}
-        >
-          <p className="text-[12px] font-semibold uppercase tracking-wide text-[#444444]">Difference</p>
-          <p className="text-[32px] leading-10 font-semibold" style={{ color: up ? COLOR.riseDark : COLOR.fall }}>
-            {up ? '▲' : '▼'} {fmtRs(Math.abs(diff))} {up ? 'more' : 'less'}
-          </p>
-          <p className="text-[14px] text-[#444444]">
-            every month ({absPct(diffPct)} {up ? 'rise' : 'fall'}); about {fmtRs(Math.abs(diff) * MONTHS_PER_YEAR)} a year
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow={`My monthly bill · ${place} · ${dA} → ${dB}`}
+        title={<>Your monthly shopping costs {fmtRs(Math.abs(diff))} {up ? 'more' : 'less'} than on {dA} <DeltaPill value={diffPct} /></>}
+        subtitle="An example list for an ordinary household is filled in below. Change any quantity, add items, or pick your city and weeks: everything updates at once."
+        right={
+          <div className="flex flex-wrap lg:flex-col gap-3">
+            <DvSelect label="City" value={city} options={cityOptions} onChange={setCity} />
+            <DvSelect label="Before (week)" value={from} options={weekOptions} onChange={setFrom} />
+            <DvSelect label="Now (week)" value={to} options={weekOptions} onChange={setTo} />
+          </div>
+        }
+        facts={[
+          { icon: 'history', value: costFrom, format: v => fmtRs(v), label: `before: ${dA}` },
+          { icon: 'shopping_cart', value: costTo, format: v => fmtRs(v), label: `now: ${dB}` },
+          { icon: up ? 'arrow_upward' : 'arrow_downward', value: Math.abs(diff), format: v => `${up ? '▲' : '▼'} ${fmtRs(v)}`, label: `${up ? 'more' : 'less'} every month (${absPct(diffPct)})`, tone: up ? 'bad' : 'good' },
+          { icon: 'calendar_month', value: Math.abs(diff) * MONTHS_PER_YEAR, format: v => fmtRs(v), label: `${up ? 'extra' : 'saved'} in a year`, tone: up ? 'bad' : 'good' },
+        ]}
+      />
 
       <PlainBox
         title="In simple words"

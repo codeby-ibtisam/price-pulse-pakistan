@@ -4,6 +4,7 @@ import {
   BarChart, Bar, Cell, LabelList,
 } from 'recharts'
 import { DashboardData, PredictionRow } from '../types'
+import { CountUp, PageHero } from '../dv/hero'
 import { GREY, HEAT_RAMP, heatGrey, heatText } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
@@ -124,17 +125,18 @@ export default function EDAPanel({ data }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Subtitle + filters */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 -mt-2">
-        <p className="text-body-md text-on-surface-variant">
-          Comprehensive overview — {edaSummary?.n_weeks ?? 16} weeks, {edaSummary?.n_commodities ?? 51} commodities, {edaSummary?.n_cities ?? 17} cities.
-        </p>
-        <div className="flex flex-wrap gap-3">
+      <PageHero
+        eyebrow={`Data overview · ${edaSummary?.n_weeks ?? 56} weeks · ${edaSummary?.n_commodities ?? 51} items · ${edaSummary?.n_cities ?? 17} cities`}
+        title={<>The average {selectedCommodityCode === 0 ? 'essential item' : (commodities.find(c => c.code === selectedCommodityCode)?.name ?? 'item')} costs <span className="text-[#F2C46B]"><CountUp value={meanPrice} format={v => `Rs ${Math.round(v).toLocaleString('en-US')}`} /></span>{topBand.count && selectedCommodityCode === 0 ? <>; most prices are {topBand.label}</> : null}</>}
+        subtitle={`${selectedCity === 'All Cities' ? 'National average' : selectedCity}, over the 8 test weeks. Pick an item or a city to focus every chart below.`}
+        right={
+          <div className="flex flex-col gap-2">
+            <span className="text-[12px] font-semibold uppercase tracking-wide text-[#B9D8CB]">Focus on</span>
           {/* Commodity filter */}
           <select
             value={selectedCommodityCode}
             onChange={e => setSelectedCommodityCode(Number(e.target.value))}
-            className="bg-surface-container-lowest border border-outline-variant rounded text-label-sm py-1.5 pl-3 pr-8 focus:ring-1 focus:ring-primary outline-none max-w-[220px]"
+            className="bg-surface-container-lowest border border-outline-variant rounded text-label-sm py-1.5 pl-3 pr-8 focus:ring-1 focus:ring-primary outline-none w-full lg:w-[240px]"
           >
             <option value={0}>All Commodities (51)</option>
             {commodities.map(c => (
@@ -150,50 +152,15 @@ export default function EDAPanel({ data }: Props) {
             <option>All Cities</option>
             {ALL_CITIES.map(c => <option key={c}>{c}</option>)}
           </select>
-        </div>
-      </div>
-
-      {/* KPI bento */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        {[
-          { label: 'Total Weeks', value: edaSummary?.n_weeks ?? '–', sub: undefined, highlight: false },
-          {
-            label: 'Date Range',
-            value: stats ? `${monthYear(stats.preprocessing.first_week)} – ${monthYear(stats.preprocessing.last_week)}` : '–',
-            sub: undefined,
-            small: true,
-            highlight: false,
-          },
-          { label: 'Commodities', value: selectedCommodityCode === 0 ? (edaSummary?.n_commodities ?? 51) : 1, sub: undefined, highlight: false },
-          { label: 'Cities', value: selectedCity === 'All Cities' ? (edaSummary?.n_cities ?? 17) : 1, sub: undefined, highlight: false },
-          {
-            label: 'Mean Price',
-            value: `Rs ${meanPrice.toFixed(0)}`,
-            sub: selectedCommodityCode !== 0 ? commodities.find(c => c.code === selectedCommodityCode)?.name?.split(' ')[0] : undefined,
-            highlight: false,
-          },
-          {
-            label: 'Latest Actual',
-            value: `Rs ${latestActual.toFixed(0)}`,
-            sub: nTestWeeks ? weekLabel(nTestWeeks) : undefined,
-            highlight: true,
-          },
-        ].map(({ label, value, sub, highlight, small }: { label: string; value: string | number; sub?: string; highlight: boolean; small?: boolean }) => (
-          <div key={label} className={`glass-card rounded-lg p-4 flex flex-col justify-between ${highlight ? 'bg-primary border-primary' : ''}`}>
-            <p className="text-label-sm uppercase tracking-wider" style={highlight ? { color: '#bec6e0' } : { color: '#45464d' }}>
-              {label}
-            </p>
-            <div className="mt-2 flex flex-wrap items-baseline gap-x-1">
-              <span className={`${small ? 'text-[17px] leading-6' : 'text-headline-md whitespace-nowrap'} font-semibold ${highlight ? 'text-on-primary' : 'text-primary'}`}>
-                {value}
-              </span>
-              {sub && (
-                <span className="text-label-sm" style={highlight ? { color: '#86f2e4' } : { color: '#45464d' }}>{sub}</span>
-              )}
-            </div>
           </div>
-        ))}
-      </div>
+        }
+        facts={[
+          { icon: 'event_repeat', value: edaSummary?.n_weeks ?? 56, label: stats ? `weeks, ${monthYear(stats.preprocessing.first_week)} – ${monthYear(stats.preprocessing.last_week)}` : 'weeks' },
+          { icon: 'shopping_basket', value: selectedCommodityCode === 0 ? (edaSummary?.n_commodities ?? 51) : 1, label: 'items shown' },
+          { icon: 'location_city', value: selectedCity === 'All Cities' ? (edaSummary?.n_cities ?? 17) : 1, label: 'cities shown' },
+          { icon: 'sell', value: latestActual, format: v => `Rs ${Math.round(v).toLocaleString('en-US')}`, label: `latest average price${nTestWeeks ? `, ${weekLabel(nTestWeeks)}` : ''}`, tone: 'warn' },
+        ]}
+      />
 
       {/* Main charts row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

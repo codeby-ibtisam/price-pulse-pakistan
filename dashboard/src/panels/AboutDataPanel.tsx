@@ -1,5 +1,6 @@
 import { fmtDate } from '../dv/chartStyle'
 import { DvData } from '../dv/loadDv'
+import { PageHero } from '../dv/hero'
 
 const DAY_MS = 86_400_000
 /** Releases more than this many days apart have at least one missing week between them. */
@@ -55,7 +56,19 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
   const groupCounts = meta.groups.map(g => [g, meta.items.filter(i => i.group === g).length] as const)
 
   return (
-    <div className="flex flex-col gap-8 max-w-[960px] text-black">
+    <div className="flex flex-col gap-8 text-black">
+      <PageHero
+        eyebrow={`About the data · Pakistan Bureau of Statistics · ${fmtDate(meta.weeks[0])} – ${fmtDate(meta.weeks[meta.weeks.length - 1])}`}
+        title="Every number here comes from the official weekly SPI price tables"
+        subtitle="What the data is, how we turned it into charts, and where its limits are, so you know how far to trust each chart."
+        facts={[
+          { icon: 'event_repeat', value: meta.weeks.length, label: 'weekly PBS releases' },
+          { icon: 'shopping_basket', value: meta.items.length, label: 'essential items' },
+          { icon: 'location_city', value: meta.cities.length, label: 'cities' },
+          { icon: 'event_busy', value: nMissing, label: 'weeks PBS did not publish', tone: 'warn' },
+        ]}
+      />
+      <div className="flex flex-col gap-8 max-w-[960px]">
       <section className="bg-white rounded-xl border border-[#E3E8E5] border-l-[5px] border-l-[#0B5D44] shadow-sm p-6 flex flex-col gap-3">
         <h3 className="text-[18px] font-semibold text-[#0B5D44]">What is the SPI?</h3>
         <p className="text-[15px] leading-6">
@@ -149,6 +162,7 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
           </li>
         </ul>
       </section>
+      </div>
     </div>
   )
 }

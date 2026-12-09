@@ -5,6 +5,7 @@ import {
 } from 'recharts'
 import { DashboardData } from '../types'
 import PlainBox from '../dv/PlainBox'
+import { PageHero } from '../dv/hero'
 import { STATUS, StatusKey } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
@@ -186,26 +187,28 @@ export default function ErrorAnalysisPanel({ data }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Header + model selector */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 -mt-2">
-        <p className="text-body-md text-on-surface-variant max-w-2xl">
-          Residual analysis and bias-variance tradeoff evaluation for each model.
-          {best && ` ${best.model} generalises best (test/train MAE ratio ${best.ratio.toFixed(2)}×); ${winner} has the lowest test MAE.`}
-        </p>
-        <div>
-          <label className="text-label-sm text-on-surface-variant block mb-1">Select Model</label>
-          <select
-            value={selectedModel}
-            onChange={e => setSelectedModel(e.target.value as ModelKey)}
-            className="bg-surface-container-lowest border border-outline-variant rounded text-label-sm
-              py-1.5 pl-3 pr-8 focus:ring-1 focus:ring-primary outline-none"
-          >
-            {ALL_MODELS.map(m => (
-              <option key={m}>{m}</option>
-            ))}
-          </select>
-        </div>
-      </div>
+      <PageHero
+        eyebrow={`Error analysis · ${residuals.length} test forecasts · 51 items × ${nWeeks} weeks`}
+        title={<><span className="text-[#F2C46B]">{sharePct}%</span> of {selectedModel}'s forecasts land within ±{CLOSE_PCT}% of the real price</>}
+        subtitle={hardItems.length >= 2
+          ? <>The big misses come from items whose prices jump suddenly: <b className="text-white">{hardItems[0].item}</b> and <b className="text-white">{hardItems[1].item}</b>. Pick another model to compare.</>
+          : 'Pick another model to compare.'}
+        right={
+          <label className="flex flex-col gap-1">
+            <span className="text-[12px] font-semibold uppercase tracking-wide text-[#B9D8CB]">Model</span>
+            <select value={selectedModel} onChange={e => setSelectedModel(e.target.value as ModelKey)}
+              className="rounded-lg px-3 py-2 text-[14px] min-w-[200px] focus:outline-none focus:ring-2 focus:ring-[#F2A93B]">
+              {ALL_MODELS.map(m => <option key={m}>{m}</option>)}
+            </select>
+          </label>
+        }
+        facts={[
+          { icon: 'check_circle', value: nClose, label: `forecasts within ±${CLOSE_PCT}% (good)`, tone: 'good' },
+          { icon: 'error', value: errDots.filter(d => Math.abs(d.pct) > CLOSE_PCT && Math.abs(d.pct) <= WARN_PCT).length, label: `off by ${CLOSE_PCT}–${WARN_PCT}% (fair)`, tone: 'warn' },
+          { icon: 'warning', value: errDots.filter(d => Math.abs(d.pct) > WARN_PCT).length, label: `off by more than ${WARN_PCT}% (poor)`, tone: 'bad' },
+          { icon: 'balance', value: mStats ? fitLabel(mStats.TrainTestRatio) : '–', label: mStats ? `test ÷ train error ${mStats.TrainTestRatio.toFixed(2)}×` : 'overfitting', tone: mStats ? ({ good: 'good', warn: 'warn', bad: 'bad', neutral: undefined } as const)[fitStatus(mStats.TrainTestRatio)] : undefined },
+        ]}
+      />
 
       {/* Status card + bias-variance explanation */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4">

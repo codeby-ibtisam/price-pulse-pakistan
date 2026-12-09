@@ -3,6 +3,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts'
 import { DashboardData } from '../types'
+import { PageHero } from '../dv/hero'
 import { fmtDate, toMs } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
@@ -68,33 +69,19 @@ export default function PreprocessingPanel({ data }: Props) {
     },
   ]
 
-  const cards = [
-    { icon: 'playlist_remove', label: 'Missing weeks', value: String(p.missing_weeks), badge: 'Not published by PBS', badgeColor: 'bg-warn-bg text-warn' },
-    { icon: 'content_copy', label: 'Empty cells', value: String(p.null_cells), badge: 'None to fill', badgeColor: 'bg-good-bg text-good' },
-    { icon: 'warning', label: 'Zero prices', value: String(p.zero_prices), badge: 'Kept as not sold', badgeColor: 'bg-warn-bg text-warn' },
-    { icon: 'check_circle', label: 'Final records', value: p.final_records.toLocaleString('en-US'), badge: `${p.n_weeks} weeks × 51 items`, badgeColor: 'bg-good-bg text-good' },
-  ]
-
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-body-md text-on-surface-variant -mt-2">
-        Data cleaning decisions with their justification, computed from the master file.
-      </p>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {cards.map(({ icon, label, value, badge, badgeColor }) => (
-          <div key={label} className="glass-card rounded-xl p-6 flex flex-col gap-2 relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-4 opacity-10">
-              <span className="material-symbols-outlined text-[48px]">{icon}</span>
-            </div>
-            <span className="text-label-md text-on-surface-variant uppercase tracking-wider">{label}</span>
-            <div className="flex items-baseline gap-2 flex-wrap">
-              <span className="text-headline-lg text-on-surface font-semibold">{value}</span>
-              <span className={`text-label-sm px-1.5 py-0.5 rounded ${badgeColor}`}>{badge}</span>
-            </div>
-          </div>
-        ))}
-      </div>
+      <PageHero
+        eyebrow={`Preprocessing · master file · ${fmtDate(p.first_week)} – ${fmtDate(p.last_week)}`}
+        title={<>The data needed almost no repair: <span className="text-[#9BE7B4]">{p.null_cells} empty cells</span>, every real price kept</>}
+        subtitle="Each cleaning step below states what we did and why. Nothing was invented: missing weeks stay missing, and zero prices are kept as “not sold”."
+        facts={[
+          { icon: 'check_circle', value: p.final_records, label: 'final records, all kept', tone: 'good' },
+          { icon: 'content_copy', value: p.null_cells, label: 'empty cells to fill', tone: 'good' },
+          { icon: 'event_busy', value: p.missing_weeks, label: 'weeks not published by PBS', tone: 'warn' },
+          { icon: 'block', value: p.zero_prices, label: 'zero prices kept as “not sold”', tone: 'warn' },
+        ]}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 glass-card rounded-xl p-5 flex flex-col">

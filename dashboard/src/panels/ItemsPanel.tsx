@@ -4,6 +4,7 @@ import RankedBars, { RankedRow } from '../dv/RankedBars'
 import { fmtDate, fmtPct, fmtPkr, pctChange, perUnit } from '../dv/chartStyle'
 import { DvData, itemMap } from '../dv/loadDv'
 import { absPct, fmtRs } from '../dv/plain'
+import { DeltaPill, PageHero } from '../dv/hero'
 
 const ALL = 'all'
 
@@ -117,8 +118,24 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
 
   const groupControl = <DvSelect label="Item group" value={group} options={groupOptions} onChange={setGroup} />
 
+  const v8Name = v8Top ? items.get(v8Top.sl_no)!.short_name : ''
   return (
     <div className="flex flex-col gap-8">
+      <PageHero
+        eyebrow={`Items · ${fmtDate(meta.weeks[a])} – ${fmtDate(meta.weeks[b])} · ${groupText}`}
+        title={top && a !== b
+          ? <>{risers} of {v1Rows.length} essentials got dearer; {top.name} rose most <DeltaPill value={top.value} /></>
+          : 'Pick two different weeks to compare prices'}
+        subtitle={bottom && bottom.value < 0
+          ? <>Biggest fall: <b className="text-white">{bottom.name}</b> ({fmtPct(bottom.value)}). Below: which items moved, which jump around every week, and where the same item costs much more.</>
+          : 'Below: which items moved, which jump around every week, and where the same item costs much more.'}
+        facts={[
+          { icon: 'trending_up', value: risers, label: 'items got dearer', tone: 'bad' },
+          { icon: 'trending_down', value: fallers, label: 'items got cheaper', tone: 'good' },
+          { icon: 'bolt', value: v4Rows[0]?.name ?? '–', label: v4Rows[0] ? `jumps most: ${fmtPct(v4Rows[0].value, 1, false)} a week` : 'jumps most', tone: 'warn' },
+          { icon: 'compare_arrows', value: v8Name || '–', label: v8Top ? `${(v8Top.dearest_price / v8Top.cheapest_price).toFixed(1)}× dearer in ${v8Top.dearest_city}` : 'biggest city gap' },
+        ]}
+      />
       <ChartFrame
         title={v1Title}
         subtitle={`Change in national average price, ${fmtDate(meta.weeks[a])} to ${fmtDate(meta.weeks[b])}, ${groupText}, %`}

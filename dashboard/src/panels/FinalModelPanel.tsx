@@ -4,6 +4,7 @@ import {
   BarChart, Bar, Cell, Legend, ReferenceLine,
 } from 'recharts'
 import { DashboardData, ModelComparison, PredictionRow } from '../types'
+import { PageHero } from '../dv/hero'
 import { STATUS, StatusKey } from '../dv/chartStyle'
 import { fmtDate } from '../dv/chartStyle'
 
@@ -123,20 +124,19 @@ export default function FinalModelPanel({ data }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Winner badge + subtitle */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 -mt-2">
-        <p className="text-body-md text-on-surface-variant max-w-2xl">
-          Next-week price model for the 51 SPI items. {winner} is selected from 6 models because it has the lowest
-          test MAE{w ? ` (${pkr(w.MAE)})` : ''}{lowestRmse === winner ? ' and the lowest RMSE' : ''}.
-        </p>
-        <div className="flex items-center gap-3 bg-secondary-container/20 border border-secondary/30 px-4 py-3 rounded-xl">
-          <span className="material-symbols-outlined text-secondary icon-fill text-[28px]">workspace_premium</span>
-          <div>
-            <div className="text-label-sm text-secondary uppercase tracking-wider font-semibold">Winner</div>
-            <div className="text-headline-sm text-on-surface font-bold">{winner}</div>
-          </div>
-        </div>
-      </div>
+      <PageHero
+        eyebrow={`Final model · next-week prices for 51 items${stats ? ` · tested on ${fmtDate(stats.split.test_first)} – ${fmtDate(stats.split.test_last)}` : ''}`}
+        title={w
+          ? <><span className="text-[#F2C46B]">{winner}</span> predicts next week’s prices about <span className="text-[#9BE7B4]">{(100 - w.MAPE).toFixed(0)}%</span> accurately</>
+          : <>{winner} is the final model</>}
+        subtitle={<>Chosen from 6 models because it has the lowest test error{w ? ` (average miss ${pkr(w.MAE)})` : ''}{lowestRmse === winner ? ' and the lowest RMSE' : ''}, without overfitting. Pick an item below to see its forecast.</>}
+        facts={[
+          { icon: 'workspace_premium', value: winner, label: 'winning model', tone: 'good' },
+          { icon: 'target', value: w ? 100 - w.MAPE : 0, format: v => `${v.toFixed(1)}%`, label: 'accuracy (100% − MAPE)', tone: 'good' },
+          { icon: 'date_range', value: 8, label: 'unseen test weeks' },
+          { icon: 'shopping_basket', value: 51, label: 'items forecast each week' },
+        ]}
+      />
 
       {/* 4 KPI cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

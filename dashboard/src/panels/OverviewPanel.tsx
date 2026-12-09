@@ -1,16 +1,16 @@
-import { ReactNode, useEffect, useMemo, useState } from 'react'
+import { ReactNode, useMemo, useState } from 'react'
 import ChartFrame from '../dv/ChartFrame'
 import TimeLine, { TimeSeries } from '../dv/TimeLine'
 import { COLOR, DASH, STATUS, fmtDate, fmtPct, fmtPkr, pctChange, perUnit } from '../dv/chartStyle'
 import { DvData, Num, itemMap } from '../dv/loadDv'
 import { BASKET_RS, absPct, fmtRs, indexToRs } from '../dv/plain'
 import { ModelMetrics, PanelId } from '../types'
+import { CountUp, Sparkline } from '../dv/hero'
 
 const BASE = 100
 const NATIONAL = 'national'
 const TOP_N = 5 // rows in the "dearer" / "cheaper" lists
 const CITY_N = 3 // dearest and cheapest cities shown
-const COUNT_MS = 900 // count-up animation length
 
 interface Mover {
   sl: number
@@ -36,50 +36,6 @@ function lastValue(values: Num[]): number | null {
 function lastTwo(values: Num[]): [number, number] | null {
   const idx = values.map((v, i) => (v === null ? -1 : i)).filter(i => i >= 0)
   return idx.length >= 2 ? [idx[idx.length - 2], idx[idx.length - 1]] : null
-}
-
-/** Number that counts up from 0 when it first appears (skipped for reduced motion). */
-function useCountUp(target: number, ms = COUNT_MS): number {
-  const [v, setV] = useState(target)
-  useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setV(target); return }
-    let raf = 0
-    const t0 = performance.now()
-    const tick = (t: number) => {
-      const p = Math.min(1, (t - t0) / ms)
-      setV(target * (1 - Math.pow(1 - p, 3)))
-      if (p < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [target, ms])
-  return v
-}
-
-function CountUp({ value, format }: { value: number; format: (v: number) => string }) {
-  return <>{format(useCountUp(value))}</>
-}
-
-/** Tiny line chart without axes; nulls break the line. Drawn with a short "draw" animation. */
-function Sparkline({ values, color, width = 120, height = 34 }: { values: Num[]; color: string; width?: number; height?: number }) {
-  const nums = values.filter((v): v is number => v !== null)
-  const lo = Math.min(...nums), hi = Math.max(...nums)
-  const x = (i: number) => (i / Math.max(1, values.length - 1)) * (width - 4) + 2
-  const y = (v: number) => height - 3 - ((v - lo) / (hi - lo || 1)) * (height - 6)
-  let d = ''
-  let pen = false
-  values.forEach((v, i) => {
-    if (v === null) { pen = false; return }
-    d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`
-    pen = true
-  })
-  const lastI = values.map((v, i) => (v === null ? -1 : i)).filter(i => i >= 0).pop() ?? 0
-  return (
-    <svg width={width} height={height} aria-hidden="true">
-      <path d={d} pathLength={1} className="spark-draw" fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" />
-      <circle cx={x(lastI)} cy={y(values[lastI] ?? lo)} r={3} fill={color} className="dv-fade-late" />
-    </svg>
-  )
 }
 
 /** One labelled horizontal bar; width is relative to the largest value in its list. */

@@ -5,6 +5,7 @@ import {
 } from 'recharts'
 import { DashboardData } from '../types'
 import PlainBox from '../dv/PlainBox'
+import { PageHero } from '../dv/hero'
 import StatusPill, { statusOf } from '../dv/StatusPill'
 import { STATUS } from '../dv/chartStyle'
 
@@ -123,10 +124,24 @@ export default function ModelComparisonPanel({ data }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-body-md text-on-surface-variant -mt-2 max-w-2xl">
-        Visually comparing the predictive performance of 6 algorithms for the SPI dataset.
-        Winner = lowest test MAE; its train/test ratio is checked for overfitting.
-      </p>
+      {(() => {
+        const w = mc[winner]
+        const others = MODEL_KEYS.filter(k => k !== winner && mc[k])
+        const runner = [...others].sort((x, y) => mc[x].MAE - mc[y].MAE)[0]
+        return (
+          <PageHero
+            eyebrow="Model comparison · 6 classical models · same 8 unseen test weeks"
+            title={<><span className="text-[#F2C46B]">{winner}</span> wins: its forecasts are off by about {w.MAPE.toFixed(1)}% of the price, the smallest error of all 6 models</>}
+            subtitle={runner ? <>Runner-up: <b className="text-white">{runner}</b> (average miss Rs {mc[runner].MAE.toFixed(2)} vs Rs {w.MAE.toFixed(2)}). Click a card below to show or hide that model in the chart.</> : undefined}
+            facts={[
+              { icon: 'workspace_premium', value: winner, label: 'best model (lowest test MAE)', tone: 'good' },
+              { icon: 'target', value: 100 - w.MAPE, format: v => `${v.toFixed(1)}%`, label: 'accuracy (100% − MAPE)', tone: 'good' },
+              { icon: 'payments', value: w.MAE, format: v => `Rs ${v.toFixed(2)}`, label: 'average miss per price' },
+              { icon: 'balance', value: w.TrainTestRatio, format: v => `${v.toFixed(2)}×`, label: 'test ÷ train error (low overfit)', tone: w.TrainTestRatio < 1.6 ? 'good' : 'warn' },
+            ]}
+          />
+        )
+      })()}
 
       {/* 6 model cards — 3 cols on lg, 2 on sm */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

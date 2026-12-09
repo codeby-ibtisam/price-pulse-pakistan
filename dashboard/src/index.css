@@ -95,6 +95,10 @@ details > summary::-webkit-details-marker { display: none; }
 .ring-draw { animation: ring-draw 1.2s ease-out both; }
 @keyframes ring-draw { from { stroke-dasharray: 0 100; } }
 
+/* Controls placed inside the green hero banner */
+.hero-controls label > span { color: #B9D8CB; }
+.hero-controls select { background: #fff; border-color: transparent; font-weight: 600; color: #0B3D2E; }
+
 /* Tips box slides down when opened */
 .tips-enter { animation: sweep 0.25s ease-out both; }
 

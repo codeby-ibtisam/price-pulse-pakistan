@@ -33,15 +33,6 @@ const SECTIONS: NavItem['section'][] = ['Price Pulse', 'Analysis']
 /** Sidebar section shown as one button that opens its sub-pages. */
 const COLLAPSIBLE_SECTION: NavItem['section'] = 'Analysis'
 const DV_PANELS: PanelId[] = ['overview', 'my-bill', 'items', 'cities', 'big-picture', 'about']
-const PAGE_INTRO: Partial<Record<PanelId, string>> = {
-  'my-bill': 'Enter your monthly shopping and see how much more (or less) it costs now.',
-  overview: 'The headline numbers for 51 everyday essentials at a glance.',
-  items: 'Which items got dearer or cheaper, which jump around, and where prices differ most.',
-  cities: 'How each city compares with the national price level, item by item and week by week.',
-  'big-picture': 'How the overall price level moved, and which item groups drove it.',
-  about: 'Where the numbers come from, how they are calculated, and their limits.',
-}
-
 /** One-line key so every reader knows what the colours mean on every page. */
 function ColourGuide() {
   const items: { status: StatusKey; text: string }[] = [
@@ -50,7 +41,7 @@ function ColourGuide() {
     { status: 'good', text: 'Green: price went down, or good' },
   ]
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px] text-[#4A5A53]" aria-label="Colour guide">
+    <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#4A5A53]" aria-label="Colour guide">
       <span className="font-semibold mr-1">Colour guide:</span>
       {items.map(i => (
         <span key={i.status} className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1"
@@ -219,12 +210,8 @@ export default function App() {
         {/* Panel content */}
         <main className="flex-1 min-w-0 p-8 max-w-[1440px] mx-auto w-full">
           <div key={activePanel} className="page-enter">
-          <div className="mb-6">
-            <h2 className="text-headline-lg text-[#0B3D2E]">{activeNav.label}</h2>
-            {PAGE_INTRO[activePanel] && (
-              <p className="text-body-lg text-[#4A5A53] mt-1">{PAGE_INTRO[activePanel]}</p>
-            )}
-            <div className="mt-3 h-1 w-20 rounded-full bg-gradient-to-r from-[#0B5D44] to-[#F2A93B]" />
+          {/* Each page opens with its own green banner; the colour key sits above it */}
+          <div className="mb-4">
             <ColourGuide />
           </div>
 

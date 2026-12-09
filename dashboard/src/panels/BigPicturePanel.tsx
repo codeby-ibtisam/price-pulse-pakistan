@@ -5,6 +5,7 @@ import { COLOR, DASH, GROUP_COLOR, fmtDate, fmtPct } from '../dv/chartStyle'
 import { DvData, Num } from '../dv/loadDv'
 import { niceStep } from '../dv/RankedBars'
 import { BASKET_RS, fmtRs, indexToRs } from '../dv/plain'
+import { DeltaPill, PageHero } from '../dv/hero'
 
 const BASE = 100
 const ALL = 'all'
@@ -73,8 +74,24 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
 
   const groupOptions = [ALL, ...meta.groups].map(g => ({ value: g, label: g === ALL ? 'All groups' : cap(g) }))
 
+  const fmtLevel = (v: number) => v.toFixed(1)
   return (
     <div className="flex flex-col gap-8">
+      <PageHero
+        eyebrow={`Big picture · ${firstWeek} – ${lastWeek} · ${meta.weeks.length} PBS releases`}
+        title={<>Prices are <DeltaPill value={overall} /> since {firstWeek}, pushed up most by {ranked[0].group} <DeltaPill value={last(ranked[0].index) - BASE} /></>}
+        subtitle={<>A <b className="text-white">{fmtRs(BASKET_RS)}</b> basket now costs <b className="text-[#F2C46B]">{fmtRs(indexToRs(last(national)))}</b>. Prices first dipped, then climbed from early 2026.</>}
+        facts={[
+          { icon: 'south', value: national[lowIdx] ?? BASE, format: fmtLevel, label: `lowest level, ${fmtDate(meta.weeks[lowIdx])}`, tone: 'good' },
+          { icon: 'north', value: national[peakIdx] ?? BASE, format: fmtLevel, label: `highest level, ${fmtDate(meta.weeks[peakIdx])}`, tone: 'bad' },
+          ...ranked.slice(0, 2).map(g => ({
+            icon: g.group.startsWith('energy') ? 'local_gas_station' : g.group.startsWith('food') ? 'restaurant' : g.group.startsWith('cloth') ? 'checkroom' : 'home',
+            value: `${last(g.index) >= BASE ? '▲' : '▼'} ${Math.abs(last(g.index) - BASE).toFixed(1)}%`,
+            label: cap(g.group),
+            tone: (last(g.index) >= BASE ? 'bad' : 'good') as 'bad' | 'good',
+          })),
+        ]}
+      />
       <ChartFrame
         title={v5Title}
         subtitle={`Price level of the SPI basket, ${firstWeek} = 100, each of the 51 items weighted equally, ${firstWeek} – ${lastWeek}`}
