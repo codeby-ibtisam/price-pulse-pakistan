@@ -28,7 +28,7 @@ export default function StatusPill({ status, children }: { status: StatusKey; ch
   const s = STATUS[status]
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold whitespace-nowrap"
+      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold max-w-full"
       style={{ background: s.bg, color: s.fg }}
     >
       <span className="material-symbols-outlined icon-fill text-[14px]">{ICON[status]}</span>
