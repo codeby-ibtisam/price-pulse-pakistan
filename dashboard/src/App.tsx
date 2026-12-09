@@ -13,7 +13,8 @@ import OverviewPanel from './panels/OverviewPanel'
 import AboutDataPanel from './panels/AboutDataPanel'
 import MyBillPanel from './panels/MyBillPanel'
 import { useDvData } from './dv/loadDv'
-import { STATUS, StatusKey, fmtDateTick, toMs } from './dv/chartStyle'
+import { Sparkline } from './dv/hero'
+import { STATUS, StatusKey, fmtDate, fmtDateTick, toMs } from './dv/chartStyle'
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'overview', label: 'Overview', icon: 'dashboard', section: 'Price Pulse' },
@@ -100,63 +101,111 @@ export default function App() {
       {/* Sidebar */}
       <aside
         className={`fixed left-0 top-0 h-screen w-[280px] z-40 flex flex-col p-4
-          bg-gradient-to-b from-[#0B3D2E] to-[#06261C] text-white
+          side-bg text-white
           transition-transform duration-200
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
       >
         {/* Logo */}
-        <div className="flex items-center gap-3 px-2 mb-8">
-          <div className="w-11 h-11 rounded-xl bg-[#F2A93B] flex items-center justify-center shadow-md">
-            <span className="material-symbols-outlined text-[#0B3D2E] text-[24px]">monitoring</span>
+        <div className="flex items-center gap-3 px-2 mb-5">
+          <div className="relative w-11 h-11 rounded-xl bg-gradient-to-br from-[#F6C063] to-[#E8772E] flex items-center justify-center shadow-lg ring-2 ring-white/10">
+            <span className="material-symbols-outlined text-[#0B3D2E] text-[24px] icon-fill">monitoring</span>
+            <span className="pulse-dot absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#9BE7B4] border-2 border-[#0B3D2E]" aria-hidden />
           </div>
-          <div>
-            <h1 className="text-headline-sm font-semibold text-white">Price Pulse Pakistan</h1>
-            <p className="text-label-md text-[#B9D8CB]">PBS weekly SPI, made readable</p>
+          <div className="min-w-0">
+            <h1 className="text-headline-sm font-bold text-white leading-tight">Price Pulse <span className="text-[#F2C46B]">Pakistan</span></h1>
+            <p className="text-[12px] text-[#B9D8CB]">PBS weekly SPI, made readable</p>
           </div>
         </div>
 
+        {/* Latest release mini card */}
+        {dv && (() => {
+          const nat = dv.v5.national
+          const nums = nat.filter((v): v is number => v !== null)
+          const last = nums[nums.length - 1]
+          const prev = nums[nums.length - 2]
+          const sinceStart = ((last / nums[0]) - 1) * 100
+          const week = ((last / prev) - 1) * 100
+          const tone = (v: number) => (v > 0 ? '#FFB4A9' : '#9BE7B4')
+          const arrow = (v: number) => (v > 0 ? '▲' : '▼')
+          return (
+            <div className="side-card mx-1 mb-5 rounded-xl p-3 bg-white/[0.07] border border-white/10">
+              <div className="flex items-center justify-between">
+                <p className="text-[11px] uppercase tracking-wider text-[#8FC3AE] font-semibold">Latest PBS release</p>
+                <span className="text-[11px] text-[#DCEDE5]">{fmtDate(dv.meta.weeks[dv.meta.weeks.length - 1])}</span>
+              </div>
+              <div className="flex items-end justify-between gap-2 mt-1.5">
+                <div>
+                  <p className="text-[20px] font-black leading-none" style={{ color: tone(sinceStart) }}>
+                    {arrow(sinceStart)} {Math.abs(sinceStart).toFixed(1)}%
+                  </p>
+                  <p className="text-[11px] text-[#B9D8CB] mt-1">since {fmtDate(dv.meta.weeks[0])}</p>
+                  <p className="text-[11px] mt-0.5" style={{ color: tone(week) }}>
+                    {arrow(week)} {Math.abs(week).toFixed(2)}% <span className="text-[#B9D8CB]">this week</span>
+                  </p>
+                </div>
+                <Sparkline values={nat} color="#F2C46B" width={96} height={40} />
+              </div>
+            </div>
+          )
+        })()}
+
         {/* Nav links */}
-        <nav className="flex flex-col gap-1 flex-1 overflow-y-auto">
+        <nav className="side-nav flex flex-col gap-1 flex-1 overflow-y-auto pr-1 -mr-1">
           {SECTIONS.map(section => {
             const collapsible = section === COLLAPSIBLE_SECTION
             const items = NAV_ITEMS.filter(item => item.section === section)
             const holdsActive = items.some(item => item.id === activePanel)
             const open = !collapsible || analysisOpen
             return (
-            <div key={section} className="flex flex-col gap-1 mb-4">
+            <div key={section} className="flex flex-col gap-1 mb-3">
               {collapsible ? (
                 <button
                   onClick={() => setAnalysisOpen(o => !o)}
                   aria-expanded={open}
                   aria-controls="nav-analysis"
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left w-full transition-all duration-150 text-label-md font-semibold
+                  className={`side-item group flex items-center gap-3 px-3 py-2.5 rounded-xl text-left w-full text-label-md font-semibold
                     ${holdsActive && !open ? 'bg-white/15 text-white' : 'text-[#DCEDE5] hover:bg-white/10'}`}
                 >
-                  <span className="material-symbols-outlined text-[20px]">insights</span>
+                  <span className="side-icon w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
+                    <span className="material-symbols-outlined text-[18px]">insights</span>
+                  </span>
                   <span className="flex-1">{section}</span>
+                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-white/10 text-[#B9D8CB]">{items.length}</span>
                   <span className={`material-symbols-outlined text-[20px] chevron ${open ? 'is-open' : ''}`}>expand_more</span>
                 </button>
               ) : (
-                <p className="px-4 pb-1 text-label-md uppercase tracking-wide text-[#8FC3AE]">{section}</p>
+                <div className="flex items-center gap-2 px-3 pb-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8FC3AE]">{section}</p>
+                  <span className="flex-1 h-px bg-gradient-to-r from-white/20 to-transparent" />
+                </div>
               )}
               <div className={collapsible ? `nav-collapse ${open ? 'is-open' : ''}` : ''}>
-              <div id={collapsible ? 'nav-analysis' : undefined} aria-hidden={!open} className={`flex flex-col gap-1 ${collapsible ? 'pl-4 border-l border-white/15 ml-6 mt-1' : ''}`}>
+              <div id={collapsible ? 'nav-analysis' : undefined} aria-hidden={!open} className={`flex flex-col gap-1 ${collapsible ? 'pl-3 border-l border-white/15 ml-7 mt-1' : ''}`}>
           {items.map(item => {
             const isActive = item.id === activePanel
             return (
               <button
                 key={item.id}
                 onClick={() => { setActivePanel(item.id); setSidebarOpen(false) }}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left w-full transition-all duration-150 text-label-md
+                aria-current={isActive ? 'page' : undefined}
+                className={`side-item group relative flex items-center gap-3 px-3 py-2 rounded-xl text-left w-full text-label-md
                   ${isActive
-                    ? 'bg-[#F2A93B] text-[#0B3D2E] font-bold shadow-md'
-                    : 'text-[#DCEDE5] hover:bg-white/10'
+                    ? 'is-active bg-gradient-to-r from-[#F6C063] to-[#F2A93B] text-[#0B3D2E] font-bold shadow-lg'
+                    : 'text-[#DCEDE5] hover:bg-white/10 hover:text-white'
                   }`}
               >
-                <span className={`material-symbols-outlined text-[20px] ${isActive ? 'icon-fill' : ''}`}>
-                  {item.icon}
+                {isActive && <span className="absolute -left-4 top-2 bottom-2 w-1 rounded-r-full bg-[#F6C063]" aria-hidden />}
+                <span className={`side-icon w-8 h-8 shrink-0 rounded-lg flex items-center justify-center
+                  ${isActive ? 'bg-[#0B3D2E]/15' : 'bg-white/[0.06] group-hover:bg-white/15'}`}>
+                  <span className={`material-symbols-outlined text-[18px] ${isActive ? 'icon-fill' : ''}`}>
+                    {item.icon}
+                  </span>
                 </span>
-                <span>{item.label}</span>
+                <span className="flex-1">{item.label}</span>
+                {item.id === 'my-bill' && !isActive && (
+                  <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[#F2A93B] text-[#0B3D2E]">Try</span>
+                )}
+                {isActive && <span className="material-symbols-outlined text-[18px]">chevron_right</span>}
               </button>
             )
           })}
@@ -167,15 +216,18 @@ export default function App() {
           })}
         </nav>
 
-        {/* User footer */}
-        <div className="mt-auto px-2 pt-4 border-t border-white/15">
+        {/* Team footer */}
+        <div className="mt-3 rounded-xl p-3 bg-black/20 border border-white/10">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
-              <span className="material-symbols-outlined text-[16px] text-white">groups</span>
+            <div className="flex -space-x-2" aria-hidden>
+              {['A', 'I', 'M'].map((l, i) => (
+                <span key={l} className="w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold ring-2 ring-[#06261C]"
+                  style={{ background: ['#F2A93B', '#9BE7B4', '#8FC3F0'][i], color: '#0B3D2E' }}>{l}</span>
+              ))}
             </div>
-            <div>
-              <p className="text-label-md text-white font-semibold">Ali, Ibtisam, Manaal</p>
-              <p className="text-[12px] text-[#B9D8CB]">Air University, Islamabad</p>
+            <div className="min-w-0">
+              <p className="text-[13px] text-white font-semibold truncate">Ali, Ibtisam, Manaal</p>
+              <p className="text-[11px] text-[#B9D8CB] truncate">Air University, Islamabad</p>
             </div>
           </div>
         </div>
