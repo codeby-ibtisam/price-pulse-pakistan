@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { PanelId, NavItem, DashboardData } from './types'
+import { PanelId, NavItem, DashboardData, ModelMetrics } from './types'
 import EDAPanel from './panels/EDAPanel'
 import PreprocessingPanel from './panels/PreprocessingPanel'
 import StatisticalTestsPanel from './panels/StatisticalTestsPanel'
@@ -191,7 +191,7 @@ export default function App() {
       </aside>
 
       {/* Main area */}
-      <div className="flex-1 ml-0 md:ml-[280px] flex flex-col min-h-screen">
+      <div className="flex-1 min-w-0 ml-0 md:ml-[280px] flex flex-col min-h-screen">
         {/* Top nav */}
         <header className="sticky top-0 z-30 flex items-center justify-between h-16 px-8
           bg-white/90 backdrop-blur border-b border-[#E3E8E5]">
@@ -217,7 +217,7 @@ export default function App() {
         </header>
 
         {/* Panel content */}
-        <main className="flex-1 p-8 max-w-[1440px] mx-auto w-full">
+        <main className="flex-1 min-w-0 p-8 max-w-[1440px] mx-auto w-full">
           <div key={activePanel} className="page-enter">
           <div className="mb-6">
             <h2 className="text-headline-lg text-[#0B3D2E]">{activeNav.label}</h2>
@@ -233,7 +233,15 @@ export default function App() {
               {dvError ? `Chart data could not be loaded: ${dvError}` : 'Loading chart data…'}
             </p>
           )}
-          {dv && activePanel === 'overview' && <OverviewPanel dv={dv} onOpen={setActivePanel} />}
+          {dv && activePanel === 'overview' && (
+            <OverviewPanel
+              dv={dv}
+              onOpen={setActivePanel}
+              model={data.edaSummary && data.modelComparison
+                ? { name: data.edaSummary.winner, metrics: (data.modelComparison as unknown as Record<string, ModelMetrics>)[data.edaSummary.winner] }
+                : null}
+            />
+          )}
           {dv && activePanel === 'my-bill' && <MyBillPanel dv={dv} />}
           {dv && activePanel === 'items' && <ItemsPanel dv={dv} />}
           {dv && activePanel === 'cities' && <CitiesPanel dv={dv} />}

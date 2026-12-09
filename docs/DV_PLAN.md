@@ -28,7 +28,7 @@ Two figures in the proposal already show what V3 and V5 will look like
 
 | Page | Charts | Filters | Who it is for |
 | --- | --- | --- | --- |
-| **Overview** (first screen) | 3 summary cards: overall % change, biggest riser, biggest faller; mini V5 | City | Everyone |
+| **Overview** (first screen) | Hero sentence with Rs 1,000 basket and dataset facts; 4 cards (overall change, latest week, biggest riser, biggest faller); mini V5; "Everything at a glance" grid (top risers/fallers, dearest/cheapest cities, item-group sparklines, swings and city gaps, forecast accuracy); link to My monthly bill | City | Everyone |
 | **My monthly bill** | Monthly bill line chart (PKR, real dates), per-item change bars | City, two weeks, editable shopping list | Everyone |
 | **Items** | V1, V4, V8 | Week range, item group | Everyday users |
 | **Cities** | V2, V3, V7 | Item, week | Everyday users, decision makers |
