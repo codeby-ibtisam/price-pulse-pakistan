@@ -1,14 +1,10 @@
 import { ReactNode } from 'react'
 import { SOURCE_TEXT } from './chartStyle'
-import UrduBox from './UrduBox'
-
-const SOURCE_TEXT_UR = 'ماخذ: پی بی ایس ہفتہ وار ایس پی آئی، ہمارا حساب'
+import PlainBox from './PlainBox'
 
 interface ChartFrameProps {
-  /** Plain-language Urdu sentences shown under the chart ("اس کا مطلب کیا ہے؟"). */
-  urdu?: ReactNode[]
-  /** Urdu page: title, subtitle, note and source are right-to-left (the plot itself stays left-to-right). */
-  rtl?: boolean
+  /** Plain-language sentences shown under the chart ("What does this mean?"). */
+  plain?: ReactNode[]
   /** The finding, written as a sentence. */
   title: string
   /** What is measured, the unit and the date range. */
@@ -26,26 +22,22 @@ interface ChartFrameProps {
  * Wrapper used by every DV chart: finding title, subtitle, optional controls,
  * the chart, an optional note and the source line (design guide section 4).
  */
-export default function ChartFrame({ title, subtitle, controls, note, children, height, urdu, rtl = false }: ChartFrameProps) {
-  const textDir = rtl ? { dir: 'rtl' as const, lang: 'ur' } : {}
+export default function ChartFrame({ title, subtitle, controls, note, children, height, plain }: ChartFrameProps) {
   return (
     <figure className="dv-chart bg-white rounded-xl border border-[#E3E8E5] shadow-sm p-6 m-0 break-inside-avoid">
-      <figcaption
-        {...textDir}
-        className={rtl ? 'urdu border-r-4 border-[#F2A93B] pr-3' : 'border-l-4 border-[#F2A93B] pl-3'}
-      >
-        <h3 className={`${rtl ? 'text-[20px]' : 'text-[18px] leading-6'} font-semibold text-[#0B3D2E]`}>{title}</h3>
-        <p className={`${rtl ? 'text-[15px]' : 'text-[14px] leading-5'} text-[#444444] mt-1`}>{subtitle}</p>
+      <figcaption className="border-l-4 border-[#F2A93B] pl-3">
+        <h3 className="text-[18px] leading-6 font-semibold text-[#0B3D2E]">{title}</h3>
+        <p className="text-[14px] leading-5 text-[#444444] mt-1">{subtitle}</p>
       </figcaption>
-      {controls && <div {...textDir} className={`flex flex-wrap items-end gap-4 mt-4 dv-controls ${rtl ? 'urdu' : ''}`}>{controls}</div>}
+      {controls && <div className="flex flex-wrap items-end gap-4 mt-4 dv-controls">{controls}</div>}
       <div className="mt-4" style={height ? { height } : undefined}>
         {children}
       </div>
-      {urdu && <UrduBox lines={urdu} />}
-      {note && <div {...textDir} className={`text-[13px] text-[#444444] mt-3 ${rtl ? 'urdu' : ''}`}>{note}</div>}
-      <p {...textDir} className={`text-[12px] text-[#444444] mt-3 border-t border-[#E3E8E5] pt-2 flex items-center gap-1 ${rtl ? 'urdu' : ''}`}>
+      {plain && <PlainBox lines={plain} />}
+      {note && <div className="text-[13px] text-[#444444] mt-3">{note}</div>}
+      <p className="text-[12px] text-[#444444] mt-3 border-t border-[#E3E8E5] pt-2 flex items-center gap-1">
         <span className="material-symbols-outlined text-[14px] text-[#0B5D44]">database</span>
-        {rtl ? SOURCE_TEXT_UR : SOURCE_TEXT}
+        {SOURCE_TEXT}
       </p>
     </figure>
   )

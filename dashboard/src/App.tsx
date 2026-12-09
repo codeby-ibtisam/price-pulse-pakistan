@@ -11,13 +11,13 @@ import CitiesPanel from './panels/CitiesPanel'
 import BigPicturePanel from './panels/BigPicturePanel'
 import OverviewPanel from './panels/OverviewPanel'
 import AboutDataPanel from './panels/AboutDataPanel'
-import KharchaPanel from './panels/KharchaPanel'
+import MyBillPanel from './panels/MyBillPanel'
 import { useDvData } from './dv/loadDv'
 import { fmtDateTick, toMs } from './dv/chartStyle'
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'overview', label: 'Overview', icon: 'dashboard', section: 'Price Pulse' },
-  { id: 'kharcha', label: 'میرا خرچہ', icon: 'calculate', section: 'Price Pulse' },
+  { id: 'my-bill', label: 'My monthly bill', icon: 'calculate', section: 'Price Pulse' },
   { id: 'items', label: 'Items', icon: 'shopping_basket', section: 'Price Pulse' },
   { id: 'cities', label: 'Cities', icon: 'location_city', section: 'Price Pulse' },
   { id: 'big-picture', label: 'Big picture', icon: 'show_chart', section: 'Price Pulse' },
@@ -30,9 +30,9 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'final-model', label: 'Final Model', icon: 'verified', section: 'Analysis' },
 ]
 const SECTIONS: NavItem['section'][] = ['Price Pulse', 'Analysis']
-const DV_PANELS: PanelId[] = ['overview', 'kharcha', 'items', 'cities', 'big-picture', 'about']
+const DV_PANELS: PanelId[] = ['overview', 'my-bill', 'items', 'cities', 'big-picture', 'about']
 const PAGE_INTRO: Partial<Record<PanelId, string>> = {
-  kharcha: 'اپنا ماہانہ سامان لکھیں اور دیکھیں کہ آپ کا بل کتنا بڑھا یا کم ہوا۔',
+  'my-bill': 'Enter your monthly shopping and see how much more (or less) it costs now.',
   overview: 'The headline numbers for 51 everyday essentials at a glance.',
   items: 'Which items got dearer or cheaper, which jump around, and where prices differ most.',
   cities: 'How each city compares with the national price level, item by item and week by week.',
@@ -120,7 +120,7 @@ export default function App() {
                 <span className={`material-symbols-outlined text-[20px] ${isActive ? 'icon-fill' : ''}`}>
                   {item.icon}
                 </span>
-                <span className={item.id === 'kharcha' ? 'urdu text-[15px]' : ''}>{item.label}</span>
+                <span>{item.label}</span>
               </button>
             )
           })}
@@ -171,12 +171,10 @@ export default function App() {
         {/* Panel content */}
         <main className="flex-1 p-8 max-w-[1440px] mx-auto w-full">
           <div className="mb-6">
-            <div {...(activePanel === 'kharcha' ? { dir: 'rtl', lang: 'ur', className: 'urdu' } : {})}>
-              <h2 className="text-headline-lg text-[#0B3D2E]">{activeNav.label}</h2>
-              {PAGE_INTRO[activePanel] && (
-                <p className="text-body-lg text-[#4A5A53] mt-1">{PAGE_INTRO[activePanel]}</p>
-              )}
-            </div>
+            <h2 className="text-headline-lg text-[#0B3D2E]">{activeNav.label}</h2>
+            {PAGE_INTRO[activePanel] && (
+              <p className="text-body-lg text-[#4A5A53] mt-1">{PAGE_INTRO[activePanel]}</p>
+            )}
             <div className="mt-3 h-1 w-20 rounded-full bg-gradient-to-r from-[#0B5D44] to-[#F2A93B]" />
           </div>
 
@@ -186,7 +184,7 @@ export default function App() {
             </p>
           )}
           {dv && activePanel === 'overview' && <OverviewPanel dv={dv} onOpen={setActivePanel} />}
-          {dv && activePanel === 'kharcha' && <KharchaPanel dv={dv} />}
+          {dv && activePanel === 'my-bill' && <MyBillPanel dv={dv} />}
           {dv && activePanel === 'items' && <ItemsPanel dv={dv} />}
           {dv && activePanel === 'cities' && <CitiesPanel dv={dv} />}
           {dv && activePanel === 'big-picture' && <BigPicturePanel dv={dv} />}

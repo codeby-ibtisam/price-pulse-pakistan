@@ -3,7 +3,7 @@ import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import TimeLine, { TimeSeries } from '../dv/TimeLine'
 import { COLOR, DASH, fmtDate, fmtPct, fmtPkr, pctChange, perUnit } from '../dv/chartStyle'
 import { DvData, Num, itemMap } from '../dv/loadDv'
-import { BASKET_RS, indexToRs, urCity, urDate, urItem, urPerUnit, urPct, urRs } from '../dv/urdu'
+import { BASKET_RS, absPct, fmtRs, indexToRs } from '../dv/plain'
 
 const BASE = 100
 const NATIONAL = 'national'
@@ -38,7 +38,7 @@ function KpiCard({ label, value, detail, color, icon }: { label: string; value: 
 }
 
 /** Overview: three summary cards and a mini price-level chart, filterable by city. */
-export default function OverviewPanel({ dv, onOpen }: { dv: DvData; onOpen?: (page: 'items' | 'cities' | 'big-picture' | 'kharcha') => void }) {
+export default function OverviewPanel({ dv, onOpen }: { dv: DvData; onOpen?: (page: 'items' | 'cities' | 'big-picture' | 'my-bill') => void }) {
   const { meta } = dv
   const items = useMemo(() => itemMap(meta), [meta])
   const [city, setCity] = useState<string>(NATIONAL)
@@ -69,19 +69,19 @@ export default function OverviewPanel({ dv, onOpen }: { dv: DvData; onOpen?: (pa
   const series: TimeSeries[] = [{ name: 'Pakistan', values: dv.v5.national }]
   if (city !== NATIONAL) series.push({ name: city, values: dv.v5.cities[city], dash: DASH.dashed, color: COLOR.rise })
 
-  const placeUr = city === NATIONAL ? 'پورے پاکستان (17 شہروں)' : urCity(city)
   const lastIdx = lastValue(index) ?? BASE
-  const urdu = [
+  const basketNow = indexToRs(lastIdx)
+  const plain = [
     <>
-      جو سامان {urDate(meta.weeks[first])} کو <b>{urRs(BASKET_RS)}</b> کا آتا تھا، وہ {placeUr} میں{' '}
-      {urDate(meta.weeks[last])} کو <b>{urRs(indexToRs(lastIdx))}</b> کا ہو گیا ہے
-      ({overall >= 0 ? 'اضافہ' : 'کمی'}: {urRs(Math.abs(indexToRs(lastIdx) - BASKET_RS))})۔
+      A shopping basket that cost <b>{fmtRs(BASKET_RS)}</b> on {fmtDate(meta.weeks[first])} costs{' '}
+      <b>{fmtRs(basketNow)}</b> in {place} on {fmtDate(meta.weeks[last])}: {fmtRs(Math.abs(basketNow - BASKET_RS))}{' '}
+      {basketNow >= BASKET_RS ? 'more' : 'less'}.
     </>,
-    `51 میں سے ${dearer} چیزیں مہنگی ہوئیں اور ${movers.length - dearer} سستی ہوئیں یا اتنی ہی رہیں۔`,
-    `▲ سب سے زیادہ مہنگا: ${urItem(riser.sl, riser.name)}، ${urRs(riser.from)} سے ${urRs(riser.to)} (${urPerUnit(riser.unit)})، یعنی ${urPct(riser.pct, 0)} اضافہ۔`,
-    `▼ سب سے زیادہ سستا: ${urItem(faller.sl, faller.name)}، ${urRs(faller.from)} سے ${urRs(faller.to)} (${urPerUnit(faller.unit)})، یعنی ${urPct(faller.pct, 0)} کمی۔`,
-    'نیچے کی لکیر ہر ہفتے کا حال بتاتی ہے: لکیر اوپر جائے تو مہنگائی بڑھی، نیچے آئے تو چیزیں سستی ہوئیں۔ لکیر میں خالی جگہ وہ ہفتہ ہے جب PBS نے ڈیٹا جاری نہیں کیا۔',
-    `(1,000 روپے کی مثال میں یہ رقم 51 چیزوں پر برابر برابر خرچ کی گئی ہے۔)`,
+    `${dearer} of ${movers.length} items got dearer; the other ${movers.length - dearer} got cheaper or stayed the same.`,
+    `▲ Biggest rise: ${riser.name}, from ${fmtRs(riser.from)} to ${fmtRs(riser.to)} ${perUnit(riser.unit)}, up ${absPct(riser.pct, 0)}.`,
+    `▼ Biggest fall: ${faller.name}, from ${fmtRs(faller.from)} to ${fmtRs(faller.to)} ${perUnit(faller.unit)}, down ${absPct(faller.pct, 0)}.`,
+    'The line below shows every week: when it goes up, essentials got dearer; when it goes down, they got cheaper. A dotted gap is a week PBS published no data.',
+    '(In the Rs 1,000 example the money is split equally across the 51 items.)',
   ]
 
   const cityOptions = [
@@ -133,7 +133,7 @@ export default function OverviewPanel({ dv, onOpen }: { dv: DvData; onOpen?: (pa
             : `${city}'s price level moved ${fmtPct(overall)}, against ${fmtPct((lastValue(dv.v5.national) ?? BASE) - BASE)} for Pakistan`
         }
         subtitle={`Price level of the 51 SPI items, ${fmtDate(meta.weeks[first])} = 100, items weighted equally, ${meta.weeks.length} PBS releases`}
-        urdu={urdu}
+        plain={plain}
         note={
           onOpen && (
             <span>
@@ -141,7 +141,7 @@ export default function OverviewPanel({ dv, onOpen }: { dv: DvData; onOpen?: (pa
               <button className="underline" onClick={() => onOpen('items')}>which items changed</button>{' · '}
               <button className="underline" onClick={() => onOpen('cities')}>which cities are dearer</button>{' · '}
               <button className="underline" onClick={() => onOpen('big-picture')}>what drives the rise</button>{' · '}
-              <button className="underline urdu" onClick={() => onOpen('kharcha')}>میرا خرچہ: آپ کا ماہانہ بل کتنا بڑھا؟</button>
+              <button className="underline" onClick={() => onOpen('my-bill')}>how much more your monthly bill costs</button>
             </span>
           )
         }

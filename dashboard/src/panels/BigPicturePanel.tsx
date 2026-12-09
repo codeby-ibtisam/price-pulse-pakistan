@@ -4,7 +4,7 @@ import TimeLine, { TimeSeries } from '../dv/TimeLine'
 import { COLOR, DASH, GROUP_COLOR, fmtDate, fmtPct } from '../dv/chartStyle'
 import { DvData, Num } from '../dv/loadDv'
 import { niceStep } from '../dv/RankedBars'
-import { BASKET_RS, indexToRs, urDate, urGroup, urRs } from '../dv/urdu'
+import { BASKET_RS, fmtRs, indexToRs } from '../dv/plain'
 
 const BASE = 100
 const ALL = 'all'
@@ -51,27 +51,24 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
   const ranked = [...dv.v6.groups].sort((a, b) => last(b.index) - last(a.index))
   const v6Title = `${cap(ranked[0].group)} drive the rise (${fmtPct(last(ranked[0].index) - BASE)}), while ${ranked[ranked.length - 1].group} prices ${last(ranked[ranked.length - 1].index) >= BASE ? 'rose only' : 'fell'} ${fmtPct(Math.abs(last(ranked[ranked.length - 1].index) - BASE), 1, false)}`
 
-  // ---------------------------------------------------------------- Urdu
-  const d0 = urDate(meta.weeks[0])
-  const dN = urDate(meta.weeks[meta.weeks.length - 1])
-  const v5Urdu = [
+  // ---------------------------------------------------------------- plain language
+  const v5Plain = [
     <>
-      جو سامان {d0} کو <b>{urRs(BASKET_RS)}</b> کا آتا تھا، وہ {dN} کو <b>{urRs(indexToRs(last(national)))}</b> کا ہے۔
+      A basket that cost <b>{fmtRs(BASKET_RS)}</b> on {firstWeek} costs <b>{fmtRs(indexToRs(last(national)))}</b> on {lastWeek}.
     </>,
-    `سب سے سستا وقت ${urDate(meta.weeks[lowIdx])} تھا (${urRs(indexToRs(national[lowIdx] ?? BASE))})، اور سب سے مہنگا ${urDate(meta.weeks[peakIdx])} (${urRs(indexToRs(national[peakIdx] ?? BASE))})۔`,
+    `It was cheapest on ${fmtDate(meta.weeks[lowIdx])} (${fmtRs(indexToRs(national[lowIdx] ?? BASE))}) and dearest on ${fmtDate(meta.weeks[peakIdx])} (${fmtRs(indexToRs(national[peakIdx] ?? BASE))}).`,
     selected
-      ? `ڈیش والی لکیر ${urGroup(selected.group)} کی ہے: ان کا 1,000 روپے والا سامان اب ${urRs(indexToRs(last(selected.index)))} کا ہے۔`
-      : 'لکیر پر لکھے نوٹ وہ ہفتے دکھاتے ہیں جب قیمتیں ایک ہی ہفتے میں سب سے زیادہ بدلیں، اور کس چیز کی وجہ سے۔',
-    'لکیر 100 سے اوپر = شروع سے مہنگا، نیچے = شروع سے سستا۔ لکیر میں خالی جگہ = اس ہفتے PBS کا ڈیٹا نہیں آیا۔',
-    '(1,000 روپے کی مثال میں یہ رقم 51 چیزوں پر برابر برابر خرچ کی گئی ہے۔)',
+      ? `The dashed line is ${selected.group}: its Rs 1,000 basket now costs ${fmtRs(indexToRs(last(selected.index)))}.`
+      : 'The numbered notes mark the weeks when prices changed most in a single week, and which item caused it.',
+    'Line above 100 = dearer than at the start; below 100 = cheaper. A dotted gap = a week PBS published no data.',
+    '(In the Rs 1,000 example the money is split equally across the 51 items.)',
   ]
-  const v6Urdu = [
+  const v6Plain = [
     ...ranked.map(
-      (g, i) =>
-        `${i === 0 ? '▲ ' : ''}${urGroup(g.group)}: ${d0} کا 1,000 روپے والا سامان اب ${urRs(indexToRs(last(g.index)))} کا ہے۔`,
+      (g, i) => `${i === 0 ? '▲ ' : ''}${cap(g.group)}: a Rs 1,000 basket from ${firstWeek} now costs ${fmtRs(indexToRs(last(g.index)))}.`,
     ),
-    `مہنگائی سب سے زیادہ ${urGroup(ranked[0].group)} میں ہوئی، اور سب سے کم ${urGroup(ranked[ranked.length - 1].group)} میں۔`,
-    'چاروں خانوں کا پیمانہ ایک جیسا ہے، اس لیے ان کی لکیروں کا سیدھا موازنہ کیا جا سکتا ہے۔',
+    `Prices rose most for ${ranked[0].group} and least for ${ranked[ranked.length - 1].group}.`,
+    'All four panels use the same scale, so their lines can be compared directly.',
   ]
 
   const groupOptions = [ALL, ...meta.groups].map(g => ({ value: g, label: g === ALL ? 'All groups' : cap(g) }))
@@ -82,7 +79,7 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
         title={v5Title}
         subtitle={`Price level of the SPI basket, ${firstWeek} = 100, each of the 51 items weighted equally, ${firstWeek} – ${lastWeek}`}
         controls={<DvSelect label="Compare with item group" value={group} options={groupOptions} onChange={setGroup} />}
-        urdu={v5Urdu}
+        plain={v5Plain}
         note={
           <>
             Index = average of each item's price divided by its {firstWeek} price, × 100. Notes mark the three biggest
@@ -104,7 +101,7 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
       <ChartFrame
         title={v6Title}
         subtitle={`Price level per item group, ${firstWeek} = 100, items in a group weighted equally, same scale in every panel`}
-        urdu={v6Urdu}
+        plain={v6Plain}
         controls={<DvSelect label="Highlight group" value={group} options={groupOptions} onChange={setGroup} />}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

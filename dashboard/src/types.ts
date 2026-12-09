@@ -1,6 +1,6 @@
 export type PanelId =
   | 'overview'
-  | 'kharcha'
+  | 'my-bill'
   | 'items'
   | 'cities'
   | 'big-picture'
