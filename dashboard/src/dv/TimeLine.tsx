@@ -34,6 +34,8 @@ interface TimeLineProps {
   /** Write the series name at the end of each line instead of a legend. */
   endLabels?: boolean
   compact?: boolean
+  /** X-axis caption; defaults to the English release-date note. */
+  xLabel?: string
 }
 
 /**
@@ -52,6 +54,7 @@ const TARGET_TICKS = 5
  */
 export default function TimeLine({
   series, weeks, yLabel, formatValue, height = 340, yDomain, reference, notes = [], endLabels = true, compact = false,
+  xLabel = 'Release date (each dot is one PBS release; dotted grey = weeks with no data)',
 }: TimeLineProps) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<number | null>(null)
@@ -144,7 +147,7 @@ export default function TimeLine({
         )}
         {!compact && (
           <text x={margin.left + plotW / 2} y={height - 6} fontSize={FONT.axisLabel} textAnchor="middle" fill={GREY.secondaryText}>
-            Release date (each dot is one PBS release; dotted grey = weeks with no data)
+            {xLabel}
           </text>
         )}
 

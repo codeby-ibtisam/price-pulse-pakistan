@@ -3,11 +3,13 @@ import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import TimeLine, { TimeSeries } from '../dv/TimeLine'
 import { COLOR, DASH, fmtDate, fmtPct, fmtPkr, pctChange, perUnit } from '../dv/chartStyle'
 import { DvData, Num, itemMap } from '../dv/loadDv'
+import { BASKET_RS, indexToRs, urCity, urDate, urItem, urPerUnit, urPct, urRs } from '../dv/urdu'
 
 const BASE = 100
 const NATIONAL = 'national'
 
 interface Mover {
+  sl: number
   name: string
   unit: string
   pct: number
@@ -36,7 +38,7 @@ function KpiCard({ label, value, detail, color, icon }: { label: string; value: 
 }
 
 /** Overview: three summary cards and a mini price-level chart, filterable by city. */
-export default function OverviewPanel({ dv, onOpen }: { dv: DvData; onOpen?: (page: 'items' | 'cities' | 'big-picture') => void }) {
+export default function OverviewPanel({ dv, onOpen }: { dv: DvData; onOpen?: (page: 'items' | 'cities' | 'big-picture' | 'kharcha') => void }) {
   const { meta } = dv
   const items = useMemo(() => itemMap(meta), [meta])
   const [city, setCity] = useState<string>(NATIONAL)
@@ -57,7 +59,7 @@ export default function OverviewPanel({ dv, onOpen }: { dv: DvData; onOpen?: (pa
       const pct = pctChange(from, to)
       if (pct === null || from === null || to === null) return []
       const meta_ = items.get(it.sl_no)!
-      return [{ name: meta_.short_name, unit: meta_.unit, pct, from, to }]
+      return [{ sl: it.sl_no, name: meta_.short_name, unit: meta_.unit, pct, from, to }]
     })
   }, [dv, city, items, last])
   const riser = movers.reduce((a, b) => (b.pct > a.pct ? b : a))
@@ -66,6 +68,21 @@ export default function OverviewPanel({ dv, onOpen }: { dv: DvData; onOpen?: (pa
 
   const series: TimeSeries[] = [{ name: 'Pakistan', values: dv.v5.national }]
   if (city !== NATIONAL) series.push({ name: city, values: dv.v5.cities[city], dash: DASH.dashed, color: COLOR.rise })
+
+  const placeUr = city === NATIONAL ? 'پورے پاکستان (17 شہروں)' : urCity(city)
+  const lastIdx = lastValue(index) ?? BASE
+  const urdu = [
+    <>
+      جو سامان {urDate(meta.weeks[first])} کو <b>{urRs(BASKET_RS)}</b> کا آتا تھا، وہ {placeUr} میں{' '}
+      {urDate(meta.weeks[last])} کو <b>{urRs(indexToRs(lastIdx))}</b> کا ہو گیا ہے
+      ({overall >= 0 ? 'اضافہ' : 'کمی'}: {urRs(Math.abs(indexToRs(lastIdx) - BASKET_RS))})۔
+    </>,
+    `51 میں سے ${dearer} چیزیں مہنگی ہوئیں اور ${movers.length - dearer} سستی ہوئیں یا اتنی ہی رہیں۔`,
+    `▲ سب سے زیادہ مہنگا: ${urItem(riser.sl, riser.name)}، ${urRs(riser.from)} سے ${urRs(riser.to)} (${urPerUnit(riser.unit)})، یعنی ${urPct(riser.pct, 0)} اضافہ۔`,
+    `▼ سب سے زیادہ سستا: ${urItem(faller.sl, faller.name)}، ${urRs(faller.from)} سے ${urRs(faller.to)} (${urPerUnit(faller.unit)})، یعنی ${urPct(faller.pct, 0)} کمی۔`,
+    'نیچے کی لکیر ہر ہفتے کا حال بتاتی ہے: لکیر اوپر جائے تو مہنگائی بڑھی، نیچے آئے تو چیزیں سستی ہوئیں۔ لکیر میں خالی جگہ وہ ہفتہ ہے جب PBS نے ڈیٹا جاری نہیں کیا۔',
+    `(1,000 روپے کی مثال میں یہ رقم 51 چیزوں پر برابر برابر خرچ کی گئی ہے۔)`,
+  ]
 
   const cityOptions = [
     { value: NATIONAL, label: 'Pakistan (all 17 cities)' },
@@ -116,13 +133,15 @@ export default function OverviewPanel({ dv, onOpen }: { dv: DvData; onOpen?: (pa
             : `${city}'s price level moved ${fmtPct(overall)}, against ${fmtPct((lastValue(dv.v5.national) ?? BASE) - BASE)} for Pakistan`
         }
         subtitle={`Price level of the 51 SPI items, ${fmtDate(meta.weeks[first])} = 100, items weighted equally, ${meta.weeks.length} PBS releases`}
+        urdu={urdu}
         note={
           onOpen && (
             <span>
               More:{' '}
               <button className="underline" onClick={() => onOpen('items')}>which items changed</button>{' · '}
               <button className="underline" onClick={() => onOpen('cities')}>which cities are dearer</button>{' · '}
-              <button className="underline" onClick={() => onOpen('big-picture')}>what drives the rise</button>
+              <button className="underline" onClick={() => onOpen('big-picture')}>what drives the rise</button>{' · '}
+              <button className="underline urdu" onClick={() => onOpen('kharcha')}>میرا خرچہ: آپ کا ماہانہ بل کتنا بڑھا؟</button>
             </span>
           )
         }

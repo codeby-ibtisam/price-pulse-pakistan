@@ -4,6 +4,7 @@ import DateHeatmap, { HeatRow } from '../dv/DateHeatmap'
 import DotPlot, { DotRow } from '../dv/DotPlot'
 import { fmtDate, fmtPkr, perUnit } from '../dv/chartStyle'
 import { DvData, itemMap } from '../dv/loadDv'
+import { indexToRs, urCity, urDate, urItem, urPerUnit, urProvince, urRs } from '../dv/urdu'
 
 const NATIONAL = 100
 const DEFAULT_ITEM = 1 // wheat flour
@@ -101,6 +102,40 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
     ? `${always.length} of ${dv.v7.rows.length} cities, ${always.slice(0, 2).join(' and ')} among them, are dearer than the national level in every release; ${lowestText.replace(' than the national level', '')}`
     : `${provinceStats[0].prov} cities are dearer than the national level in ${Math.round(provinceStats[0].above * 100)}% of city-weeks; ${lowestText}`
 
+  // ---------------------------------------------------------------- Urdu
+  const weekUr = urDate(meta.weeks[week])
+  const v2Urdu =
+    v2Top?.value != null && v2Bottom?.value != null
+      ? [
+          `جو سامان پورے پاکستان میں اوسطاً 1,000 روپے کا ہے، وہ ${urCity(v2Top.name)} میں تقریباً ${urRs(indexToRs(v2Top.value))} کا ہے: یہ سب سے مہنگا شہر ہے۔`,
+          `سب سے سستا شہر ${urCity(v2Bottom.name)} ہے، جہاں یہی سامان تقریباً ${urRs(indexToRs(v2Bottom.value))} کا ہے۔`,
+          'ڈیش والی لکیر (100) پورے ملک کی اوسط ہے۔ جو شہر لکیر سے دائیں ہیں وہ مہنگے، جو بائیں ہیں وہ سستے۔',
+          `یہ ${weekUr} والے ہفتے کا حال ہے؛ اوپر سے ہفتہ بدل کر دیکھیں۔`,
+        ]
+      : []
+  const v3Urdu =
+    dearest && cheapest
+      ? [
+          `${urItem(itemNo, item.short_name)} سب سے مہنگا ${urCity(dearest.city)} میں (${urRs(dearest.price)}) اور سب سے سستا ${urCity(cheapest.city)} میں (${urRs(cheapest.price)}) ملتا ہے، ${urPerUnit(item.unit)}۔`,
+          `دونوں میں ${urRs(dearest.price - cheapest.price)} کا فرق ہے۔ پورے ملک کی اوسط قیمت ${urRs(national)} ہے (ڈیش والی لکیر)۔`,
+          notSold > 0 ? `${notSold} شہروں میں یہ چیز اس ہفتے نہیں ملتی، اس لیے وہاں کوئی نقطہ نہیں دکھایا گیا (یہ صفر قیمت نہیں)۔` : '',
+          'اوپر سے کوئی بھی چیز چن کر دیکھیں کہ وہ کس شہر میں سستی ہے۔',
+        ]
+      : [`${urItem(itemNo, item.short_name)} اس ہفتے کسی شہر میں نہیں ملی۔`]
+  const cityMean = dv.v7.rows
+    .map(r => {
+      const vals = r.relative.filter((v): v is number => v !== null)
+      return { city: r.city, mean: vals.reduce((x, y) => x + y, 0) / vals.length }
+    })
+    .sort((x, y) => y.mean - x.mean)
+  const v7Urdu = [
+    'ہر قطار ایک شہر ہے اور ہر خانہ ایک ہفتہ۔ گہرا رنگ = قومی اوسط سے مہنگا، ہلکا رنگ = سستا۔',
+    `سب سے گہری قطار ${urCity(cityMean[0].city)} کی ہے (پورے عرصے میں سب سے مہنگا) اور سب سے ہلکی ${urCity(cityMean[cityMean.length - 1].city)} کی (سب سے سستا)۔`,
+    always.length ? `${always.length} شہر (${always.map(urCity).join('، ')}) ہر ہفتے قومی اوسط سے مہنگے رہے۔` : '',
+    `${urProvince(lowest.prov)} کے شہر صرف ${Math.round(lowest.above * 100)} فیصد ہفتوں میں قومی اوسط سے مہنگے تھے۔`,
+    'خالی پٹیاں وہ ہفتے ہیں جب PBS نے ڈیٹا جاری نہیں کیا۔',
+  ]
+
   const weekControl = <DvSelect label="Week" value={week} options={weekOptions} onChange={setWeek} />
 
   return (
@@ -109,6 +144,7 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
         title={v2Title}
         subtitle={`Average city price across items, national average = 100, week ending ${weekText}`}
         controls={weekControl}
+        urdu={v2Urdu}
         note="Each item's city price is divided by its national average and the results are averaged, so a rupee-heavy item cannot dominate. Items not sold in a city are left out."
       >
         <DotPlot
@@ -128,6 +164,7 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
             {weekControl}
           </>
         }
+        urdu={v3Urdu}
         note={
           <>
             Dashed line: national average ({fmtPkr(national, 2)}).
@@ -146,6 +183,7 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
       <ChartFrame
         title={v7Title}
         subtitle={`Average city price across items, national average = 100, every PBS release ${fmtDate(meta.weeks[0])} – ${fmtDate(meta.weeks[lastWeek])}, cities grouped by province`}
+        urdu={v7Urdu}
         note="Each column is one PBS release placed at its real date; blank stretches are weeks with no published data."
       >
         <DateHeatmap

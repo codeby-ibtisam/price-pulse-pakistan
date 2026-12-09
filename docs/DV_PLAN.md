@@ -29,10 +29,14 @@ Two figures in the proposal already show what V3 and V5 will look like
 | Page | Charts | Filters | Who it is for |
 | --- | --- | --- | --- |
 | **Overview** (first screen) | 3 summary cards: overall % change, biggest riser, biggest faller; mini V5 | City | Everyone |
+| **میرا خرچہ (My bill)** | Monthly bill line chart (PKR, real dates), per-item change bars | City, two weeks, editable shopping list | Everyone (Urdu page) |
 | **Items** | V1, V4, V8 | Week range, item group | Everyday users |
 | **Cities** | V2, V3, V7 | Item, week | Everyday users, decision makers |
 | **Big picture** | V5, V6 | Item group | Decision makers |
 | **About the data** | Data notes, limits (proposal Table 2), sources | — | Everyone |
+
+Every DV chart also carries an Urdu "اس کا مطلب کیا ہے؟" box: plain-language sentences, index values turned into rupees
+("1,000 روپے کا سامان اب X روپے کا"), built by `dashboard/src/dv/urdu.ts` and `UrduBox.tsx`.
 
 The existing dashboard shell (`dashboard/src/App.tsx`, sidebar navigation, Tailwind theme) is reused; the new pages
 are added as new panels in `dashboard/src/panels/`.

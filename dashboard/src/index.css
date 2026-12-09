@@ -19,6 +19,12 @@
     vertical-align: middle;
   }
 
+  /* Urdu text: Nastaliq script needs extra line height. */
+  .urdu {
+    font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Geist', serif;
+    line-height: 2.1;
+  }
+
   .icon-fill {
     font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
   }
