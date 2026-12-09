@@ -30,6 +30,8 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'final-model', label: 'Final Model', icon: 'verified', section: 'Analysis' },
 ]
 const SECTIONS: NavItem['section'][] = ['Price Pulse', 'Analysis']
+/** Sidebar section shown as one button that opens its sub-pages. */
+const COLLAPSIBLE_SECTION: NavItem['section'] = 'Analysis'
 const DV_PANELS: PanelId[] = ['overview', 'my-bill', 'items', 'cities', 'big-picture', 'about']
 const PAGE_INTRO: Partial<Record<PanelId, string>> = {
   'my-bill': 'Enter your monthly shopping and see how much more (or less) it costs now.',
@@ -44,6 +46,7 @@ export default function App() {
   const [activePanel, setActivePanel] = useState<PanelId>(NAV_ITEMS[0].id)
   const { data: dv, error: dvError } = useDvData()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [analysisOpen, setAnalysisOpen] = useState(false)
   const [data, setData] = useState<DashboardData>({
     modelComparison: null,
     featureImportance: null,
@@ -102,10 +105,31 @@ export default function App() {
 
         {/* Nav links */}
         <nav className="flex flex-col gap-1 flex-1 overflow-y-auto">
-          {SECTIONS.map(section => (
+          {SECTIONS.map(section => {
+            const collapsible = section === COLLAPSIBLE_SECTION
+            const items = NAV_ITEMS.filter(item => item.section === section)
+            const holdsActive = items.some(item => item.id === activePanel)
+            const open = !collapsible || analysisOpen
+            return (
             <div key={section} className="flex flex-col gap-1 mb-4">
-              <p className="px-4 pb-1 text-label-md uppercase tracking-wide text-[#8FC3AE]">{section}</p>
-          {NAV_ITEMS.filter(item => item.section === section).map(item => {
+              {collapsible ? (
+                <button
+                  onClick={() => setAnalysisOpen(o => !o)}
+                  aria-expanded={open}
+                  aria-controls="nav-analysis"
+                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left w-full transition-all duration-150 text-label-md font-semibold
+                    ${holdsActive && !open ? 'bg-white/15 text-white' : 'text-[#DCEDE5] hover:bg-white/10'}`}
+                >
+                  <span className="material-symbols-outlined text-[20px]">insights</span>
+                  <span className="flex-1">{section}</span>
+                  <span className="material-symbols-outlined text-[20px]">{open ? 'expand_less' : 'expand_more'}</span>
+                </button>
+              ) : (
+                <p className="px-4 pb-1 text-label-md uppercase tracking-wide text-[#8FC3AE]">{section}</p>
+              )}
+              {open && (
+              <div id={collapsible ? 'nav-analysis' : undefined} className={`flex flex-col gap-1 ${collapsible ? 'pl-4 border-l border-white/15 ml-6' : ''}`}>
+          {items.map(item => {
             const isActive = item.id === activePanel
             return (
               <button
@@ -124,8 +148,11 @@ export default function App() {
               </button>
             )
           })}
+              </div>
+              )}
             </div>
-          ))}
+            )
+          })}
         </nav>
 
         {/* User footer */}
