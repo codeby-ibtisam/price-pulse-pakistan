@@ -219,7 +219,7 @@ export default function EDAPanel({ data }: Props) {
               />
               <Line
                 type="monotone" dataKey="avg" stroke="#006a61"
-                strokeWidth={2.5} dot={{ r: 4, fill: '#006a61' }} name="Avg Price" isAnimationActive={false}
+                strokeWidth={2.5} dot={{ r: 4, fill: '#006a61' }} name="Avg Price" animationDuration={900} animationEasing="ease-out"
               />
             </LineChart>
           </ResponsiveContainer>
@@ -241,7 +241,7 @@ export default function EDAPanel({ data }: Props) {
                 contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
                 formatter={(v: number) => [`${v} prices`, '']}
               />
-              <Bar dataKey="count" radius={[0, 3, 3, 0]} isAnimationActive={false}>
+              <Bar dataKey="count" radius={[0, 3, 3, 0]} animationDuration={900} animationEasing="ease-out">
                 {histData.map(d => (
                   <Cell key={d.label} fill={d.label === topBand.label ? '#006a61' : '#9fc9bc'} />
                 ))}

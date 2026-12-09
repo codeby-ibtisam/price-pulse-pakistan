@@ -296,7 +296,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
                 tickFormatter={v => fmtPct(v, 0)} tick={{ fontSize: 12, fill: '#45464d' }} width={52}
                 label={{ value: 'Forecast error (% of price)', angle: -90, position: 'insideLeft', offset: -2, fontSize: 12, fill: '#45464d', style: { textAnchor: 'middle' } }} />
               <Tooltip content={<ErrTooltip />} cursor={false} />
-              <Scatter data={errDots} fill={MODEL_COLORS[selectedModel]} shape={<ErrShape />} isAnimationActive={false} />
+              <Scatter data={errDots} fill={MODEL_COLORS[selectedModel]} shape={<ErrShape />} animationDuration={900} animationEasing="ease-out" />
             </ScatterChart>
           </ResponsiveContainer>
           <p className="text-label-sm text-on-surface-variant mt-2">
@@ -322,7 +322,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
               <YAxis type="category" dataKey="label" width={86} tick={{ fontSize: 12, fill: '#1a1c1e' }} />
               <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
                 formatter={(v: number) => [`${v} forecasts`, '']} />
-              <Bar dataKey="count" radius={[0, 3, 3, 0]} isAnimationActive={false}>
+              <Bar dataKey="count" radius={[0, 3, 3, 0]} animationDuration={900} animationEasing="ease-out">
                 {histData.map(d => <Cell key={d.label} fill={d.center ? '#006a61' : '#c9ccd0'} stroke={d.center ? 'none' : '#7c7f85'} />)}
                 <LabelList dataKey="count" position="right" fontSize={12} fill="#1a1c1e" fontWeight={600} />
               </Bar>
@@ -350,7 +350,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
             <YAxis type="category" dataKey="item" width={210} tick={{ fontSize: 12, fill: '#1a1c1e' }} />
             <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
               formatter={(v: number) => [`${v.toFixed(1)}% average miss`, '']} />
-            <Bar dataKey="err" radius={[0, 3, 3, 0]} isAnimationActive={false}>
+            <Bar dataKey="err" radius={[0, 3, 3, 0]} animationDuration={900} animationEasing="ease-out">
               {hardItems.map((d, i) => <Cell key={d.item} fill={i < 2 ? '#b3261e' : '#9aa0a6'} />)}
               <LabelList dataKey="err" position="right" fontSize={12} fill="#1a1c1e" fontWeight={600} formatter={(v: number) => `${v.toFixed(1)}%`} />
             </Bar>
@@ -393,10 +393,10 @@ export default function ErrorAnalysisPanel({ data }: Props) {
               contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
               formatter={(v: number) => [`Rs ${v.toFixed(2)} PKR`, '']}
             />
-            <Bar dataKey="train" name="Train MAE" isAnimationActive={false} fill="#c9ccd0" stroke="#7c7f85" radius={[2, 2, 0, 0]}>
+            <Bar dataKey="train" name="Train MAE" animationDuration={900} animationEasing="ease-out" fill="#c9ccd0" stroke="#7c7f85" radius={[2, 2, 0, 0]}>
               <LabelList dataKey="train" position="top" fontSize={11} fill="#45464d" formatter={(v: number) => v.toFixed(1)} />
             </Bar>
-            <Bar dataKey="test" name="Test MAE" isAnimationActive={false} fill="#006a61" radius={[2, 2, 0, 0]}>
+            <Bar dataKey="test" name="Test MAE" animationDuration={900} animationEasing="ease-out" fill="#006a61" radius={[2, 2, 0, 0]}>
               <LabelList dataKey="test" position="top" fontSize={11} fill="#1a1c1e" fontWeight={600} formatter={(v: number) => v.toFixed(1)} />
             </Bar>
           </BarChart>

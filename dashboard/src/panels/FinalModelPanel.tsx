@@ -231,17 +231,17 @@ export default function FinalModelPanel({ data }: Props) {
                   type="linear" dataKey="band" name="Typical miss (±RMSE)"
                   fill="#006a61" fillOpacity={0.12}
                   stroke="#006a61" strokeOpacity={0.35} strokeWidth={1} legendType="none"
-                  isAnimationActive={false}
+                  animationDuration={900} animationEasing="ease-out"
                 />
               )}
               <Line
                 type="linear" dataKey="actual" stroke="#6b6b6b" strokeWidth={3}
-                dot={{ r: 4, fill: '#6b6b6b' }} name="Actual" connectNulls={false} isAnimationActive={false}
+                dot={{ r: 4, fill: '#6b6b6b' }} name="Actual" connectNulls={false} animationDuration={900} animationEasing="ease-out"
               />
               <Line
                 type="linear" dataKey="predicted" stroke="#8b0000" strokeWidth={2.25}
                 strokeDasharray="6 3"
-                dot={{ r: 4, fill: '#ffffff', stroke: '#8b0000', strokeWidth: 2 }} name={`${short} predicted`} isAnimationActive={false}
+                dot={{ r: 4, fill: '#ffffff', stroke: '#8b0000', strokeWidth: 2 }} name={`${short} predicted`} animationDuration={900} animationEasing="ease-out"
               />
             </ComposedChart>
           </ResponsiveContainer>

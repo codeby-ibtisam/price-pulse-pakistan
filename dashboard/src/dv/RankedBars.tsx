@@ -95,7 +95,7 @@ export default function RankedBars({
             }}
           />
           <ReferenceLine x={0} stroke={GREY.ink} strokeWidth={STROKE.barOutline} />
-          <Bar dataKey="value" isAnimationActive={false} strokeWidth={STROKE.barOutline} radius={2}>
+          <Bar dataKey="value" animationDuration={900} animationEasing="ease-out" strokeWidth={STROKE.barOutline} radius={2}>
             {rows.map(r => {
               const fall = diverging && r.value < 0
               const fill = !diverging ? COLOR.primaryFill : fall ? COLOR.fallFill : COLOR.rise

@@ -101,16 +101,18 @@ export default function DotPlot({
             ) : (
               <>
                 <line
+                  className="dv-grow-x" style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}
                   x1={labelWidth} x2={x(r.value)} y1={y(i)} y2={y(i)}
                   stroke={GREY.context} strokeWidth={STROKE.grid * 2}
                 />
                 <circle
+                  className="dv-pop" style={{ animationDelay: `${200 + Math.min(i, 20) * 30}ms` }}
                   cx={x(r.value)} cy={y(i)} r={DOT_R}
                   fill={!reference ? COLOR.primary : r.value > reference.value ? COLOR.rise : COLOR.fall}
                   stroke={GREY.white} strokeWidth={1}
                 />
                 {r.label && (
-                  <text x={x(r.value) + 10} y={y(i) + 4} fontSize={FONT.label} fill={GREY.ink} fontWeight={600}>
+                  <text className="dv-fade-late" x={x(r.value) + 10} y={y(i) + 4} fontSize={FONT.label} fill={GREY.ink} fontWeight={600}>
                     {r.label}
                   </text>
                 )}

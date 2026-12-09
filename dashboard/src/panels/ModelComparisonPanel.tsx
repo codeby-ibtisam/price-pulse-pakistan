@@ -235,12 +235,12 @@ export default function ModelComparisonPanel({ data }: Props) {
               />
               {visibleModels.has('Actual') && (
                 <Line type="linear" dataKey="actual" stroke="#9a9aa2" strokeWidth={4}
-                  dot={{ r: 4, fill: '#9a9aa2' }} name="Actual" isAnimationActive={false} />
+                  dot={{ r: 4, fill: '#9a9aa2' }} name="Actual" animationDuration={900} animationEasing="ease-out" />
               )}
               {MODEL_KEYS.map(name => visibleModels.has(name) && (
                 <Line key={name} type="linear" dataKey={name}
                   stroke={MODEL_COLORS[name]} strokeWidth={name === winner ? 2.5 : 1.75}
-                  dot={{ r: 3, fill: MODEL_COLORS[name] }} name={name} isAnimationActive={false}
+                  dot={{ r: 3, fill: MODEL_COLORS[name] }} name={name} animationDuration={900} animationEasing="ease-out"
                   strokeDasharray={
                     name === 'Ridge' || name === 'Lasso' ? '5 3' :
                     name === 'SARIMAX' ? '8 3' :
@@ -272,7 +272,7 @@ export default function ModelComparisonPanel({ data }: Props) {
                     <YAxis type="category" dataKey="model" width={90} tick={{ fontSize: 12, fill: '#1a1c1e' }} axisLine={false} tickLine={false} />
                     <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
                       formatter={(v: number) => [m.fmt(v), m.title]} />
-                    <Bar dataKey="value" radius={[0, 3, 3, 0]} isAnimationActive={false} barSize={18}>
+                    <Bar dataKey="value" radius={[0, 3, 3, 0]} animationDuration={900} animationEasing="ease-out" barSize={18}>
                       {m.rows.map(r => <Cell key={r.model} fill={r.model === winner ? '#006a61' : '#c9ccd0'} />)}
                       <LabelList dataKey="value" position="right" fontSize={12} fill="#1a1c1e"
                         formatter={(v: number) => (m.key === 'TrainTestRatio' ? `${v.toFixed(2)}×` : v.toFixed(1))} />

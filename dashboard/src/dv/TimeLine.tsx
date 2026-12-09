@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { COLOR, FONT, GREY, STROKE, fmtDate, toMs } from './chartStyle'
 import { niceStep } from './RankedBars'
 import { useWidth } from './useWidth'
@@ -60,6 +60,9 @@ export default function TimeLine({
 }: TimeLineProps) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<number | null>(null)
+  // Lines are revealed left to right; the key replays it when the shown series change
+  const clipId = `tl-reveal-${useId().replace(/:/g, '')}`
+  const revealKey = series.map(s => s.name).join('|')
 
   const margin = compact
     ? { top: 12, right: endLabels ? 90 : 14, bottom: 40, left: 58 }
@@ -176,7 +179,14 @@ export default function TimeLine({
           </g>
         )}
 
+        <defs>
+          <clipPath id={clipId}>
+            <rect key={revealKey} className="dv-reveal" x={margin.left - 10} y={0} width={plotW + 20 + margin.right} height={height} />
+          </clipPath>
+        </defs>
+
         {/* series */}
+        <g clipPath={`url(#${clipId})`}>
         {series.map(s => {
           const color = s.muted ? GREY.context : s.color ?? COLOR.primary
           const w = s.muted ? STROKE.thinLine : STROKE.line
@@ -207,7 +217,9 @@ export default function TimeLine({
             </g>
           )
         })}
+        </g>
 
+        <g key={revealKey} className="dv-fade-late">
         {endLabels &&
           ends.map(e => (
             <text key={e.si} x={e.x + 8} y={e.y + 4} fontSize={FONT.label} fill={GREY.ink} fontWeight={600}>
@@ -233,6 +245,7 @@ export default function TimeLine({
             </g>
           )
         })}
+        </g>
 
         {hover !== null && (
           <line

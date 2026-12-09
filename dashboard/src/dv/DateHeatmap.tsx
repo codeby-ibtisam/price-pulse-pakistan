@@ -88,6 +88,8 @@ export default function DateHeatmap({ rows, weeks, min, max, formatValue, legend
               return (
                 <rect
                   key={wi}
+                  className="dv-cell"
+                  style={{ animationDelay: `${wi * 12 + ri * 20}ms` }}
                   x={left}
                   y={ys[ri] + 1}
                   width={cellW}

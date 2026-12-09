@@ -77,6 +77,17 @@ details > summary::-webkit-details-marker { display: none; }
 .chevron { transition: transform 0.25s ease; }
 .chevron.is-open { transform: rotate(180deg); }
 
+/* Chart animations (custom SVG charts in src/dv) */
+.dv-reveal { transform-box: fill-box; transform-origin: left center; animation: dv-reveal-x 1s cubic-bezier(0.25, 0.8, 0.3, 1) both; }
+@keyframes dv-reveal-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.dv-grow-x { transform-box: fill-box; transform-origin: left center; animation: dv-reveal-x 0.6s ease-out both; }
+.dv-pop { transform-box: fill-box; transform-origin: center; animation: dv-pop 0.4s cubic-bezier(0.3, 1.5, 0.6, 1) both; }
+@keyframes dv-pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.dv-fade-late { animation: dv-fade 0.4s ease-out 0.8s both; }
+.dv-cell { animation: dv-fade 0.35s ease-out both; }
+@keyframes dv-fade { from { opacity: 0; } to { opacity: 1; } }
+.dv-cell { transition: fill 0.4s ease; }
+
 /* Tips box slides down when opened */
 .tips-enter { animation: sweep 0.25s ease-out both; }
 

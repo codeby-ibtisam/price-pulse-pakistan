@@ -235,7 +235,7 @@ export default function StatisticalTestsPanel({ data }: Props) {
                 formatter={(v: number) => v.toFixed(2)} />
               <ReferenceLine segment={[{ x: Math.floor(lo), y: Math.floor(lo) }, { x: Math.ceil(hi), y: Math.ceil(hi) }]}
                 stroke="#ba1a1a" strokeDasharray="4 3" ifOverflow="hidden" />
-              <Scatter data={s.qq} fill="#006a61" fillOpacity={0.85} isAnimationActive={false} />
+              <Scatter data={s.qq} fill="#006a61" fillOpacity={0.85} animationDuration={900} animationEasing="ease-out" />
             </ScatterChart>
           </ResponsiveContainer>
           <p className="text-label-sm text-on-surface-variant mt-2 text-center">

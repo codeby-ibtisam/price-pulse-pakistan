@@ -109,6 +109,7 @@ export const tooltipProps = {
   itemStyle: { color: GREY.ink },
   labelStyle: { color: GREY.ink, fontWeight: 600 },
   cursor: { fill: 'rgba(0,0,0,0.06)' },
+  // tooltip follows the mouse at once (chart marks animate, the tooltip does not)
   isAnimationActive: false,
 } as const
 
