@@ -23,13 +23,13 @@ const SCORE_METRICS: { key: 'MAE' | 'RMSE' | 'MAPE' | 'TrainTestRatio'; title: s
 const DEFAULT_ITEM = 1
 
 const MODEL_COLORS: Record<string, string> = {
-  'Random Forest': '#000000',
-  'XGBoost': '#006a61',
-  'Ridge': '#7c839b',
-  'Lasso': '#565e74',
+  'Random Forest': '#7B5CC4',
+  'XGBoost': '#0F9D8A',
+  'Ridge': '#E8772E',
+  'Lasso': '#0B5D44',
   'SARIMAX': '#2F6DB5',
-  'Prophet': '#8e44ad',
-  'Actual': '#c6c6cd',
+  'Prophet': '#C2417A',
+  'Actual': '#9AA8A2',
 }
 
 const MODEL_KEYS = ['Random Forest', 'XGBoost', 'Lasso', 'Ridge', 'SARIMAX', 'Prophet'] as const
@@ -234,13 +234,13 @@ export default function ModelComparisonPanel({ data }: Props) {
           </div>
           <ResponsiveContainer width="100%" height={340}>
             <LineChart data={chartData} margin={{ top: 5, right: 16, left: 4, bottom: 18 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-              <XAxis dataKey="idx" tick={{ fontSize: 12, fill: '#45464d' }}
-                label={{ value: 'Test week (2026)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
-              <YAxis tick={{ fontSize: 12, fill: '#45464d' }} width={80} domain={['auto', 'auto']}
+              <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" />
+              <XAxis dataKey="idx" tick={{ fontSize: 12, fill: '#55635D' }}
+                label={{ value: 'Test week (2026)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#55635D' }} />
+              <YAxis tick={{ fontSize: 12, fill: '#55635D' }} width={80} domain={['auto', 'auto']}
                 tickFormatter={v => `Rs ${Number(v).toLocaleString('en-PK', { maximumFractionDigits: 0 })}`} />
               <Tooltip
-                contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+                contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
                 formatter={(v: number, name: string) => [`Rs ${v.toFixed(2)}`, name]}
               />
               {visibleModels.has('Actual') && (
@@ -279,12 +279,12 @@ export default function ModelComparisonPanel({ data }: Props) {
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={m.rows} layout="vertical" margin={{ top: 4, right: 40, left: 0, bottom: 0 }}>
                     <XAxis type="number" hide domain={[0, 'dataMax']} />
-                    <YAxis type="category" dataKey="model" width={90} tick={{ fontSize: 12, fill: '#1a1c1e' }} axisLine={false} tickLine={false} />
-                    <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+                    <YAxis type="category" dataKey="model" width={90} tick={{ fontSize: 12, fill: '#1F2D27' }} axisLine={false} tickLine={false} />
+                    <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
                       formatter={(v: number) => [m.fmt(v), m.title]} />
                     <Bar dataKey="value" radius={[0, 3, 3, 0]} animationDuration={900} animationEasing="ease-out" barSize={18}>
                       {m.rows.map((r, i) => <Cell key={r.model} fill={i === 0 ? STATUS.good.solid : i === m.rows.length - 1 ? STATUS.bad.solid : STATUS.neutral.solid} />)}
-                      <LabelList dataKey="value" position="right" fontSize={12} fill="#1a1c1e"
+                      <LabelList dataKey="value" position="right" fontSize={12} fill="#1F2D27"
                         formatter={(v: number) => (m.key === 'TrainTestRatio' ? `${v.toFixed(2)}×` : v.toFixed(1))} />
                     </Bar>
                   </BarChart>

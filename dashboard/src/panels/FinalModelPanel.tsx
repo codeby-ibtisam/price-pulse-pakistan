@@ -211,7 +211,7 @@ export default function FinalModelPanel({ data }: Props) {
             </div>
             <div className="flex items-center gap-4 text-label-sm text-on-surface-variant">
               <span className="flex items-center gap-1">
-                <span className="w-6 h-0.5 bg-[#6b6b6b] inline-block" /> Actual
+                <span className="w-6 h-0.5 bg-[#7E8F88] inline-block" /> Actual
               </span>
               <span className="flex items-center gap-1">
                 <span className="w-6 border-t-2 border-dashed border-[#2F6DB5] inline-block" /> {short} predicted
@@ -225,13 +225,13 @@ export default function FinalModelPanel({ data }: Props) {
           </div>
           <ResponsiveContainer width="100%" height={340}>
             <ComposedChart data={chartData} margin={{ top: 5, right: 28, left: 4, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-              <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#45464d' }} interval={0} />
-              <YAxis tick={{ fontSize: 12, fill: '#45464d' }} width={80}
+              <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" />
+              <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#55635D' }} interval={0} />
+              <YAxis tick={{ fontSize: 12, fill: '#55635D' }} width={80}
                 domain={[(lo: number) => Math.floor((lo * 0.97) / 10) * 10, (hi: number) => Math.ceil((hi * 1.03) / 10) * 10]}
                 tickFormatter={v => `Rs ${v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(0)}`} />
               <Tooltip
-                contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+                contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
                 formatter={(v: unknown, name: string) => {
                   if (v === null || v === undefined || typeof v !== 'number') return null
                   return [`Rs ${v.toFixed(2)}`, name]
@@ -246,8 +246,8 @@ export default function FinalModelPanel({ data }: Props) {
                 />
               )}
               <Line
-                type="linear" dataKey="actual" stroke="#6b6b6b" strokeWidth={3}
-                dot={{ r: 4, fill: '#6b6b6b' }} name="Actual" connectNulls={false} animationDuration={900} animationEasing="ease-out"
+                type="linear" dataKey="actual" stroke="#7E8F88" strokeWidth={3}
+                dot={{ r: 4, fill: '#7E8F88' }} name="Actual" connectNulls={false} animationDuration={900} animationEasing="ease-out"
               />
               <Line
                 type="linear" dataKey="predicted" stroke="#2F6DB5" strokeWidth={2.25}
@@ -323,18 +323,18 @@ export default function FinalModelPanel({ data }: Props) {
         </div>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={featureData} layout="vertical" margin={{ top: 5, right: 30, left: 10, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" horizontal={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" horizontal={false} />
             <XAxis type="number" tickFormatter={v => `${(v * 100).toFixed(1)}%`}
-              tick={{ fontSize: 11, fill: '#45464d' }} />
+              tick={{ fontSize: 11, fill: '#55635D' }} />
             <YAxis type="category" dataKey="feature" width={150}
-              tick={{ fontSize: 12, fill: '#1a1c1e' }} />
+              tick={{ fontSize: 12, fill: '#1F2D27' }} />
             <Tooltip
-              contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+              contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
               formatter={(v: number) => [`${(v * 100).toFixed(2)}%`, 'Importance']}
             />
             <Bar dataKey="importance" radius={[0, 2, 2, 0]}>
               {featureData.map((_, i) => (
-                <Cell key={i} fill={i <= 2 ? '#006a61' : '#9aa0a6'} />
+                <Cell key={i} fill={i <= 2 ? '#13795A' : '#9aa0a6'} />
               ))}
             </Bar>
           </BarChart>

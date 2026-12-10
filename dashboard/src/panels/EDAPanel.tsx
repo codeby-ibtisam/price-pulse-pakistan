@@ -179,18 +179,18 @@ export default function EDAPanel({ data }: Props) {
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={timeSeriesData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-              <XAxis dataKey="week" tick={{ fontSize: 12, fill: '#45464d' }} />
-              <YAxis tick={{ fontSize: 12, fill: '#45464d' }} width={75}
+              <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" />
+              <XAxis dataKey="week" tick={{ fontSize: 12, fill: '#55635D' }} />
+              <YAxis tick={{ fontSize: 12, fill: '#55635D' }} width={75}
                 domain={[(lo: number) => Math.floor((lo * 0.98) / 10) * 10, (hi: number) => Math.ceil((hi * 1.02) / 10) * 10]}
                 tickFormatter={v => `Rs ${v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(0)}`} />
               <Tooltip
                 formatter={(v: number) => [`Rs ${v.toFixed(2)}`, 'Avg Price']}
-                contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+                contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
               />
               <Line
-                type="monotone" dataKey="avg" stroke="#006a61"
-                strokeWidth={2.5} dot={{ r: 4, fill: '#006a61' }} name="Avg Price" animationDuration={900} animationEasing="ease-out"
+                type="monotone" dataKey="avg" stroke="#13795A"
+                strokeWidth={2.5} dot={{ r: 4, fill: '#13795A' }} name="Avg Price" animationDuration={900} animationEasing="ease-out"
               />
             </LineChart>
           </ResponsiveContainer>
@@ -204,19 +204,19 @@ export default function EDAPanel({ data }: Props) {
           </p>
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={histData} layout="vertical" margin={{ top: 4, right: 40, left: 4, bottom: 18 }}>
-              <CartesianGrid stroke="#eceef0" horizontal={false} />
-              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: '#45464d' }}
-                label={{ value: 'Prices (count)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
-              <YAxis type="category" dataKey="label" width={104} tick={{ fontSize: 12, fill: '#1a1c1e' }} />
+              <CartesianGrid stroke="#E4EBE7" horizontal={false} />
+              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: '#55635D' }}
+                label={{ value: 'Prices (count)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#55635D' }} />
+              <YAxis type="category" dataKey="label" width={104} tick={{ fontSize: 12, fill: '#1F2D27' }} />
               <Tooltip cursor={{ fill: '#f3f4f6' }}
-                contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+                contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
                 formatter={(v: number) => [`${v} prices`, '']}
               />
               <Bar dataKey="count" radius={[0, 3, 3, 0]} animationDuration={900} animationEasing="ease-out">
                 {histData.map(d => (
-                  <Cell key={d.label} fill={d.label === topBand.label ? '#006a61' : '#9fc9bc'} />
+                  <Cell key={d.label} fill={d.label === topBand.label ? '#13795A' : '#9fc9bc'} />
                 ))}
-                <LabelList dataKey="count" position="right" fontSize={12} fill="#1a1c1e" fontWeight={600} />
+                <LabelList dataKey="count" position="right" fontSize={12} fill="#1F2D27" fontWeight={600} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>

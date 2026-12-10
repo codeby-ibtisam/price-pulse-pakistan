@@ -64,11 +64,11 @@ export default function DotPlot({
         {ticks.map(t => (
           <g key={t}>
             <line x1={x(t)} x2={x(t)} y1={MARGIN.top} y2={axisY} stroke={GREY.grid} strokeWidth={STROKE.grid} />
-            <line x1={x(t)} x2={x(t)} y1={axisY} y2={axisY + 5} stroke={GREY.ink} />
+            <line x1={x(t)} x2={x(t)} y1={axisY} y2={axisY + 5} stroke={GREY.axis} />
             <text x={x(t)} y={axisY + 18} fontSize={FONT.tick} textAnchor="middle" fill={GREY.ink}>{t}</text>
           </g>
         ))}
-        <line x1={labelWidth} x2={labelWidth + plotW} y1={axisY} y2={axisY} stroke={GREY.ink} />
+        <line x1={labelWidth} x2={labelWidth + plotW} y1={axisY} y2={axisY} stroke={GREY.axis} />
         <text x={labelWidth + plotW / 2} y={axisY + 38} fontSize={FONT.axisLabel} textAnchor="middle" fill={GREY.secondaryText}>
           {xLabel}
         </text>

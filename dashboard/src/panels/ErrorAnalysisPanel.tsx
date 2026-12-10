@@ -22,12 +22,12 @@ const RES_KEY: Record<ModelKey, string> = {
 }
 
 const MODEL_COLORS: Record<ModelKey, string> = {
-  'Random Forest': '#000000',
-  'XGBoost': '#006a61',
-  'Ridge': '#7c839b',
-  'Lasso': '#565e74',
+  'Random Forest': '#7B5CC4',
+  'XGBoost': '#0F9D8A',
+  'Ridge': '#E8772E',
+  'Lasso': '#0B5D44',
   'SARIMAX': '#2F6DB5',
-  'Prophet': '#8e44ad',
+  'Prophet': '#C2417A',
 }
 
 /** Test MAE / train MAE: how much worse a model does on weeks it has not seen. */
@@ -100,11 +100,11 @@ function ErrTooltip({ active, payload }: { active?: boolean; payload?: { payload
   if (!active || !payload?.length) return null
   const d = payload[0].payload
   return (
-    <div className="bg-white border border-[#c6c6cd] rounded px-3 py-2 text-[12px] shadow-sm">
-      <p className="font-semibold text-[#1a1c1e]">{d.item}</p>
-      <p className="text-[#45464d]">Week of {d.week}</p>
-      <p className="text-[#45464d]">Real price: Rs {d.actual.toLocaleString('en-PK', { maximumFractionDigits: 2 })}</p>
-      <p className="text-[#45464d]">Forecast: Rs {d.predicted.toLocaleString('en-PK', { maximumFractionDigits: 2 })}</p>
+    <div className="bg-white border border-[#C3CFCA] rounded px-3 py-2 text-[12px] shadow-sm">
+      <p className="font-semibold text-[#1F2D27]">{d.item}</p>
+      <p className="text-[#55635D]">Week of {d.week}</p>
+      <p className="text-[#55635D]">Real price: Rs {d.actual.toLocaleString('en-PK', { maximumFractionDigits: 2 })}</p>
+      <p className="text-[#55635D]">Forecast: Rs {d.predicted.toLocaleString('en-PK', { maximumFractionDigits: 2 })}</p>
       <p className="font-semibold mt-1" style={{ color: STATUS[missStatus(Math.abs(d.pct))].fg }}>
         {fmtPct(d.pct)} — forecast was {d.pct > 0 ? 'too low' : d.pct < 0 ? 'too high' : 'exact'}
       </p>
@@ -306,15 +306,15 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           </div>
           <ResponsiveContainer width="100%" height={330}>
             <ScatterChart margin={{ top: 8, right: 16, left: 8, bottom: 24 }}>
-              <CartesianGrid stroke="#eceef0" vertical={false} />
+              <CartesianGrid stroke="#E4EBE7" vertical={false} />
               <ReferenceArea y1={-CLOSE_PCT} y2={CLOSE_PCT} fill={STATUS.good.solid} fillOpacity={0.12} stroke="none" />
-              <ReferenceLine y={0} stroke="#1a1c1e" strokeWidth={1} />
+              <ReferenceLine y={0} stroke="#1F2D27" strokeWidth={1} />
               <XAxis type="number" dataKey="x" domain={[0.5, nWeeks + 0.5]} ticks={weekTicks} interval={0}
-                tickFormatter={v => weekLabel(v)} tick={{ fontSize: 12, fill: '#45464d' }}
-                label={{ value: 'Test week (2026)', position: 'insideBottom', offset: -14, fontSize: 12, fill: '#45464d' }} />
+                tickFormatter={v => weekLabel(v)} tick={{ fontSize: 12, fill: '#55635D' }}
+                label={{ value: 'Test week (2026)', position: 'insideBottom', offset: -14, fontSize: 12, fill: '#55635D' }} />
               <YAxis type="number" dataKey="y" domain={[-CLIP_PCT, CLIP_PCT]} ticks={[-10, -5, 0, 5, 10]}
-                tickFormatter={v => fmtPct(v, 0)} tick={{ fontSize: 12, fill: '#45464d' }} width={52}
-                label={{ value: 'Forecast error (% of price)', angle: -90, position: 'insideLeft', offset: -2, fontSize: 12, fill: '#45464d', style: { textAnchor: 'middle' } }} />
+                tickFormatter={v => fmtPct(v, 0)} tick={{ fontSize: 12, fill: '#55635D' }} width={52}
+                label={{ value: 'Forecast error (% of price)', angle: -90, position: 'insideLeft', offset: -2, fontSize: 12, fill: '#55635D', style: { textAnchor: 'middle' } }} />
               <Tooltip content={<ErrTooltip />} cursor={false} />
               <Scatter data={errDots} shape={<ErrShape />} animationDuration={900} animationEasing="ease-out" />
             </ScatterChart>
@@ -336,15 +336,15 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           <p className="text-label-sm text-on-surface-variant mt-1 mb-3">Number of forecasts in each error range</p>
           <ResponsiveContainer width="100%" height={330}>
             <BarChart data={histData} layout="vertical" margin={{ top: 4, right: 36, left: 4, bottom: 18 }}>
-              <CartesianGrid stroke="#eceef0" horizontal={false} />
-              <XAxis type="number" tick={{ fontSize: 11, fill: '#45464d' }} allowDecimals={false}
-                label={{ value: 'Forecasts (count)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
-              <YAxis type="category" dataKey="label" width={86} tick={{ fontSize: 12, fill: '#1a1c1e' }} />
-              <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+              <CartesianGrid stroke="#E4EBE7" horizontal={false} />
+              <XAxis type="number" tick={{ fontSize: 11, fill: '#55635D' }} allowDecimals={false}
+                label={{ value: 'Forecasts (count)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#55635D' }} />
+              <YAxis type="category" dataKey="label" width={86} tick={{ fontSize: 12, fill: '#1F2D27' }} />
+              <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
                 formatter={(v: number) => [`${v} forecasts`, '']} />
               <Bar dataKey="count" radius={[0, 3, 3, 0]} animationDuration={900} animationEasing="ease-out">
                 {histData.map(d => <Cell key={d.label} fill={STATUS[d.status].solid} />)}
-                <LabelList dataKey="count" position="right" fontSize={12} fill="#1a1c1e" fontWeight={600} />
+                <LabelList dataKey="count" position="right" fontSize={12} fill="#1F2D27" fontWeight={600} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
@@ -364,15 +364,15 @@ export default function ErrorAnalysisPanel({ data }: Props) {
         </p>
         <ResponsiveContainer width="100%" height={TOP_HARD * 30 + 40}>
           <BarChart data={hardItems} layout="vertical" margin={{ top: 4, right: 48, left: 8, bottom: 18 }}>
-            <CartesianGrid stroke="#eceef0" horizontal={false} />
-            <XAxis type="number" tickFormatter={v => `${v}%`} tick={{ fontSize: 12, fill: '#45464d' }}
-              label={{ value: 'Average miss (% of price)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
-            <YAxis type="category" dataKey="item" width={210} tick={{ fontSize: 12, fill: '#1a1c1e' }} />
-            <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+            <CartesianGrid stroke="#E4EBE7" horizontal={false} />
+            <XAxis type="number" tickFormatter={v => `${v}%`} tick={{ fontSize: 12, fill: '#55635D' }}
+              label={{ value: 'Average miss (% of price)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#55635D' }} />
+            <YAxis type="category" dataKey="item" width={210} tick={{ fontSize: 12, fill: '#1F2D27' }} />
+            <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
               formatter={(v: number) => [`${v.toFixed(1)}% average miss`, '']} />
             <Bar dataKey="err" radius={[0, 3, 3, 0]} animationDuration={900} animationEasing="ease-out">
               {hardItems.map(d => <Cell key={d.item} fill={STATUS[d.err >= HARD_BAD_PCT ? 'bad' : d.err > CLOSE_PCT ? 'warn' : 'good'].solid} />)}
-              <LabelList dataKey="err" position="right" fontSize={12} fill="#1a1c1e" fontWeight={600} formatter={(v: number) => `${v.toFixed(1)}%`} />
+              <LabelList dataKey="err" position="right" fontSize={12} fill="#1F2D27" fontWeight={600} formatter={(v: number) => `${v.toFixed(1)}%`} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -394,30 +394,30 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           </div>
           <div className="flex gap-4 text-label-sm">
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-sm bg-[#c9ccd0] border border-[#7c7f85]" />
+              <div className="w-3 h-3 rounded-sm bg-[#B8D9C9] border border-[#7c7f85]" />
               <span className="text-on-surface-variant">Train MAE</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-sm bg-[#006a61]" />
+              <div className="w-3 h-3 rounded-sm bg-[#13795A]" />
               <span className="text-on-surface-variant">Test MAE</span>
             </div>
           </div>
         </div>
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={trainTest} margin={{ top: 22, right: 10, left: 4, bottom: 5 }} barGap={4}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" vertical={false} />
-            <XAxis dataKey="model" tick={{ fontSize: 13, fill: '#1a1c1e' }} />
-            <YAxis tick={{ fontSize: 12, fill: '#45464d' }} tickFormatter={v => `Rs ${v}`} width={60}
-              label={{ value: 'MAE (PKR)', angle: -90, position: 'insideLeft', fontSize: 12, fill: '#45464d', style: { textAnchor: 'middle' } }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" vertical={false} />
+            <XAxis dataKey="model" tick={{ fontSize: 13, fill: '#1F2D27' }} />
+            <YAxis tick={{ fontSize: 12, fill: '#55635D' }} tickFormatter={v => `Rs ${v}`} width={60}
+              label={{ value: 'MAE (PKR)', angle: -90, position: 'insideLeft', fontSize: 12, fill: '#55635D', style: { textAnchor: 'middle' } }} />
             <Tooltip
-              contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+              contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
               formatter={(v: number) => [`Rs ${v.toFixed(2)} PKR`, '']}
             />
-            <Bar dataKey="train" name="Train MAE" animationDuration={900} animationEasing="ease-out" fill="#c9ccd0" stroke="#7c7f85" radius={[2, 2, 0, 0]}>
-              <LabelList dataKey="train" position="top" fontSize={11} fill="#45464d" formatter={(v: number) => v.toFixed(1)} />
+            <Bar dataKey="train" name="Train MAE" animationDuration={900} animationEasing="ease-out" fill="#B8D9C9" stroke="#7c7f85" radius={[2, 2, 0, 0]}>
+              <LabelList dataKey="train" position="top" fontSize={11} fill="#55635D" formatter={(v: number) => v.toFixed(1)} />
             </Bar>
-            <Bar dataKey="test" name="Test MAE" animationDuration={900} animationEasing="ease-out" fill="#006a61" radius={[2, 2, 0, 0]}>
-              <LabelList dataKey="test" position="top" fontSize={11} fill="#1a1c1e" fontWeight={600} formatter={(v: number) => v.toFixed(1)} />
+            <Bar dataKey="test" name="Test MAE" animationDuration={900} animationEasing="ease-out" fill="#13795A" radius={[2, 2, 0, 0]}>
+              <LabelList dataKey="test" position="top" fontSize={11} fill="#1F2D27" fontWeight={600} formatter={(v: number) => v.toFixed(1)} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>

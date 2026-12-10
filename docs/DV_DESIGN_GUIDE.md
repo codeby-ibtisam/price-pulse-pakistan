@@ -14,9 +14,13 @@ colour-blind readers. (Changed Dec 2026: the dashboard now uses colour; before t
 | Moderate / keep an eye on it | Amber `#E0A100`, text `#9A6200` |
 | A second series that is neither good nor bad (comparison city, forecast line) | Blue `#2F6DB5` |
 | Item groups (small multiples) | Energy `#E8772E`, food `#0B5D44`, clothing `#5B4B9A`, household `#0F766E` |
-| Background / context / no-data segments | `#BBBBBB` |
-| Gridlines | `#DDDDDD`, thin (0.6 px) |
-| Text | `#000000`; secondary text `#444444` |
+| Background / context / no-data segments | Sage grey `#C3CFCA` |
+| Gridlines | `#E4EBE7`, thin (0.6 px); axis lines and ticks `#9DB0A7` |
+| Text | Deep green-black `#1F2D27`; secondary text `#55635D` |
+| Bars | Each bar fades from a light tint at zero to its full colour at the end (rise `#F4A094`→`#C8302A`, fall `#E3F4EA`→`#9AD5B1` with green outline, single-colour `#7FD0AC`→`#0B5D44`, longer bars more opaque); rounded outer end |
+| Single highlighted line | Soft fade of its colour underneath (22% → 0%), broken at missing weeks |
+| Model comparison | Lasso `#0B5D44`, Ridge `#E8772E`, XGBoost `#0F9D8A`, Random Forest `#7B5CC4`, SARIMAX `#2F6DB5`, Prophet `#C2417A`, actual `#9AA8A2` |
+| Tooltip | White, rounded (10 px), soft green shadow |
 | Heatmap | Diverging around the national level: dark green `#1B7F4B` = much cheaper, near-white `#F4F4F2` = about the same, dark red `#A61B1B` = much dearer |
 | App chrome | Sidebar dark green `#0B3D2E`, accent amber `#F2A93B` |
 

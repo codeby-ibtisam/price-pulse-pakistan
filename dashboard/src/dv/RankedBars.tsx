@@ -1,7 +1,8 @@
+import { useId } from 'react'
 import {
   Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
-import { COLOR, FONT, GREY, STROKE, axisLabel, axisProps, gridProps, tooltipProps } from './chartStyle'
+import { BAR_GRADIENT, COLOR, FONT, GREY, STROKE, axisLabel, axisProps, gridProps, tooltipProps } from './chartStyle'
 
 export interface RankedRow {
   name: string
@@ -48,6 +49,7 @@ export function niceStep(raw: number): number {
 export default function RankedBars({
   rows, xLabel, formatValue, diverging = false, rowHeight = ROW_HEIGHT, labelWidth = LABEL_WIDTH,
 }: RankedBarsProps) {
+  const uid = useId().replace(/:/g, '')
   const height = rows.length * rowHeight + CHART_PADDING
   const values = rows.map(r => r.value)
   const lo = Math.min(0, ...values)
@@ -63,6 +65,20 @@ export default function RankedBars({
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 16, bottom: 24, left: 4 }} barCategoryGap={3}>
+          <defs>
+            {(['rise', 'fall', 'neutral'] as const).map(k => (
+              <g key={k}>
+                <linearGradient id={`${uid}-${k}-pos`} x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0%" stopColor={BAR_GRADIENT[k][0]} />
+                  <stop offset="100%" stopColor={BAR_GRADIENT[k][1]} />
+                </linearGradient>
+                <linearGradient id={`${uid}-${k}-neg`} x1="1" x2="0" y1="0" y2="0">
+                  <stop offset="0%" stopColor={BAR_GRADIENT[k][0]} />
+                  <stop offset="100%" stopColor={BAR_GRADIENT[k][1]} />
+                </linearGradient>
+              </g>
+            ))}
+          </defs>
           <CartesianGrid {...gridProps} horizontal={false} />
           <XAxis
             type="number"
@@ -95,12 +111,19 @@ export default function RankedBars({
             }}
           />
           <ReferenceLine x={0} stroke={GREY.ink} strokeWidth={STROKE.barOutline} />
-          <Bar dataKey="value" animationDuration={900} animationEasing="ease-out" strokeWidth={STROKE.barOutline} radius={2}>
+          <Bar dataKey="value" animationDuration={900} animationEasing="ease-out" strokeWidth={STROKE.barOutline}>
             {rows.map(r => {
-              const fall = diverging && r.value < 0
-              const fill = !diverging ? COLOR.primaryFill : fall ? COLOR.fallFill : COLOR.rise
-              const stroke = !diverging ? COLOR.primary : fall ? COLOR.fall : COLOR.riseDark
-              return <Cell key={r.name} fill={fill} stroke={stroke} />
+              const neg = r.value < 0
+              const fall = diverging && neg
+              const kind = !diverging ? 'neutral' : fall ? 'fall' : 'rise'
+              const fill = `url(#${uid}-${kind}-${neg ? 'neg' : 'pos'})`
+              // single-colour bars: a longer bar is also more opaque, so size reads twice
+              const share = !diverging && hi > 0 ? r.value / hi : 1
+              const radius = (neg ? [4, 0, 0, 4] : [0, 4, 4, 0]) as unknown as number
+              return (
+                <Cell key={r.name} fill={fill} fillOpacity={diverging ? 1 : 0.5 + 0.5 * share}
+                  stroke={fall ? COLOR.fall : 'none'} radius={radius} />
+              )
             })}
             <LabelList
               dataKey="value"

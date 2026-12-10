@@ -44,10 +44,10 @@ function MiniBar({ label, value, max, color, text, delay = 0 }: {
 }) {
   return (
     <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto] items-center gap-2 text-[13px]">
-      <span className="truncate text-[#1a1c1e]" title={label}>{label}</span>
-      <span className="h-2.5 rounded-full bg-[#EEF0F2] overflow-hidden">
+      <span className="truncate text-[#1F2D27]" title={label}>{label}</span>
+      <span className="h-2.5 rounded-full bg-[#EEF3F0] overflow-hidden">
         <span className="block h-full rounded-full bar-grow"
-          style={{ width: `${Math.max(3, (Math.abs(value) / max) * 100)}%`, background: color, animationDelay: `${delay}ms` }} />
+          style={{ width: `${Math.max(3, (Math.abs(value) / max) * 100)}%`, background: `linear-gradient(90deg, ${color}66, ${color})`, animationDelay: `${delay}ms` }} />
       </span>
       <span className="font-semibold tabular-nums" style={{ color }}>{text}</span>
     </div>
@@ -330,7 +330,7 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
             return (
               <div key={g.group} className="flex items-center gap-3">
                 <div className="flex-1 min-w-0">
-                  <p className="text-[13px] font-semibold text-[#1a1c1e]">{g.group.charAt(0).toUpperCase() + g.group.slice(1)}</p>
+                  <p className="text-[13px] font-semibold text-[#1F2D27]">{g.group.charAt(0).toUpperCase() + g.group.slice(1)}</p>
                   <p className="text-[12px] text-[#444444]">{g.n_items} items</p>
                 </div>
                 <Sparkline values={g.index} color={color} width={96} />
@@ -346,12 +346,12 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
           link="Explore items" onClick={onOpen && (() => onOpen('items'))}>
           <div className="rounded-lg p-3" style={{ background: STATUS.warn.bg }}>
             <p className="text-[12px] uppercase tracking-wide font-semibold" style={{ color: STATUS.warn.fg }}>Jumps around most</p>
-            <p className="text-[18px] font-semibold text-[#1a1c1e]">{jumpyName}</p>
+            <p className="text-[18px] font-semibold text-[#1F2D27]">{jumpyName}</p>
             <p className="text-[13px] text-[#444444]">moves {jumpy.mean_abs_weekly_pct.toFixed(1)}% a week on average (up or down)</p>
           </div>
           <div className="rounded-lg p-3" style={{ background: STATUS.bad.bg }}>
             <p className="text-[12px] uppercase tracking-wide font-semibold" style={{ color: STATUS.bad.fg }}>Biggest city price gap</p>
-            <p className="text-[18px] font-semibold text-[#1a1c1e]">{gapName}</p>
+            <p className="text-[18px] font-semibold text-[#1F2D27]">{gapName}</p>
             <p className="text-[13px] text-[#444444]">
               {fmtPkr(gap.dearest_price)} in {gap.dearest_city} vs {fmtPkr(gap.cheapest_price)} in {gap.cheapest_city}
               {' '}({(gap.dearest_price / gap.cheapest_price).toFixed(1)}×)
@@ -375,7 +375,7 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
                   </span>
                 </div>
                 <div>
-                  <p className="text-[18px] font-semibold text-[#1a1c1e]">{model.name}</p>
+                  <p className="text-[18px] font-semibold text-[#1F2D27]">{model.name}</p>
                   <p className="text-[13px] text-[#444444]">
                     best of 6 models; next-week prices are off by about <b>{model.metrics.MAPE.toFixed(1)}%</b> on average
                   </p>

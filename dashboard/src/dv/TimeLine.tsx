@@ -141,13 +141,13 @@ export default function TimeLine({
         )}
 
         {/* x axis */}
-        <line x1={margin.left} x2={margin.left + plotW} y1={margin.top + plotH} y2={margin.top + plotH} stroke={GREY.ink} />
+        <line x1={margin.left} x2={margin.left + plotW} y1={margin.top + plotH} y2={margin.top + plotH} stroke={GREY.axis} />
         {shownMonths.map((t, i) => {
           const d = new Date(t)
           const showYear = i === 0 || new Date(shownMonths[i - 1]).getUTCFullYear() !== d.getUTCFullYear()
           return (
             <g key={t}>
-              <line x1={x(t)} x2={x(t)} y1={margin.top + plotH} y2={margin.top + plotH + 5} stroke={GREY.ink} />
+              <line x1={x(t)} x2={x(t)} y1={margin.top + plotH} y2={margin.top + plotH + 5} stroke={GREY.axis} />
               <text x={x(t)} y={margin.top + plotH + 19} fontSize={FONT.tick} textAnchor="middle" fill={GREY.ink}>
                 {MONTH_NAMES[d.getUTCMonth()]}
               </text>
@@ -187,6 +187,36 @@ export default function TimeLine({
 
         {/* series */}
         <g clipPath={`url(#${clipId})`}>
+        {/* soft fade under the one highlighted line (stops at missing weeks, so gaps stay visible) */}
+        {(() => {
+          const main = series.filter(s => !s.muted && !s.dash)
+          if (main.length !== 1) return null
+          const s = main[0]
+          const color = s.color ?? COLOR.primary
+          const base = margin.top + plotH
+          const runs: number[][] = []
+          let run: number[] = []
+          s.values.forEach((v, i) => {
+            if (v === null) { if (run.length) runs.push(run); run = []; return }
+            run.push(i)
+            if (i < s.values.length - 1 && isGap(i)) { runs.push(run); run = [] }
+          })
+          if (run.length) runs.push(run)
+          return (
+            <g>
+              <defs>
+                <linearGradient id={`${clipId}-area`} x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stopColor={color} stopOpacity={0.22} />
+                  <stop offset="100%" stopColor={color} stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              {runs.filter(r => r.length > 1).map(r => (
+                <path key={r[0]} fill={`url(#${clipId}-area)`}
+                  d={`M${x(ms[r[0]])},${base} ` + r.map(i => `L${x(ms[i])},${y(s.values[i]!)}`).join(' ') + ` L${x(ms[r[r.length - 1]])},${base} Z`} />
+              ))}
+            </g>
+          )
+        })()}
         {series.map(s => {
           const color = s.muted ? GREY.context : s.color ?? COLOR.primary
           const w = s.muted ? STROKE.thinLine : STROKE.line

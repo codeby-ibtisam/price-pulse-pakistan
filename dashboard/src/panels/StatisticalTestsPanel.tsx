@@ -69,18 +69,18 @@ function CorrelogramCard({ title, subtitle, values, ci }: {
       <p className="text-body-sm text-on-surface-variant mb-4">{subtitle}</p>
       <ResponsiveContainer width="100%" height={220}>
         <BarChart data={rows} margin={{ top: 10, right: 10, left: 0, bottom: 18 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
-          <XAxis dataKey="lag" tick={{ fontSize: 12, fill: '#45464d' }}
-            label={{ value: 'Lag (weeks back)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#45464d' }} />
-          <YAxis domain={[lo, 1]} ticks={yTicks} tick={{ fontSize: 12, fill: '#45464d' }} width={40}
+          <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" />
+          <XAxis dataKey="lag" tick={{ fontSize: 12, fill: '#55635D' }}
+            label={{ value: 'Lag (weeks back)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#55635D' }} />
+          <YAxis domain={[lo, 1]} ticks={yTicks} tick={{ fontSize: 12, fill: '#55635D' }} width={40}
             tickFormatter={(v: number) => v.toFixed(1)} />
-          <Tooltip contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }} />
-          <ReferenceLine y={ci} stroke="#006a61" strokeDasharray="4 2" />
-          <ReferenceLine y={-ci} stroke="#006a61" strokeDasharray="4 2" />
-          <ReferenceLine y={0} stroke="#c6c6cd" />
+          <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }} />
+          <ReferenceLine y={ci} stroke="#13795A" strokeDasharray="4 2" />
+          <ReferenceLine y={-ci} stroke="#13795A" strokeDasharray="4 2" />
+          <ReferenceLine y={0} stroke="#C3CFCA" />
           <Bar dataKey="value" radius={[2, 2, 0, 0]}>
             {rows.map((entry, i) => (
-              <Cell key={i} fill={Math.abs(entry.value) > ci ? '#000000' : '#c6c6cd'} />
+              <Cell key={i} fill={Math.abs(entry.value) > ci ? '#13795A' : '#CFDAD5'} />
             ))}
           </Bar>
         </BarChart>
@@ -240,18 +240,18 @@ export default function StatisticalTestsPanel({ data }: Props) {
           </p>
           <ResponsiveContainer width="100%" height={260}>
             <ScatterChart margin={{ top: 10, right: 16, left: 4, bottom: 22 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" />
               <XAxis type="number" dataKey="theoretical" domain={[Math.floor(lo), Math.ceil(hi)]} ticks={qqTicks}
-                tick={{ fontSize: 12, fill: '#45464d' }}
-                label={{ value: 'Expected if normal (theoretical quantiles)', position: 'insideBottom', offset: -14, fontSize: 12, fill: '#45464d' }} />
+                tick={{ fontSize: 12, fill: '#55635D' }}
+                label={{ value: 'Expected if normal (theoretical quantiles)', position: 'insideBottom', offset: -14, fontSize: 12, fill: '#55635D' }} />
               <YAxis type="number" dataKey="sample" domain={[Math.floor(lo), Math.ceil(hi)]} ticks={qqTicks}
-                tick={{ fontSize: 12, fill: '#45464d' }} width={44}
-                label={{ value: 'Observed quantiles', angle: -90, position: 'insideLeft', offset: 10, fontSize: 12, fill: '#45464d', style: { textAnchor: 'middle' } }} />
-              <Tooltip contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+                tick={{ fontSize: 12, fill: '#55635D' }} width={44}
+                label={{ value: 'Observed quantiles', angle: -90, position: 'insideLeft', offset: 10, fontSize: 12, fill: '#55635D', style: { textAnchor: 'middle' } }} />
+              <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
                 formatter={(v: number) => v.toFixed(2)} />
               <ReferenceLine segment={[{ x: Math.floor(lo), y: Math.floor(lo) }, { x: Math.ceil(hi), y: Math.ceil(hi) }]}
                 stroke="#ba1a1a" strokeDasharray="4 3" ifOverflow="hidden" />
-              <Scatter data={s.qq} fill="#006a61" fillOpacity={0.85} animationDuration={900} animationEasing="ease-out" />
+              <Scatter data={s.qq} fill="#13795A" fillOpacity={0.85} animationDuration={900} animationEasing="ease-out" />
             </ScatterChart>
           </ResponsiveContainer>
           <p className="text-label-sm text-on-surface-variant mt-2 text-center">

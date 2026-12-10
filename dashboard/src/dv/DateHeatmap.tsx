@@ -112,10 +112,10 @@ export default function DateHeatmap({ rows, weeks, min: dataMin, max: dataMax, c
         ))}
 
         {/* date axis */}
-        <line x1={LABEL_WIDTH} x2={LABEL_WIDTH + plotW} y1={gridBottom + 4} y2={gridBottom + 4} stroke={GREY.ink} />
+        <line x1={LABEL_WIDTH} x2={LABEL_WIDTH + plotW} y1={gridBottom + 4} y2={gridBottom + 4} stroke={GREY.axis} />
         {months.map(ms => (
           <g key={ms}>
-            <line x1={x(ms)} x2={x(ms)} y1={gridBottom + 4} y2={gridBottom + 9} stroke={GREY.ink} />
+            <line x1={x(ms)} x2={x(ms)} y1={gridBottom + 4} y2={gridBottom + 9} stroke={GREY.axis} />
             <text x={x(ms)} y={gridBottom + 23} fontSize={FONT.tick} textAnchor="middle" fill={GREY.ink}>{fmtDateTick(ms)}</text>
           </g>
         ))}

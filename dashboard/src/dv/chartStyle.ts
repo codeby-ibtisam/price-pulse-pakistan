@@ -6,11 +6,12 @@
 
 /** Greys (design guide section 1). */
 export const GREY = {
-  ink: '#000000', // main data, text
-  main: '#222222', // main data alternative
-  secondaryText: '#444444',
-  context: '#BBBBBB', // background bars, context series
-  grid: '#DDDDDD', // gridlines
+  ink: '#1F2D27', // text and labels: deep green-black, softer than pure black
+  main: '#2B3A34', // main data alternative
+  secondaryText: '#55635D',
+  context: '#C3CFCA', // background bars, context series (sage grey)
+  grid: '#E4EBE7', // gridlines
+  axis: '#9DB0A7', // axis lines and tick marks
   white: '#FFFFFF',
 } as const
 
@@ -61,6 +62,24 @@ export const HEAT_RAMP = [
   '#1B7F4B', '#5DB37E', '#BFE3CB', '#F4F4F2', '#F7C3B8', '#E06B5A', '#A61B1B',
 ] as const
 
+/**
+ * Bar gradients: each bar fades from a lighter tint (at zero) to its full colour (at the bar end).
+ * Rises stay dark red, falls stay light green, so they still differ in greyscale.
+ */
+export const BAR_GRADIENT = {
+  rise: ['#F4A094', '#C8302A'],
+  fall: ['#E3F4EA', '#9AD5B1'],
+  neutral: ['#7FD0AC', '#0B5D44'],
+} as const
+
+/** Mix two hex colours: t = 0 gives a, t = 1 gives b. */
+export function mixHex(a: string, b: string, t: number): string {
+  const p = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))
+  const [ca, cb] = [p(a), p(b)]
+  const k = Math.min(1, Math.max(0, t))
+  return '#' + ca.map((v, i) => Math.round(v + (cb[i] - v) * k).toString(16).padStart(2, '0')).join('')
+}
+
 /** Line styles (section 2): at most three per chart. */
 export const DASH = {
   solid: undefined,
@@ -96,10 +115,10 @@ export const gridProps = {
 
 /** Recharts axis props shared by XAxis / YAxis. */
 export const axisProps = {
-  stroke: GREY.ink,
+  stroke: GREY.axis,
   tick: { fill: GREY.ink, fontSize: FONT.tick },
-  tickLine: { stroke: GREY.ink },
-  axisLine: { stroke: GREY.ink },
+  tickLine: { stroke: GREY.axis },
+  axisLine: { stroke: GREY.axis },
 } as const
 
 /** Axis label (unit) style for Recharts `label` prop. */
@@ -117,14 +136,15 @@ export function axisLabel(value: string, position: 'insideBottom' | 'insideLeft'
 export const tooltipProps = {
   contentStyle: {
     background: GREY.white,
-    border: `1px solid ${GREY.ink}`,
-    borderRadius: 0,
+    border: '1px solid #D5E0DA',
+    borderRadius: 10,
+    boxShadow: '0 8px 24px rgba(11, 61, 46, 0.14)',
     fontSize: FONT.tick,
     color: GREY.ink,
   },
   itemStyle: { color: GREY.ink },
   labelStyle: { color: GREY.ink, fontWeight: 600 },
-  cursor: { fill: 'rgba(0,0,0,0.06)' },
+  cursor: { fill: 'rgba(11,93,68,0.06)' },
   // tooltip follows the mouse at once (chart marks animate, the tooltip does not)
   isAnimationActive: false,
 } as const

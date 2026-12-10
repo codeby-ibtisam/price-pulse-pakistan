@@ -91,19 +91,19 @@ export default function PreprocessingPanel({ data }: Props) {
           </p>
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={series} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eceef0" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" />
               <XAxis
                 dataKey="ms" type="number" scale="time" domain={['dataMin', 'dataMax']}
                 tickFormatter={v => new Date(v).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })}
-                tick={{ fontSize: 11, fill: '#45464d' }}
+                tick={{ fontSize: 11, fill: '#55635D' }}
               />
-              <YAxis tick={{ fontSize: 11, fill: '#45464d' }} width={60} tickFormatter={v => `Rs ${v}`} domain={['auto', 'auto']} />
+              <YAxis tick={{ fontSize: 11, fill: '#55635D' }} width={60} tickFormatter={v => `Rs ${v}`} domain={['auto', 'auto']} />
               <Tooltip
-                contentStyle={{ borderRadius: 4, border: '1px solid #c6c6cd', fontSize: 12 }}
+                contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
                 labelFormatter={v => fmtDate(new Date(v as number).toISOString().slice(0, 10))}
                 formatter={(v: number) => [pkr(v), 'Basket mean']}
               />
-              <Line type="linear" dataKey="raw" stroke="#006a61" strokeWidth={2} dot={{ r: 2.5, fill: '#006a61' }} connectNulls={false} animationDuration={900} animationEasing="ease-out" />
+              <Line type="linear" dataKey="raw" stroke="#13795A" strokeWidth={2} dot={{ r: 2.5, fill: '#13795A' }} connectNulls={false} animationDuration={900} animationEasing="ease-out" />
             </LineChart>
           </ResponsiveContainer>
           <p className="text-label-sm text-on-surface-variant mt-2 text-center">
