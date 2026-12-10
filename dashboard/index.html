@@ -9,8 +9,46 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <style>
+      /* Opening splash: shown at once, before the app's JavaScript arrives; App.tsx fades it out */
+      #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: radial-gradient(60% 55% at 50% 45%, #12744F 0%, #0B4A35 55%, #062A1E 100%);
+        color: #fff; font-family: Geist, system-ui, sans-serif; transition: opacity .6s ease, transform .6s ease; }
+      #splash.splash-out { opacity: 0; transform: scale(1.04); pointer-events: none; }
+      #splash .sp-logo { width: 76px; height: 76px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, #F6E3A1, #E9C66B); box-shadow: 0 12px 40px rgba(0,0,0,.35);
+        animation: sp-pop .7s cubic-bezier(.2,1.4,.4,1) both; }
+      #splash .sp-logo path, #splash .sp-logo rect { stroke-dasharray: 60; stroke-dashoffset: 60; animation: sp-draw .9s ease-out .45s forwards; }
+      #splash .sp-logo rect { animation-delay: .3s; }
+      #splash h1 { margin: 26px 0 0; font-size: 38px; font-weight: 700; letter-spacing: -.5px; animation: sp-up .7s ease-out .25s both; }
+      #splash p { margin: 14px 0 0; font-size: 15px; color: #DCEDE5; animation: sp-up .7s ease-out .45s both; }
+      #splash .sp-bar { margin-top: 22px; width: 150px; height: 3px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden;
+        animation: sp-up .7s ease-out .6s both; }
+      #splash .sp-bar span { display: block; height: 100%; width: 85%; border-radius: 3px; background: #F6E3A1;
+        transform-origin: left; animation: sp-load 1.6s cubic-bezier(.3,.7,.4,1) .7s both; transition: width .35s ease; }
+      #splash.splash-done .sp-bar span { width: 100%; }
+      @keyframes sp-pop { from { opacity: 0; transform: scale(.6) rotate(-8deg); } to { opacity: 1; transform: none; } }
+      @keyframes sp-draw { to { stroke-dashoffset: 0; } }
+      @keyframes sp-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+      @keyframes sp-load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      @media (prefers-reduced-motion: reduce) { #splash, #splash * { animation: none !important; transition: none !important; stroke-dashoffset: 0 !important; } }
+    </style>
   </head>
   <body>
+    <div id="splash" role="status" aria-label="Loading Price Pulse Pakistan">
+      <div class="sp-logo">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#0B3D2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 13l5-5 4 4 8-8" />
+          <path d="M16 4h4v4" />
+          <rect x="5" y="16" width="2" height="5" rx=".5" />
+          <rect x="11" y="14" width="2" height="7" rx=".5" />
+          <rect x="17" y="12" width="2" height="9" rx=".5" />
+        </svg>
+      </div>
+      <h1>Price Pulse Pakistan</h1>
+      <p>Pakistan's weekly prices, made readable</p>
+      <div class="sp-bar"><span></span></div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

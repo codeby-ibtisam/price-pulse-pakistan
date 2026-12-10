@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useSplash, useScrollReveal } from './dv/motion'
 import { PanelId, NavItem, DashboardData, ModelMetrics } from './types'
 import EDAPanel from './panels/EDAPanel'
 import PreprocessingPanel from './panels/PreprocessingPanel'
@@ -87,6 +88,8 @@ export default function App() {
   }, [])
 
   const activeNav = NAV_ITEMS.find(n => n.id === activePanel)!
+  useSplash(Boolean((dv || dvError) && data.edaSummary))
+  useScrollReveal(activePanel)
 
   return (
     <div className="flex min-h-screen bg-[#F3F6F4] text-on-surface font-sans">
@@ -245,7 +248,7 @@ export default function App() {
             >
               <span className="material-symbols-outlined">menu</span>
             </button>
-            <span className="hidden md:flex items-center gap-2 text-headline-md font-black text-[#0B3D2E]">
+            <span key={activePanel} className="header-swap hidden md:flex items-center gap-2 text-headline-md font-black text-[#0B3D2E]">
               <span className="material-symbols-outlined text-[#E8772E] text-[26px]">{activeNav.icon}</span>
               {activeNav.label}
             </span>

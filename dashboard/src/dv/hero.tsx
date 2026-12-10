@@ -90,7 +90,9 @@ export function PageHero({ eyebrow, title, subtitle, facts = [], right }: {
   return (
     <section className="relative overflow-hidden rounded-2xl p-7 text-white shadow-md"
       style={{ background: 'linear-gradient(120deg, #0B3D2E 0%, #0B5D44 60%, #13795A 100%)' }}>
-      <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+      <span className="hero-glow g1" aria-hidden />
+      <span className="hero-glow g2" aria-hidden />
+      <div className="relative flex flex-col lg:flex-row lg:items-start justify-between gap-6">
         <div className="max-w-[760px]">
           <p className="text-[13px] uppercase tracking-wider text-[#B9D8CB]">{eyebrow}</p>
           <h2 className="mt-2 text-[28px] leading-[38px] font-semibold">{title}</h2>
@@ -99,9 +101,9 @@ export function PageHero({ eyebrow, title, subtitle, facts = [], right }: {
         {right && <div className="dv-controls flex flex-col gap-1 shrink-0 hero-controls">{right}</div>}
       </div>
       {facts.length > 0 && (
-        <div className={`mt-6 grid grid-cols-2 gap-3 ${facts.length >= 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
-          {facts.map(f => (
-            <div key={f.label} className="rounded-xl bg-white/10 px-4 py-3 flex items-center gap-3 min-w-0">
+        <div className={`relative mt-6 grid grid-cols-2 gap-3 ${facts.length >= 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
+          {facts.map((f, i) => (
+            <div key={f.label} style={{ animationDelay: `${0.15 + i * 0.08}s` }} className="hero-fact rounded-xl bg-white/10 px-4 py-3 flex items-center gap-3 min-w-0">
               <span className="material-symbols-outlined text-[24px] text-[#F2C46B] shrink-0">{f.icon}</span>
               <div className="min-w-0">
                 <p className="text-[20px] leading-7 font-semibold tabular-nums truncate"
