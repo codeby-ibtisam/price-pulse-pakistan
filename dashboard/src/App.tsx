@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useSplash, useScrollReveal } from './dv/motion'
 import { PanelId, NavItem, DashboardData, ModelMetrics } from './types'
 import EDAPanel from './panels/EDAPanel'
@@ -78,7 +78,11 @@ const NO_CACHE: RequestInit = { cache: 'no-cache' }
 const DAY_MS = 86_400_000
 const RELEASE_GAP_DAYS = 7
 
-const SIDEBAR_KEY = 'pricepulse-sidebar-collapsed'
+const SIDEBAR_KEY = 'pricepulse-sidebar-pinned'
+/** The sidebar hides itself this long after the cursor leaves it (and after page load). */
+const AUTO_CLOSE_MS = 3500
+/** Short wait before opening, so passing the cursor over the rail does not open it. */
+const OPEN_DELAY_MS = 120
 /** Tailwind's md breakpoint: from here on the sidebar is fixed and can collapse. */
 const DESKTOP_QUERY = '(min-width: 768px)'
 
@@ -104,13 +108,24 @@ export default function App() {
   const themeKey = `${theme.dark ? 'd' : 'l'}${theme.cb ? 'c' : ''}`
   const { data: dv, error: dvError } = useDvData()
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  // Desktop only: the sidebar can shrink to an icon rail; the choice is remembered.
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === '1')
+  // Desktop: the sidebar rests as an icon rail and slides open while the cursor is on it,
+  // closing a few seconds after it leaves. Pinned = always open (remembered).
+  const [pinned, setPinned] = useState(() => localStorage.getItem(SIDEBAR_KEY) === '1')
+  const [peek, setPeek] = useState(true)  // open on first load, then it hides by itself
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
-  const mini = collapsed && isDesktop
-  const toggleSidebar = () => setCollapsed(c => {
-    localStorage.setItem(SIDEBAR_KEY, c ? '0' : '1')
-    return !c
+  const openTimer = useRef<number>()
+  const closeTimer = useRef<number>()
+  const rail = isDesktop && !pinned
+  const mini = rail && !peek
+  const clearTimers = () => { window.clearTimeout(openTimer.current); window.clearTimeout(closeTimer.current) }
+  const peekOpen = () => { clearTimers(); openTimer.current = window.setTimeout(() => setPeek(true), OPEN_DELAY_MS) }
+  const peekClose = () => { clearTimers(); closeTimer.current = window.setTimeout(() => setPeek(false), AUTO_CLOSE_MS) }
+  useEffect(() => { peekClose(); return clearTimers }, [])
+  const togglePin = () => setPinned(p => {
+    localStorage.setItem(SIDEBAR_KEY, p ? '0' : '1')
+    clearTimers()
+    setPeek(!p)
+    return !p
   })
   const [analysisOpen, setAnalysisOpen] = useState(false)
   const [data, setData] = useState<DashboardData>({
@@ -156,22 +171,26 @@ export default function App() {
 
       {/* Sidebar */}
       <aside
+        onMouseEnter={rail ? peekOpen : undefined}
+        onMouseLeave={rail ? peekClose : undefined}
+        onFocus={rail ? () => { clearTimers(); setPeek(true) } : undefined}
+        onBlur={rail ? e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) peekClose() } : undefined}
         className={`fixed left-0 top-0 h-screen z-40 flex flex-col py-4 side-bg text-white
-          transition-[width,padding,transform] duration-300 ease-out
-          ${mini ? 'w-[76px] px-2' : 'w-[280px] px-4'}
+          transition-[width,padding,transform,box-shadow] duration-300 ease-out
+          ${mini ? 'w-[76px] px-2' : 'w-[280px] px-4'} ${rail && !mini ? 'shadow-2xl' : ''}
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
       >
         {/* Collapse / expand (desktop) */}
         <button
           type="button"
-          onClick={toggleSidebar}
-          aria-label={mini ? 'Expand sidebar' : 'Collapse sidebar'}
-          title={mini ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-expanded={!mini}
+          onClick={togglePin}
+          aria-label={pinned ? 'Auto-hide sidebar' : 'Keep sidebar open'}
+          title={pinned ? 'Auto-hide sidebar (opens when the cursor is on it)' : 'Keep sidebar open'}
+          aria-pressed={pinned}
           className="hidden md:flex absolute -right-3.5 top-[30px] z-10 w-7 h-7 rounded-full items-center justify-center
             bg-[#F6C063] text-[#0B3D2E] shadow-lg ring-2 ring-[#06261C] hover:scale-110 transition-transform"
         >
-          <span className={`material-symbols-outlined text-[20px] transition-transform duration-300 ${mini ? 'rotate-180' : ''}`}>chevron_left</span>
+          <span className="material-symbols-outlined text-[18px]">{pinned ? 'chevron_left' : mini ? 'chevron_right' : 'push_pin'}</span>
         </button>
         {/* Logo */}
         <div className={`flex items-center gap-3 mb-5 ${mini ? 'justify-center' : 'px-2'}`}>
@@ -322,7 +341,7 @@ export default function App() {
       </aside>
 
       {/* Main area */}
-      <div className={`flex-1 min-w-0 ml-0 ${mini ? 'md:ml-[76px]' : 'md:ml-[280px]'} transition-[margin] duration-300 ease-out flex flex-col min-h-screen`}>
+      <div className={`flex-1 min-w-0 ml-0 ${rail ? 'md:ml-[76px]' : 'md:ml-[280px]'} transition-[margin] duration-300 ease-out flex flex-col min-h-screen`}>
         {/* Top nav */}
         <header className="sticky top-0 z-30 flex items-center justify-between gap-4 h-[76px] px-6 md:px-8
           bg-[#F3F6F4]/90 backdrop-blur">
