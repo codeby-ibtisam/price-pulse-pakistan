@@ -78,6 +78,21 @@ const NO_CACHE: RequestInit = { cache: 'no-cache' }
 const DAY_MS = 86_400_000
 const RELEASE_GAP_DAYS = 7
 
+const SIDEBAR_KEY = 'pricepulse-sidebar-collapsed'
+/** Tailwind's md breakpoint: from here on the sidebar is fixed and can collapse. */
+const DESKTOP_QUERY = '(min-width: 768px)'
+
+function useMediaQuery(query: string): boolean {
+  const [match, setMatch] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const on = () => setMatch(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [query])
+  return match
+}
+
 export default function App() {
   const [activePanel, setActivePanel] = useState<PanelId>(NAV_ITEMS[0].id)
   const [theme, setThemeState] = useState<ThemeChoice>(loadTheme)
@@ -89,6 +104,14 @@ export default function App() {
   const themeKey = `${theme.dark ? 'd' : 'l'}${theme.cb ? 'c' : ''}`
   const { data: dv, error: dvError } = useDvData()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  // Desktop only: the sidebar can shrink to an icon rail; the choice is remembered.
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === '1')
+  const isDesktop = useMediaQuery(DESKTOP_QUERY)
+  const mini = collapsed && isDesktop
+  const toggleSidebar = () => setCollapsed(c => {
+    localStorage.setItem(SIDEBAR_KEY, c ? '0' : '1')
+    return !c
+  })
   const [analysisOpen, setAnalysisOpen] = useState(false)
   const [data, setData] = useState<DashboardData>({
     modelComparison: null,
@@ -133,25 +156,37 @@ export default function App() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-0 h-screen w-[280px] z-40 flex flex-col p-4
-          side-bg text-white
-          transition-transform duration-200
+        className={`fixed left-0 top-0 h-screen z-40 flex flex-col py-4 side-bg text-white
+          transition-[width,padding,transform] duration-300 ease-out
+          ${mini ? 'w-[76px] px-2' : 'w-[280px] px-4'}
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
       >
+        {/* Collapse / expand (desktop) */}
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-label={mini ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={mini ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-expanded={!mini}
+          className="hidden md:flex absolute -right-3.5 top-[30px] z-10 w-7 h-7 rounded-full items-center justify-center
+            bg-[#F6C063] text-[#0B3D2E] shadow-lg ring-2 ring-[#06261C] hover:scale-110 transition-transform"
+        >
+          <span className={`material-symbols-outlined text-[20px] transition-transform duration-300 ${mini ? 'rotate-180' : ''}`}>chevron_left</span>
+        </button>
         {/* Logo */}
-        <div className="flex items-center gap-3 px-2 mb-5">
+        <div className={`flex items-center gap-3 mb-5 ${mini ? 'justify-center' : 'px-2'}`}>
           <div className="relative w-11 h-11 rounded-xl bg-gradient-to-br from-[#F6C063] to-[#E8772E] flex items-center justify-center shadow-lg ring-2 ring-white/10">
             <span className="material-symbols-outlined text-[#0B3D2E] text-[24px] icon-fill">monitoring</span>
             <span className="pulse-dot absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#9BE7B4] border-2 border-[#0B3D2E]" aria-hidden />
           </div>
-          <div className="min-w-0">
+          <div className={`min-w-0 ${mini ? 'hidden' : ''}`}>
             <h1 className="text-headline-sm font-bold text-white leading-tight">Price Pulse <span className="text-[#F2C46B]">Pakistan</span></h1>
             <p className="text-[12px] text-[#B9D8CB]">PBS weekly SPI, made readable</p>
           </div>
         </div>
 
         {/* Latest release mini card */}
-        {dv && (() => {
+        {dv && !mini && (() => {
           const nat = dv.v5.national
           const nums = nat.filter((v): v is number => v !== null)
           const last = nums[nums.length - 1]
@@ -204,16 +239,25 @@ export default function App() {
                   onClick={() => setAnalysisOpen(o => !o)}
                   aria-expanded={open}
                   aria-controls="nav-analysis"
-                  className={`side-item group flex items-center gap-3 px-3 py-2.5 rounded-xl text-left w-full text-label-md font-semibold
+                  title={mini ? section : undefined}
+                  aria-label={mini ? section : undefined}
+                  className={`side-item group flex items-center gap-3 py-2.5 rounded-xl text-left w-full text-label-md font-semibold
+                    ${mini ? 'justify-center px-0' : 'px-3'}
                     ${holdsActive && !open ? 'bg-white/15 text-white' : 'text-[#DCEDE5] hover:bg-white/10'}`}
                 >
                   <span className="side-icon w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
                     <span className="material-symbols-outlined text-[18px]">insights</span>
                   </span>
-                  <span className="flex-1">{section}</span>
-                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-white/10 text-[#B9D8CB]">{items.length}</span>
-                  <span className={`material-symbols-outlined text-[20px] chevron ${open ? 'is-open' : ''}`}>expand_more</span>
+                  {!mini && (
+                    <>
+                      <span className="flex-1">{section}</span>
+                      <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-white/10 text-[#B9D8CB]">{items.length}</span>
+                      <span className={`material-symbols-outlined text-[20px] chevron ${open ? 'is-open' : ''}`}>expand_more</span>
+                    </>
+                  )}
                 </button>
+              ) : mini ? (
+                <span className="mx-3 mb-1 h-px bg-white/15" aria-hidden />
               ) : (
                 <div className="flex items-center gap-2 px-3 pb-1">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8FC3AE]">{section}</p>
@@ -221,7 +265,7 @@ export default function App() {
                 </div>
               )}
               <div className={collapsible ? `nav-collapse ${open ? 'is-open' : ''}` : ''}>
-              <div id={collapsible ? 'nav-analysis' : undefined} aria-hidden={!open} className={`flex flex-col gap-1 ${collapsible ? 'pl-3 border-l border-white/15 ml-7 mt-1' : ''}`}>
+              <div id={collapsible ? 'nav-analysis' : undefined} aria-hidden={!open} className={`flex flex-col gap-1 ${collapsible ? (mini ? 'mt-1 pt-1 border-t border-white/10' : 'pl-3 border-l border-white/15 ml-7 mt-1') : ''}`}>
           {items.map(item => {
             const isActive = item.id === activePanel
             return (
@@ -229,24 +273,27 @@ export default function App() {
                 key={item.id}
                 onClick={() => { setActivePanel(item.id); setSidebarOpen(false) }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`side-item group relative flex items-center gap-3 px-3 py-2 rounded-xl text-left w-full text-label-md
+                title={mini ? item.label : undefined}
+                aria-label={mini ? item.label : undefined}
+                className={`side-item group relative flex items-center gap-3 py-2 rounded-xl text-left w-full text-label-md
+                  ${mini ? 'justify-center px-0' : 'px-3'}
                   ${isActive
                     ? 'is-active bg-gradient-to-r from-[#F6C063] to-[#F2A93B] text-[#0B3D2E] font-bold shadow-lg'
                     : 'text-[#DCEDE5] hover:bg-white/10 hover:text-white'
                   }`}
               >
-                {isActive && <span className="absolute -left-4 top-2 bottom-2 w-1 rounded-r-full bg-[#F6C063]" aria-hidden />}
+                {isActive && !mini && <span className="absolute -left-4 top-2 bottom-2 w-1 rounded-r-full bg-[#F6C063]" aria-hidden />}
                 <span className={`side-icon w-8 h-8 shrink-0 rounded-lg flex items-center justify-center
                   ${isActive ? 'bg-[#0B3D2E]/15' : 'bg-white/[0.06] group-hover:bg-white/15'}`}>
                   <span className={`material-symbols-outlined text-[18px] ${isActive ? 'icon-fill' : ''}`}>
                     {item.icon}
                   </span>
                 </span>
-                <span className="flex-1">{item.label}</span>
-                {item.id === 'my-bill' && !isActive && (
+                {!mini && <span className="flex-1">{item.label}</span>}
+                {item.id === 'my-bill' && !isActive && !mini && (
                   <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[#F2A93B] text-[#0B3D2E]">Try</span>
                 )}
-                {isActive && <span className="material-symbols-outlined text-[18px]">chevron_right</span>}
+                {isActive && !mini && <span className="material-symbols-outlined text-[18px]">chevron_right</span>}
               </button>
             )
           })}
@@ -258,15 +305,15 @@ export default function App() {
         </nav>
 
         {/* Team footer */}
-        <div className="mt-3 rounded-xl p-3 bg-black/20 border border-white/10">
-          <div className="flex items-center gap-3">
-            <div className="flex -space-x-2" aria-hidden>
+        <div className={`mt-3 rounded-xl bg-black/20 border border-white/10 ${mini ? 'p-2' : 'p-3'}`} title={mini ? 'Ali, Ibtisam, Manaal · Air University, Islamabad' : undefined}>
+          <div className={`flex items-center gap-3 ${mini ? 'justify-center' : ''}`}>
+            <div className={`flex ${mini ? 'flex-col -space-y-2' : '-space-x-2'}`} aria-hidden>
               {['A', 'I', 'M'].map((l, i) => (
                 <span key={l} className="w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold ring-2 ring-[#06261C]"
                   style={{ background: ['#F2A93B', '#9BE7B4', '#8FC3F0'][i], color: '#0B3D2E' }}>{l}</span>
               ))}
             </div>
-            <div className="min-w-0">
+            <div className={`min-w-0 ${mini ? 'hidden' : ''}`}>
               <p className="text-[13px] text-white font-semibold truncate">Ali, Ibtisam, Manaal</p>
               <p className="text-[11px] text-[#B9D8CB] truncate">Air University, Islamabad</p>
             </div>
@@ -275,7 +322,7 @@ export default function App() {
       </aside>
 
       {/* Main area */}
-      <div className="flex-1 min-w-0 ml-0 md:ml-[280px] flex flex-col min-h-screen">
+      <div className={`flex-1 min-w-0 ml-0 ${mini ? 'md:ml-[76px]' : 'md:ml-[280px]'} transition-[margin] duration-300 ease-out flex flex-col min-h-screen`}>
         {/* Top nav */}
         <header className="sticky top-0 z-30 flex items-center justify-between gap-4 h-[76px] px-6 md:px-8
           bg-[#F3F6F4]/90 backdrop-blur">
