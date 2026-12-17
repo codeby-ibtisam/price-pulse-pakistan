@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { fmtDate } from './chartStyle'
 import { GAP_DAYS } from './fillGaps'
 import { DvData } from './loadDv'
@@ -28,18 +30,33 @@ function Column({ icon, title, children }: { icon: string; title: string; childr
 }
 
 /**
- * "About the data", short, under every page: what the data is, how the
- * numbers are worked out, its limits and the source.
+ * One quiet line under every page with an "About the data" link; the link
+ * opens a short window: what the data is, how the numbers are worked out,
+ * its limits and the source.
  */
 export default function DataFooter({ dv }: { dv: DvData | null }) {
-  const year = new Date().getFullYear()
-  if (!dv) {
-    return (
-      <footer className="glass-card mt-8 px-6 py-4 text-[13px] text-on-surface-variant">
-        Data: Pakistan Bureau of Statistics, weekly SPI · Price Pulse Pakistan, {year}
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+  return (
+    <>
+      <footer className="mt-8 pt-4 border-t border-outline-variant text-center text-[13px] text-on-surface-variant">
+        Source: Pakistan Bureau of Statistics, weekly SPI · Price Pulse Pakistan, Air University ·{' '}
+        <button type="button" onClick={() => setOpen(true)} disabled={!dv}
+          className="about-link font-semibold underline underline-offset-2 hover:opacity-80">
+          About the data
+        </button>
       </footer>
-    )
-  }
+      {open && dv && createPortal(<AboutDialog dv={dv} onClose={() => setOpen(false)} />, document.body)}
+    </>
+  )
+}
+
+function AboutDialog({ dv, onClose }: { dv: DvData; onClose: () => void }) {
   const { meta } = dv
   const first = fmtDate(meta.weeks[0])
   const lastWeek = fmtDate(meta.weeks[meta.weeks.length - 1])
@@ -50,35 +67,40 @@ export default function DataFooter({ dv }: { dv: DvData | null }) {
     0,
   )
   return (
-    <footer className="glass-card mt-8 p-6" aria-label="About the data">
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-        <Column icon="database" title="The data">
-          <li>Weekly SPI price tables from the Pakistan Bureau of Statistics (PBS).</li>
-          <li>{meta.weeks.length} releases, {first} – {lastWeek}.</li>
-          <li>{meta.items.length} essential items in {meta.cities.length} cities.</li>
-        </Column>
-        <Column icon="calculate" title="How we calculate">
-          <li><b className="text-on-surface">% change</b> = (new − old) ÷ old × 100.</li>
-          <li><b className="text-on-surface">City level</b> = city price ÷ national average.</li>
-          <li><b className="text-on-surface">Overall</b> = every item counts equally (our summary, not the official SPI).</li>
-        </Column>
-        <Column icon="report" title="Limits">
-          <li>{nMissing} weeks not published by PBS: estimated, shown hollow, dashed or striped.</li>
-          <li>Zero price = not sold ({nNotSold} of {nPrices.toLocaleString('en-US')}): shown as “not available”.</li>
-          <li>Units differ, so items are compared by %, never raw rupees. Cities only, no rural prices.</li>
-        </Column>
-        <Column icon="groups" title="Source and team">
-          <li>
-            <a className="underline text-primary" href={PBS_URL} target="_blank" rel="noreferrer">pbs.gov.pk/price-statistics</a>
-          </li>
-          <li>Ali Asghar, Ibtisam Imtiaz, Manaal Jawwad</li>
-          <li>Air University, Islamabad</li>
-        </Column>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-labelledby="about-title"
+        className="glass-card page-enter w-full max-w-3xl max-h-[85vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-5">
+          <h2 id="about-title" className="text-[18px] font-semibold text-on-surface">About the data</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="text-on-surface-variant hover:text-on-surface">
+            <span className="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <Column icon="database" title="The data">
+            <li>Weekly SPI price tables from the Pakistan Bureau of Statistics (PBS).</li>
+            <li>{meta.weeks.length} releases, {first} – {lastWeek}.</li>
+            <li>{meta.items.length} essential items in {meta.cities.length} cities.</li>
+          </Column>
+          <Column icon="calculate" title="How we calculate">
+            <li><b className="text-on-surface">% change</b> = (new − old) ÷ old × 100.</li>
+            <li><b className="text-on-surface">City level</b> = city price ÷ national average.</li>
+            <li><b className="text-on-surface">Overall</b> = every item counts equally (our summary, not the official SPI).</li>
+          </Column>
+          <Column icon="report" title="Limits">
+            <li>{nMissing} weeks not published by PBS: estimated, shown hollow, dashed or striped.</li>
+            <li>Zero price = not sold ({nNotSold} of {nPrices.toLocaleString('en-US')}): shown as “not available”.</li>
+            <li>Units differ, so items are compared by %, never raw rupees. Cities only, no rural prices.</li>
+          </Column>
+          <Column icon="groups" title="Source and team">
+            <li>
+              <a className="about-link underline" href={PBS_URL} target="_blank" rel="noreferrer">pbs.gov.pk/price-statistics</a>
+            </li>
+            <li>Ali Asghar, Ibtisam Imtiaz, Manaal Jawwad, Air University, Islamabad</li>
+            <li>Updates by itself after every PBS release.</li>
+          </Column>
+        </div>
       </div>
-      <div className="mt-5 pt-4 border-t border-outline-variant flex flex-wrap justify-between gap-2 text-[12px] text-on-surface-variant">
-        <span>Price Pulse Pakistan · {year}</span>
-        <span>Updates by itself after every PBS release</span>
-      </div>
-    </footer>
+    </div>
   )
 }

@@ -181,3 +181,7 @@ details > summary::-webkit-details-marker { display: none; }
 @keyframes dv-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 .dv-fade { animation: dv-fade 0.45s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .dv-grow, .dv-fade { animation: none; } }
+
+/* "About the data" link: a plain blue web link in light mode, lighter blue in dark mode */
+.about-link { color: #0B63CE; }
+html.dark .about-link { color: #7FB2FF; }
