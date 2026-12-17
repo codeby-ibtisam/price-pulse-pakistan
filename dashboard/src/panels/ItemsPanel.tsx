@@ -5,7 +5,6 @@ import PriceLines, { PriceLineCard } from '../dv/PriceLines'
 import GapDumbbell, { GapRow } from '../dv/GapDumbbell'
 import { fmtDate, fmtPct, fmtPkr, pctChange, perUnit } from '../dv/chartStyle'
 import { DvData, itemMap } from '../dv/loadDv'
-import { absPct, fmtRs } from '../dv/plain'
 import { DeltaPill, PageHero } from '../dv/hero'
 
 const ALL = 'all'
@@ -104,32 +103,20 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
     ? `${items.get(v8Top.sl_no)!.short_name} costs ${(v8Top.dearest_price / v8Top.cheapest_price).toFixed(1)} times as much in ${v8Top.dearest_city} as in ${v8Top.cheapest_city}`
     : ''
 
-  // ---------------------------------------------------------------- plain language
-  const groupWord = group === ALL ? 'all 51 items' : `${groupLabel(group).toLowerCase()}`
-  const v1Plain =
-    a === b || !top
-      ? ['Pick two different weeks above to compare prices.']
-      : [
-          `Between ${fmtDate(meta.weeks[a])} and ${fmtDate(meta.weeks[b])}, ${risers} of ${v1Rows.length} items (${groupWord}) got dearer and ${fallers} got cheaper.`,
-          top.value > 0 ? `▲ ${top.name} rose the most: something that cost Rs 100 before now costs ${fmtRs(100 + top.value)}.` : '',
-          bottom.value < 0 ? `▼ ${bottom.name} fell the most: Rs 100 worth before now costs ${fmtRs(100 + bottom.value)}.` : '',
-          'Red bar = price went up (to the right). Green bar = price went down (to the left). The longer the bar, the bigger the change.',
-          'Each item is compared with its own earlier price, so items sold by the kg, litre or dozen can be ranked together.',
-        ]
-  const v4Plain = v4Rows.length
-    ? [
-        `${v4Rows[0].name} prices jump around the most: ${absPct(v4Rows[0].value)} a week on average, so Rs 100 worth changes by about ${fmtRs(v4Rows[0].value)} from one week to the next.`,
-        `${steadyCount} of ${v4Rows.length} items change by less than 1% a week: their prices barely move.`,
-        'A zig-zag line = you cannot count on the price, it changes every week. A flat line = a steady price.',
-      ]
-    : []
-  const v8Plain = v8Top
-    ? [
-        `${items.get(v8Top.sl_no)!.short_name} costs ${fmtRs(v8Top.dearest_price)} in ${v8Top.dearest_city} but ${fmtRs(v8Top.cheapest_price)} in ${v8Top.cheapest_city} (${perUnit(items.get(v8Top.sl_no)!.unit)}): ${(v8Top.dearest_price / v8Top.cheapest_price).toFixed(1)} times as much.`,
-        'Green dot = cheapest city, red dot = dearest city. The further apart the dots, the more where you live matters.',
-        `These are prices for the week ending ${fmtDate(dv.v8.week)}. Cities that do not sell the item are left out.`,
-      ]
-    : []
+  // ---------------------------------------------------------------- tables
+  const v1Table = {
+    columns: ['Item', 'Price then → now', 'Change'],
+    rows: v1Rows.map(r => [r.name, r.details?.[0] ?? '', fmtPct(r.value)]),
+  }
+  const v4Table = {
+    columns: ['Item', 'Average weekly move', 'Largest single-week move'],
+    rows: v4Items.map(i => [items.get(i.sl_no)!.short_name, `±${fmtPct(i.mean_abs_weekly_pct, 1, false)}`, fmtPct(i.max_abs_weekly_pct, 1, false)]),
+  }
+  const v8Table = {
+    columns: ['Item', 'Cheapest city', 'Cheapest price', 'Dearest city', 'Dearest price', 'Dearest ÷ cheapest'],
+    rows: v8Gaps.map(g => [g.name, g.cheapCity, fmtPkr(g.cheapPrice, 2), g.dearCity, fmtPkr(g.dearPrice, 2), `${(g.dearPrice / g.cheapPrice).toFixed(2)}×`]),
+    numeric: [2, 4, 5],
+  }
 
   const groupControl = <DvSelect label="Item group" value={group} options={groupOptions} onChange={setGroup} />
 
@@ -161,7 +148,7 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
             {groupControl}
           </>
         }
-        plain={v1Plain}
+        table={v1Table}
         note={
           <>
             Red bars: price went up ({risers}). Green bars: price went down ({fallers}). Each item is compared with
@@ -177,7 +164,7 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
         title={v4Title}
         subtitle={`National average price at each of the ${meta.weeks.length} releases: the ${N_JUMPY} jumpiest items (amber) and the ${N_STEADY} steadiest (grey), ${groupText}`}
         controls={groupControl}
-        plain={v4Plain}
+        table={v4Table}
         note="Each card has its own rupee scale (low and high price written under it). The ± figure is the average weekly move, up or down."
       >
         <PriceLines cards={v4Cards} />
@@ -187,7 +174,7 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
         title={v8Title}
         subtitle={`Cheapest and dearest city for each item, week ending ${fmtDate(dv.v8.week)}, ${groupText}`}
         controls={groupControl}
-        plain={v8Plain}
+        table={v8Table}
         note="2.0× means the dearest city charges twice the cheapest city's price. Cities where the item is not sold are left out."
       >
         <GapDumbbell rows={v8Gaps} />

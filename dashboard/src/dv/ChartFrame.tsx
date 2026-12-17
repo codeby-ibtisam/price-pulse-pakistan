@@ -1,18 +1,18 @@
-import { ReactNode } from 'react'
+import { ReactNode, useState } from 'react'
 import { SOURCE_TEXT } from './chartStyle'
-import PlainBox from './PlainBox'
+import DataTable, { TableButton, TableData } from './DataTable'
 
 interface ChartFrameProps {
-  /** Plain-language sentences shown under the chart ("What does this mean?"). */
-  plain?: ReactNode[]
   /** The finding, written as a sentence. */
   title: string
   /** What is measured, the unit and the date range. */
   subtitle: string
   /** Optional filter controls shown above the chart. */
   controls?: ReactNode
-  /** Optional note under the chart, above the source line. */
+  /** Short footnote under the chart (what the marks mean, caveats). */
   note?: ReactNode
+  /** The numbers behind the chart, shown by the "Show as table" button. */
+  table?: TableData
   children: ReactNode
   /** Plot height in px (the chart is placed in a box of this height). */
   height?: number
@@ -20,11 +20,11 @@ interface ChartFrameProps {
 
 /**
  * Card used by every DV chart: finding title and a short subtitle, controls on
- * the right, the chart, and a footer with the "Tips" button (plain-language
- * help plus any note) and the source line.
+ * the right, the chart (or its table), then a short footnote, the source line
+ * and a "Show as table" button.
  */
-export default function ChartFrame({ title, subtitle, controls, note, children, height, plain }: ChartFrameProps) {
-  const tips = [...(plain ?? []), ...(note ? [note] : [])]
+export default function ChartFrame({ title, subtitle, controls, note, table, children, height }: ChartFrameProps) {
+  const [asTable, setAsTable] = useState(false)
   return (
     <figure className="dv-chart chart-card bg-white rounded-2xl p-5 m-0 break-inside-avoid min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -34,15 +34,18 @@ export default function ChartFrame({ title, subtitle, controls, note, children, 
         </figcaption>
         {controls && <div className="flex flex-wrap items-end gap-3 max-w-full min-w-0 dv-controls">{controls}</div>}
       </div>
-      <div className="mt-4" style={height ? { height } : undefined}>
-        {children}
+      <div className="mt-4" style={height && !asTable ? { height } : undefined}>
+        {asTable && table ? <DataTable table={table} /> : children}
       </div>
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="flex-1 min-w-[200px]">{tips.length > 0 && <PlainBox lines={tips} />}</div>
-        <p className="text-[11px] text-[#8A9A93] flex items-center gap-1 pt-1.5">
-          <span className="material-symbols-outlined text-[13px]">database</span>
-          {SOURCE_TEXT}
-        </p>
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div className="flex-1 min-w-[220px]">
+          {note && <p className="text-[12px] leading-5 text-[#55635D]">{note}</p>}
+          <p className="text-[11px] text-[#8A9A93] flex items-center gap-1 mt-1">
+            <span className="material-symbols-outlined text-[13px]">database</span>
+            {SOURCE_TEXT}
+          </p>
+        </div>
+        {table && <TableButton on={asTable} onClick={() => setAsTable(t => !t)} />}
       </div>
     </figure>
   )

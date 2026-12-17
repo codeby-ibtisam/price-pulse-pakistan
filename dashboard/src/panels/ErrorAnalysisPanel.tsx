@@ -4,7 +4,7 @@ import {
   BarChart, Bar, Cell,
 } from 'recharts'
 import { DashboardData } from '../types'
-import PlainBox from '../dv/PlainBox'
+import DataTable, { TableButton } from '../dv/DataTable'
 import { PageHero } from '../dv/hero'
 import { STATUS, StatusKey } from '../dv/chartStyle'
 
@@ -91,6 +91,7 @@ interface ErrDot {
 const ALL_MODELS: ModelKey[] = ['Random Forest', 'XGBoost', 'Ridge', 'Lasso', 'SARIMAX', 'Prophet']
 
 export default function ErrorAnalysisPanel({ data }: Props) {
+  const [bandsAsTable, setBandsAsTable] = useState(false)
   const [selectedModel, setSelectedModel] = useState<ModelKey>((data.edaSummary?.winner ?? 'Random Forest') as ModelKey)
   const { residuals, modelComparison, edaSummary } = data
   const winner = (edaSummary?.winner ?? 'Random Forest') as ModelKey
@@ -284,6 +285,12 @@ export default function ErrorAnalysisPanel({ data }: Props) {
             <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: STATUS.warn.solid }} />Fair: {CLOSE_PCT}–{WARN_PCT}%</span>
             <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: STATUS.bad.solid }} />Poor: more than {WARN_PCT}%</span>
           </div>
+          {bandsAsTable ? (
+            <DataTable table={{
+              columns: ['Test week', `Good (≤ ${CLOSE_PCT}%)`, `Fair (${CLOSE_PCT}–${WARN_PCT}%)`, `Poor (> ${WARN_PCT}%)`, 'Forecasts'],
+              rows: weekBands.map(w => [w.week, w.good, w.fair, w.poor, w.n]),
+            }} />
+          ) : (
           <ResponsiveContainer width="100%" height={330}>
             <BarChart data={weekBands} margin={{ top: 8, right: 16, left: 8, bottom: 24 }} barCategoryGap="22%">
               <CartesianGrid stroke="#E4EBE7" vertical={false} />
@@ -301,16 +308,14 @@ export default function ErrorAnalysisPanel({ data }: Props) {
               <Bar dataKey="poor" name="Poor" stackId="a" fill={STATUS.bad.solid} stroke="#fff" strokeWidth={2} radius={[4, 4, 0, 0]} animationDuration={900} />
             </BarChart>
           </ResponsiveContainer>
+          )}
           <p className="text-[12px] text-[#6B7A73] mt-2">
             The green part stays large in every week, so the forecasts do not get worse over time.
             {worstWeek && ` Weakest week: ${worstWeek.week} (${worstWeek.good} of ${worstWeek.n} good).`} Source: PBS weekly SPI, our models.
           </p>
-          <PlainBox lines={[
-            `Each column is one test week; its ${weekBands[0]?.n ?? 51} blocks are the ${weekBands[0]?.n ?? 51} items whose price was forecast.`,
-            `Green = forecast within ${CLOSE_PCT}% of the real price (about Rs 1 on a Rs 100 item). Amber = ${CLOSE_PCT}–${WARN_PCT}% off. Red = more than ${WARN_PCT}% off.`,
-            `${sharePct}% of all forecasts are green.`,
-            'The few red ones are items whose price jumps suddenly, like tomatoes or a tariff change — see the chart further down.',
-          ]} />
+          <div className="mt-3 flex justify-end">
+            <TableButton on={bandsAsTable} onClick={() => setBandsAsTable(t => !t)} />
+          </div>
         </div>
 
         <div className="md:col-span-4 glass-card p-5 flex flex-col">

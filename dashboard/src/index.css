@@ -105,7 +105,7 @@ details > summary::-webkit-details-marker { display: none; }
 .hero-controls select { background: #fff; border-color: transparent; font-weight: 600; color: #0B3D2E; }
 
 /* Tips box slides down when opened */
-.tips-enter { animation: sweep 0.25s ease-out both; }
+.tips-enter, .table-enter { animation: sweep 0.25s ease-out both; }
 
 /* Cards: soft shadow on hover */
 .glass-card, .chart-card { transition: box-shadow 0.2s ease; }
@@ -172,3 +172,6 @@ details > summary::-webkit-details-marker { display: none; }
 .map-dot { animation: map-dot-in 420ms ease-out both; }
 @keyframes map-dot-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .map-dot { animation: none; } }
+
+/* Legend swatch for estimated (striped) heatmap tiles */
+.tile-striped { background: repeating-linear-gradient(45deg, #D9DFDC 0 3px, #FFFFFF 3px 5px); border: 1px solid #C9D3CE; }

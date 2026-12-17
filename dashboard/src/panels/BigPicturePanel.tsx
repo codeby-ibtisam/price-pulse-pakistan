@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
+import { timeTable } from '../dv/DataTable'
 import TimeLine, { TimeSeries } from '../dv/TimeLine'
 import { COLOR, GROUP_COLOR, fmtDate, fmtPct, indexToChange, tickPct } from '../dv/chartStyle'
 import { DvData, Num } from '../dv/loadDv'
@@ -48,24 +49,6 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
   const ranked = [...dv.v6.groups].sort((a, b) => last(b.index) - last(a.index))
   const v6Title = `${cap(ranked[0].group)} drive the rise (${fmtPct(last(ranked[0].index) - BASE)}), while ${ranked[ranked.length - 1].group} prices ${last(ranked[ranked.length - 1].index) >= BASE ? 'rose only' : 'fell'} ${fmtPct(Math.abs(last(ranked[ranked.length - 1].index) - BASE), 1, false)}`
 
-  // ---------------------------------------------------------------- plain language
-  const v5Plain = [
-    <>
-      A basket that cost <b>{fmtRs(BASKET_RS)}</b> on {firstWeek} costs <b>{fmtRs(indexToRs(last(national)))}</b> on {lastWeek}.
-    </>,
-    `It was cheapest on ${fmtDate(meta.weeks[lowIdx])} (${fmtRs(indexToRs(national[lowIdx] ?? BASE))}) and dearest on ${fmtDate(meta.weeks[peakIdx])} (${fmtRs(indexToRs(national[peakIdx] ?? BASE))}).`,
-    'The numbered notes mark the weeks when prices changed most in a single week, and which item caused it.',
-    'Line above 0% = dearer than on the first date; below 0% = cheaper. A hollow dot on a dashed line = a week PBS published no data, estimated from the weeks either side.',
-    '(In the Rs 1,000 example the money is split equally across the 51 items.)',
-  ]
-  const v6Plain = [
-    ...ranked.map(
-      (g, i) => `${i === 0 ? '▲ ' : ''}${cap(g.group)}: a Rs 1,000 basket from ${firstWeek} now costs ${fmtRs(indexToRs(last(g.index)))}.`,
-    ),
-    `Prices rose most for ${ranked[0].group} and least for ${ranked[ranked.length - 1].group}.`,
-    'All four lines share one scale and start at 0%, so the highest line rose most.',
-  ]
-
   const groupOptions = [ALL, ...meta.groups].map(g => ({ value: g, label: g === ALL ? 'All groups' : cap(g) }))
 
   const fmtLevel = (v: number) => fmtPct(v - BASE)
@@ -89,8 +72,8 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
       <ChartFrame
         title={v5Title}
         subtitle={`How much dearer the 51 essentials are than on ${firstWeek}, %, each item weighted equally, ${meta.weeks.length} PBS releases`}
-        plain={v5Plain}
-        note="Change = average of each item's price divided by its first price, minus 1. Numbered notes mark the three biggest moves between releases and the item that moved most."
+        note="Above 0% = dearer than on the first date. Numbered notes mark the three biggest weekly moves. Hollow dots on a dashed line = weeks PBS published no data, estimated from the weeks either side."
+        table={timeTable(meta.weeks, v5Series, v => fmtPct(v), fmtDate)}
       >
         <TimeLine
           series={v5Series}
@@ -108,7 +91,8 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
       <ChartFrame
         title={v6Title}
         subtitle={`Change since ${firstWeek} for each item group, %, items in a group weighted equally`}
-        plain={v6Plain}
+        note="All four lines share one scale and start at 0%, so the highest line rose most. Hollow points = estimated weeks."
+        table={timeTable(meta.weeks, v6Series, v => fmtPct(v), fmtDate)}
         controls={<DvSelect label="Highlight group" value={group} options={groupOptions} onChange={setGroup} />}
       >
         <TimeLine

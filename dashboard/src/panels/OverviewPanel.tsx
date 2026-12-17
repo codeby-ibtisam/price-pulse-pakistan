@@ -1,5 +1,6 @@
 import { ReactNode, useMemo, useState } from 'react'
 import ChartFrame from '../dv/ChartFrame'
+import { timeTable } from '../dv/DataTable'
 import TimeLine, { TimeSeries } from '../dv/TimeLine'
 import { COLOR, DASH, STATUS, fmtDate, fmtPct, fmtPkr, indexToChange, pctChange, perUnit, tickPct } from '../dv/chartStyle'
 import { DvData, Num, itemMap } from '../dv/loadDv'
@@ -87,7 +88,6 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
   const first = 0
   const last = meta.weeks.length - 1
   const place = city === NATIONAL ? 'Pakistan' : city
-  const period = `${fmtDate(meta.weeks[first])} – ${fmtDate(meta.weeks[last])}`
 
   const index = city === NATIONAL ? dv.v5.national : dv.v5.cities[city]
   const lastIdx = lastValue(index) ?? BASE
@@ -138,19 +138,6 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
 
   const series: TimeSeries[] = [{ name: 'Pakistan', values: indexToChange(dv.v5.national) }]
   if (city !== NATIONAL) series.push({ name: city, values: indexToChange(dv.v5.cities[city]), dash: DASH.dashed, color: COLOR.compare })
-
-  const plain = [
-    <>
-      A shopping basket that cost <b>{fmtRs(BASKET_RS)}</b> on {fmtDate(meta.weeks[first])} costs{' '}
-      <b>{fmtRs(basketNow)}</b> in {place} on {fmtDate(meta.weeks[last])}: {fmtRs(Math.abs(basketNow - BASKET_RS))}{' '}
-      {basketNow >= BASKET_RS ? 'more' : 'less'}.
-    </>,
-    `${dearer} of ${movers.length} items got dearer; the other ${movers.length - dearer} got cheaper or stayed the same.`,
-    `▲ Biggest rise: ${riser.name}, from ${fmtRs(riser.from)} to ${fmtRs(riser.to)} ${perUnit(riser.unit)}, up ${absPct(riser.pct, 0)}.`,
-    `▼ Biggest fall: ${faller.name}, from ${fmtRs(faller.from)} to ${fmtRs(faller.to)} ${perUnit(faller.unit)}, down ${absPct(faller.pct, 0)}.`,
-    'The line shows every week: when it goes up, essentials got dearer; when it goes down, they got cheaper. A hollow dot on a dashed line is a week PBS published no data, estimated from the weeks either side.',
-    '(In the Rs 1,000 example the money is split equally across the 51 items.)',
-  ]
 
   const cityOptions = [
     { value: NATIONAL, label: 'Pakistan (all 17 cities)' },
@@ -219,7 +206,8 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
                 : `${city} moved ${fmtPct(overall)}, Pakistan ${fmtPct((lastValue(dv.v5.national) ?? BASE) - BASE)}`
             }
             subtitle={`How much dearer the 51 essentials are than on ${fmtDate(meta.weeks[first])}, %, ${meta.weeks.length} PBS releases`}
-            plain={plain}
+            note="Above 0% = dearer than on the first date. Hollow dots on a dashed line = weeks PBS published no data, estimated from the weeks either side."
+            table={timeTable(meta.weeks, series, v => fmtPct(v), fmtDate)}
           >
             <TimeLine
               series={series}

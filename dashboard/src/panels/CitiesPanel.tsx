@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
-import DateHeatmap, { HeatRow } from '../dv/DateHeatmap'
+import TileHeatmap, { TileRow } from '../dv/TileHeatmap'
 import CityMap, { diffText } from '../dv/CityMap'
 import { DotRow } from '../dv/DotPlot'
 import RankedBars, { RankedRow } from '../dv/RankedBars'
@@ -88,7 +88,7 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
       : `${item.short_name} is not sold in any city this week`
 
   // ---------------------------------------------------------------- V7
-  const heatRows: HeatRow[] = dv.v7.rows.map(r => ({ name: r.city, group: r.province, values: r.relative }))
+  const heatRows: TileRow[] = dv.v7.rows.map(r => ({ name: r.city, group: r.province, values: r.relative.map(v => (v === null ? null : v - NATIONAL)) }))
   const provinceStats = useMemo(() => {
     const byProv = new Map<string, number[]>()
     dv.v7.rows.forEach(r =>
@@ -111,39 +111,33 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
     ? `${always.length} of ${dv.v7.rows.length} cities, ${always.slice(0, 2).join(' and ')} among them, are dearer than the national level in every release; ${lowestText.replace(' than the national level', '')}`
     : `${provinceStats[0].prov} cities are dearer than the national level in ${Math.round(provinceStats[0].above * 100)}% of city-weeks; ${lowestText}`
 
-  // ---------------------------------------------------------------- plain language
-  const v2Plain =
-    v2Top?.value != null && v2Bottom?.value != null
-      ? [
-          `A basket that costs Rs 1,000 at the national average costs about ${fmtRs(indexToRs(v2Top.value))} in ${v2Top.name}: the dearest city.`,
-          `${v2Bottom.name} is the cheapest city, where the same basket costs about ${fmtRs(indexToRs(v2Bottom.value))}.`,
-          'Each dot is a city on the map of Pakistan. Red dots are dearer than the national average, green dots are cheaper; the darker the dot, the bigger the gap.',
-          'The ▲/▼ number next to each city says how much dearer or cheaper it is, in %.',
-          `This is the week ending ${weekText}; change the week above to see another.`,
-        ]
-      : []
-  const v3Plain =
-    dearest && cheapest
-      ? [
-          `${item.short_name} is dearest in ${dearest.city} (${fmtRs(dearest.price)}) and cheapest in ${cheapest.city} (${fmtRs(cheapest.price)}), ${perUnit(item.unit)}.`,
-          `That is a gap of ${fmtRs(dearest.price - cheapest.price)}. The national average is ${fmtRs(national)} (dashed line): red bars are above it, green bars below.`,
-          notSold > 0 ? `${notSold} ${notSold === 1 ? 'city does' : 'cities do'} not sell this item this week, so no bar is shown there (this is not a zero price).` : '',
-          'Pick any item above to see where it is cheapest.',
-        ]
-      : [`${item.short_name} was not sold in any city this week.`]
+  // ---------------------------------------------------------------- tables
+  const v2Table = {
+    columns: ['City', 'Province', 'Against national average'],
+    rows: [...mapCities].sort((x, y) => (y.diff ?? -Infinity) - (x.diff ?? -Infinity))
+      .map(c => [c.name, c.province, c.diff === null ? 'not available' : diffText(c.diff)]),
+    numeric: [2],
+  }
+  const v3Table = {
+    columns: ['City', `Price (PKR, ${perUnit(item.unit)})`, 'Against national average'],
+    rows: v3Rows.map(r => [r.name, r.value === null ? 'not sold' : fmtPkr(r.value, 2), r.value === null || !national ? '' : diffText((r.value / national - 1) * 100)]),
+  }
   const cityMean = dv.v7.rows
     .map(r => {
       const vals = r.relative.filter((v): v is number => v !== null)
       return { city: r.city, mean: vals.reduce((x, y) => x + y, 0) / vals.length }
     })
     .sort((x, y) => y.mean - x.mean)
-  const v7Plain = [
-    'Each row is a city and each box is a week. Red = dearer than the national average, green = cheaper, almost white = about the same. The darker the colour, the bigger the difference.',
-    `The reddest row is ${cityMean[0].city} (dearest over the whole period) and the greenest is ${cityMean[cityMean.length - 1].city} (cheapest).`,
-    always.length ? `${always.length} cities (${always.join(', ')}) were dearer than the national average in every week.` : '',
-    `${lowest.prov} cities were dearer than the national average in only ${Math.round(lowest.above * 100)}% of weeks.`,
-    'Striped columns are weeks when PBS published no data; their colour is estimated from the weeks either side.',
-  ]
+  const v7Table = {
+    columns: ['City', 'Province', 'Average against national', `Releases dearer than national (of ${meta.weeks.length})`, `Latest (${fmtDate(meta.weeks[lastWeek])})`],
+    rows: cityMean.map(c => {
+      const row = dv.v7.rows.find(r => r.city === c.city)!
+      const latest = row.relative[lastWeek]
+      return [c.city, row.province, diffText(c.mean - NATIONAL), row.relative.filter(v => v !== null && v > NATIONAL).length,
+        latest === null ? 'not available' : diffText(latest - NATIONAL)]
+    }),
+    numeric: [2, 3, 4],
+  }
 
   const weekControl = <DvSelect label="Week" value={week} options={weekOptions} onChange={setWeek} />
 
@@ -170,7 +164,7 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
         title={v2Title}
         subtitle={`Where each city stands against the national average, %, week ending ${weekText}`}
         controls={weekControl}
-        plain={v2Plain}
+        table={v2Table}
         note="Each item's city price is divided by its national average and the results are averaged, so a rupee-heavy item cannot dominate. Items not sold in a city are left out."
       >
         <CityMap cities={mapCities} />
@@ -185,7 +179,7 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
             {weekControl}
           </>
         }
-        plain={v3Plain}
+        table={v3Table}
         note={
           <>
             Dashed line: national average ({fmtPkr(national, 2)}).
@@ -208,19 +202,11 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
 
       <ChartFrame
         title={v7Title}
-        subtitle={`Average city price across items, national average = 100, every PBS release ${fmtDate(meta.weeks[0])} – ${fmtDate(meta.weeks[lastWeek])}, cities grouped by province`}
-        plain={v7Plain}
-        note="Each column is one PBS release placed at its real date; striped columns are estimated weeks (PBS published no data), filled between the weeks before and after."
+        subtitle={`Week by week · coloured by how much dearer or cheaper each city is than the national average, ${fmtDate(meta.weeks[0])} – ${fmtDate(meta.weeks[lastWeek])}`}
+        note="Each tile = one city in one PBS release; a city's level is the average of its item prices divided by the national average. About national = within ±2%. Striped tiles = weeks PBS published no data, filled between the weeks before and after."
+        table={v7Table}
       >
-        <DateHeatmap
-          rows={heatRows}
-          weeks={meta.weeks}
-          min={dv.v7.min}
-          max={dv.v7.max}
-          center={NATIONAL}
-          formatValue={v => `${v.toFixed(1)} (national = 100)`}
-          legendLabel="Price level (national average = 100)"
-        />
+        <TileHeatmap rows={heatRows} weeks={meta.weeks} />
       </ChartFrame>
     </div>
   )

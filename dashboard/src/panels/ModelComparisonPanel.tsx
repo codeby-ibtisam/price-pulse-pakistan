@@ -4,7 +4,7 @@ import {
   BarChart, Bar, Cell, LabelList,
 } from 'recharts'
 import { DashboardData } from '../types'
-import PlainBox from '../dv/PlainBox'
+import DataTable, { TableButton } from '../dv/DataTable'
 import { PageHero } from '../dv/hero'
 import StatusPill, { statusOf } from '../dv/StatusPill'
 import { STATUS } from '../dv/chartStyle'
@@ -54,6 +54,7 @@ const PRED_KEY: Record<ModelKey, string> = {
 }
 
 export default function ModelComparisonPanel({ data }: Props) {
+  const [scoreAsTable, setScoreAsTable] = useState(false)
   const [visibleModels, setVisibleModels] = useState<Set<string>>(
     // Start with the winner and the weakest ML model so the contrast is visible; others can be toggled on.
     () => new Set(['Actual', data.edaSummary?.winner ?? 'Lasso', 'Random Forest'])
@@ -271,6 +272,15 @@ export default function ModelComparisonPanel({ data }: Props) {
           <p className="text-body-sm text-on-surface-variant mb-4">
             Each panel ranks the 6 models on one measure, best at the top. Shorter bar = better. Green = best, red = worst.
           </p>
+          {scoreAsTable ? (
+            <DataTable table={{
+              columns: ['Model', ...scorecard.map(m => `${m.title} (${m.unit})`)],
+              rows: (scorecard[0]?.rows ?? []).map(r => r.model).sort().map(model => [model, ...scorecard.map(m => {
+                const v = m.rows.find(x => x.model === model)?.value
+                return v === undefined ? '' : m.key === 'TrainTestRatio' ? `${v.toFixed(2)}×` : v.toFixed(2)
+              })]),
+            }} />
+          ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
             {scorecard.map(m => (
               <div key={m.key} className="rounded-lg border border-outline-variant/60 p-3">
@@ -292,12 +302,13 @@ export default function ModelComparisonPanel({ data }: Props) {
               </div>
             ))}
           </div>
-          <PlainBox lines={[
-            'Each small chart asks one question about the forecasts, and the model at the top answers it best.',
-            'MAE is the average miss in rupees; RMSE is similar but punishes a few big misses more; MAPE is the average miss as a % of the price.',
-            'The last panel compares errors on new weeks with errors on the training weeks: close to 1× means the model did not just memorise the past.',
-            `${winner} is at the top in ${winsAll} of the ${scorecard.length} panels, which is why it was chosen as the final model.`,
-          ]} />
+          )}
+          <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+            <p className="text-[12px] text-[#55635D] flex-1 min-w-[220px]">
+              MAE = average miss in rupees; RMSE also punishes big misses; MAPE = average miss as % of the price. Train/test near 1× = the model did not just memorise the past.
+            </p>
+            <TableButton on={scoreAsTable} onClick={() => setScoreAsTable(t => !t)} />
+          </div>
         </div>
       </div>
 

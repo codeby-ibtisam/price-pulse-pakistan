@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import RankedBars, { RankedRow } from '../dv/RankedBars'
 import TimeLine from '../dv/TimeLine'
-import PlainBox from '../dv/PlainBox'
+import { timeTable } from '../dv/DataTable'
 import { COLOR, fmtDate, perUnit } from '../dv/chartStyle'
 import { DvData, Num, itemMap } from '../dv/loadDv'
 import { absPct, fmtRs } from '../dv/plain'
@@ -110,7 +110,6 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
     }))
     .sort((x, y) => y.value - x.value)
   const biggestUp = contrib.find(r => r.value > 0)
-  const biggestDown = [...contrib].reverse().find(r => r.value < 0)
 
   const place = city === NATIONAL ? 'Pakistan (average of 17 cities)' : city
   const dA = fmtDate(meta.weeks[a])
@@ -154,22 +153,6 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
           { icon: 'shopping_cart', value: costTo, format: v => fmtRs(v), label: `now: ${dB}` },
           { icon: up ? 'arrow_upward' : 'arrow_downward', value: Math.abs(diff), format: v => `${up ? '▲' : '▼'} ${fmtRs(v)}`, label: `${up ? 'more' : 'less'} every month (${absPct(diffPct)})`, tone: up ? 'bad' : 'good' },
           { icon: 'calendar_month', value: Math.abs(diff) * MONTHS_PER_YEAR, format: v => fmtRs(v), label: `${up ? 'extra' : 'saved'} in a year`, tone: up ? 'bad' : 'good' },
-        ]}
-      />
-
-      <PlainBox
-        title="In simple words"
-        lines={[
-          <>
-            At {city === NATIONAL ? 'average Pakistan prices' : `${city} prices`}, this shopping cost <b>{fmtRs(costFrom)}</b> on {dA}{' '}
-            and costs <b>{fmtRs(costTo)}</b> on {dB}.
-          </>,
-          `So you pay ${fmtRs(Math.abs(diff))} ${up ? 'more' : 'less'} every month (a ${absPct(diffPct)} ${up ? 'rise' : 'fall'}).`,
-          biggestUp ? `▲ ${biggestUp.name} added the most: ${fmtRs(biggestUp.value)} more a month.` : '',
-          biggestDown ? `▼ ${biggestDown.name} saved the most: ${fmtRs(Math.abs(biggestDown.value))} less a month.` : '',
-          missing.length
-            ? `Not sold in ${city === NATIONAL ? 'Pakistan' : city} in these weeks, so left out of the total: ${missing.map(l => items.get(l.sl)!.short_name).join(', ')}.`
-            : '',
         ]}
       />
 
@@ -245,10 +228,8 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
       <ChartFrame
         title={`Your monthly bill was ${fmtRs(costFrom)} on ${dA} and is ${fmtRs(costTo)} on ${dB}`}
         subtitle={`Cost of the same shopping list at each week's prices, ${place}, PKR`}
-        plain={[
-          'Each dot shows what your monthly shopping would have cost at that week\'s prices.',
-          'Line goes up = bill went up; line goes down = bill went down. A hollow dot on a dashed line = a week PBS published no data, estimated from the weeks either side.',
-        ]}
+        note="Each dot = what this list would have cost at that week's prices. Hollow dots on a dashed line = weeks PBS published no data, estimated."
+        table={timeTable(meta.weeks, [{ name: 'Monthly bill', values: monthly }], v => fmtRs(v), fmtDate)}
       >
         <TimeLine
           series={[{ name: 'Monthly bill', values: monthly }]}
@@ -267,10 +248,13 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
               : 'No item in your list made the bill go up'
           }
           subtitle={`Change in the monthly bill caused by each item, ${dA} to ${dB}, PKR`}
-          plain={[
-            'Red bar = this item made your bill go up. Green bar = this item saved you money.',
-            'The longer the bar, the bigger the effect. The change depends on the quantities you entered.',
-          ]}
+          note={missing.length
+            ? `Not sold in ${city === NATIONAL ? 'Pakistan' : city} in these weeks, so left out of the total: ${missing.map(l => items.get(l.sl)!.short_name).join(', ')}.`
+            : 'Red bar = this item made your bill go up; green bar = it saved you money.'}
+          table={{
+            columns: ['Item', 'Change in monthly bill'],
+            rows: contrib.map(r => [r.name, `${r.value > 0 ? '+' : r.value < 0 ? '−' : ''}${fmtRs(Math.abs(r.value))}`]),
+          }}
         >
           <RankedBars
             rows={contrib}
