@@ -4,7 +4,6 @@ export type PanelId =
   | 'items'
   | 'cities'
   | 'big-picture'
-  | 'about'
   | 'eda'
   | 'preprocessing'
   | 'statistical'

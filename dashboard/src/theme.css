@@ -60,7 +60,6 @@ html.dark .text-\[\#55635D\] { color: #AEBDB6; }
 html.dark .text-\[\#6B7A73\] { color: #8FA199; }
 html.dark .text-\[\#8A9A93\] { color: #8FA199; }
 html.dark .text-\[\#9A6200\] { color: #F2C14E; }
-html.dark .text-\[\#B42318\] { color: #FF8A7A; }
 html.dark .even\:bg-\[\#FAFCFB\]:nth-child(even) { background-color: #1C2B25; }
 html.dark .hover\:bg-\[\#EEF5F1\]:hover { background-color: #22352D; }
 html.dark .bg-primary { background-color: #E6EEEA; }
@@ -174,12 +173,10 @@ html.dark main svg [stroke="#ffffff"] { stroke: #16231E; }
 html.cb .bg-\[\#9BE7B4\] { background-color: #9CCBEE; }
 html.cb .text-\[\#1E7B45\] { color: #005B8F; }
 html.cb .text-\[\#9BE7B4\] { color: #9CCBEE; }
-html.cb .text-\[\#B42318\] { color: #A64500; }
 html.cb .text-\[\#FFB4A9\] { color: #FFC59A; }
 html.dark.cb .bg-\[\#9BE7B4\] { background-color: #9CCBEE; }
 html.dark.cb .text-\[\#1E7B45\] { color: #6CB6E8; }
 html.dark.cb .text-\[\#9BE7B4\] { color: #9CCBEE; }
-html.dark.cb .text-\[\#B42318\] { color: #FF9A5C; }
 html.dark.cb .text-\[\#FFB4A9\] { color: #FFC59A; }
 
 /* ---- colour-blind palette: SVG attributes ---- */

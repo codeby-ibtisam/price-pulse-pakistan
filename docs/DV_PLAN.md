@@ -33,7 +33,7 @@ Two figures in the proposal already show what V3 and V5 will look like
 | **Items** | V1, V4, V8 | Week range, item group | Everyday users |
 | **Cities** | V2, V3, V7 | Item, week | Everyday users, decision makers |
 | **Big picture** | V5, V6 | – | Decision makers |
-| **About the data** | Data notes, limits (proposal Table 2), sources | — | Everyone |
+| **About the data (footer on every page)** | Short data notes, method, limits, sources | — | Everyone |
 
 Every DV chart also carries a "What does this mean?" box: plain-language sentences, index values turned into rupees
 ("a Rs 1,000 basket now costs Rs X"), built by `dashboard/src/dv/plain.ts` and `PlainBox.tsx`.

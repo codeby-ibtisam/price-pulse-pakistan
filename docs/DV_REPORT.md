@@ -87,7 +87,7 @@ The dashboard (React 18, TypeScript, Vite, Tailwind CSS, Recharts) has five page
 | Items | V1, V4, V8 | Week range, item group |
 | Cities | V2, V3, V7 | Item, week |
 | Big picture | V5, V6 | Item group |
-| About the data | What SPI is, method, limits, sources | — |
+| About the data (footer on every page) | Data, method, limits, sources in short | — |
 
 The earlier model-comparison panels are kept under a separate "Analysis" heading in the sidebar.
 Run it with `npm install` and `npm run dev` inside `dashboard/`.

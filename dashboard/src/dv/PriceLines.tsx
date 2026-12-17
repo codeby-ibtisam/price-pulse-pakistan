@@ -1,5 +1,8 @@
 import { Num } from './loadDv'
-import { STATUS, GREY, fmtPkr } from './chartStyle'
+
+/** How much amber is mixed into a 'jumpy' card's background. */
+const CARD_TINT = 0.06
+import { STATUS, GREY, fmtPkr, mixHex } from './chartStyle'
 
 export interface PriceLineCard {
   name: string
@@ -51,13 +54,13 @@ export default function PriceLines({ cards }: { cards: PriceLineCard[] }) {
         const color = c.kind === 'jumpy' ? STATUS.warn.solid : GREY.secondaryText
         return (
           <div key={c.name} className="rounded-xl border border-[#E4EBE7] p-3 min-w-0"
-            style={{ background: c.kind === 'jumpy' ? '#FFFBF0' : '#FAFBFA' }}>
+            style={{ background: c.kind === 'jumpy' ? mixHex(GREY.white, STATUS.warn.solid, CARD_TINT) : GREY.white, borderColor: GREY.border }}>
             <div className="flex items-start justify-between gap-2">
-              <p className="text-[13px] font-semibold text-[#10241C] truncate" title={c.name}>{c.name}</p>
+              <p className="text-[13px] font-semibold truncate" style={{ color: GREY.ink }} title={c.name}>{c.name}</p>
               <span className="text-[11px] font-semibold rounded-full px-2 py-0.5 shrink-0"
                 style={c.kind === 'jumpy'
                   ? { background: STATUS.warn.bg, color: STATUS.warn.fg }
-                  : { background: '#EEF1EF', color: GREY.secondaryText }}>
+                  : { background: GREY.grid, color: GREY.secondaryText }}>
                 {c.kind === 'jumpy' ? '⚡ jumpy' : '— steady'}
               </span>
             </div>

@@ -11,7 +11,7 @@ import ItemsPanel from './panels/ItemsPanel'
 import CitiesPanel from './panels/CitiesPanel'
 import BigPicturePanel from './panels/BigPicturePanel'
 import OverviewPanel from './panels/OverviewPanel'
-import AboutDataPanel from './panels/AboutDataPanel'
+import DataFooter from './dv/DataFooter'
 import MyBillPanel from './panels/MyBillPanel'
 import { useDvData, useNewRelease } from './dv/loadDv'
 import { NewReleaseToast } from './dv/NewReleaseToast'
@@ -25,7 +25,6 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'items', label: 'Items', icon: 'shopping_basket', section: 'Price Pulse', desc: "Which essentials got dearer or cheaper" },
   { id: 'cities', label: 'Cities', icon: 'location_city', section: 'Price Pulse', desc: "Where the same essentials cost more" },
   { id: 'big-picture', label: 'Big picture', icon: 'show_chart', section: 'Price Pulse', desc: "How prices moved, week by week" },
-  { id: 'about', label: 'About the data', icon: 'info', section: 'Price Pulse', desc: "Where the numbers come from" },
   { id: 'eda', label: 'Data Overview', icon: 'analytics', section: 'Analysis', desc: "A first look at the data" },
   { id: 'preprocessing', label: 'Preprocessing', icon: 'tune', section: 'Analysis', desc: "How the data was cleaned and prepared" },
   { id: 'statistical', label: 'Statistical Tests', icon: 'science', section: 'Analysis', desc: "Checks run before building the models" },
@@ -36,7 +35,7 @@ const NAV_ITEMS: NavItem[] = [
 const SECTIONS: NavItem['section'][] = ['Price Pulse', 'Analysis']
 /** Sidebar section shown as one button that opens its sub-pages. */
 const COLLAPSIBLE_SECTION: NavItem['section'] = 'Analysis'
-const DV_PANELS: PanelId[] = ['overview', 'my-bill', 'items', 'cities', 'big-picture', 'about']
+const DV_PANELS: PanelId[] = ['overview', 'my-bill', 'items', 'cities', 'big-picture']
 /** One-line key so every reader knows what the colours mean on every page. */
 function ColourGuide() {
   const items: { status: StatusKey; text: string; title: string }[] = [
@@ -327,7 +326,6 @@ export default function App() {
           {dv && activePanel === 'items' && <ItemsPanel dv={dv} />}
           {dv && activePanel === 'cities' && <CitiesPanel dv={dv} />}
           {dv && activePanel === 'big-picture' && <BigPicturePanel dv={dv} />}
-          {dv && activePanel === 'about' && <AboutDataPanel dv={dv} />}
 
           {activePanel === 'eda' && <EDAPanel data={data} />}
           {activePanel === 'preprocessing' && <PreprocessingPanel data={data} />}
@@ -336,6 +334,7 @@ export default function App() {
           {activePanel === 'error-analysis' && <ErrorAnalysisPanel data={data} />}
           {activePanel === 'final-model' && <FinalModelPanel data={data} />}
           </div>
+          <DataFooter dv={dv} />
         </main>
         {newRelease && <NewReleaseToast date={newRelease} />}
       </div>
