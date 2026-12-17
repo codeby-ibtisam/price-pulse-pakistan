@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { FONT, GREY, HEAT_RAMP, NOT_AVAILABLE, fmtDate, fmtDateTick, heatGrey, toMs } from './chartStyle'
 import { useWidth } from './useWidth'
+import { fillValues, planGaps } from './fillGaps'
 
 export interface HeatRow {
   name: string
@@ -37,13 +38,19 @@ const MONTH_LABEL_PX = 84
  * date, one week wide, so the missing PBS weeks appear as blank gaps.
  * Rows are grouped (e.g. by province) with a small gap between groups.
  */
-export default function DateHeatmap({ rows, weeks, min: dataMin, max: dataMax, center, formatValue, legendLabel }: DateHeatmapProps) {
+export default function DateHeatmap({ rows: rawRows, weeks: rawWeeks, min: dataMin, max: dataMax, center, formatValue, legendLabel }: DateHeatmapProps) {
   // With a center, use a range symmetric around it so the middle colour means "about the same"
   const half = center === undefined ? 0 : Math.max(center - dataMin, dataMax - center)
   const min = center === undefined ? dataMin : center - half
   const max = center === undefined ? dataMax : center + half
+  // preprocessing: missing PBS weeks become estimated (interpolated) columns, drawn hatched
+  const plan = planGaps(rawWeeks)
+  const weeks = plan.weeks
+  const est = plan.estimated
+  const rows = rawRows.map(r => ({ ...r, values: fillValues(r.values, plan) }))
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<{ r: number; w: number } | null>(null)
+  const hatchId = `hatch-${useId().replace(/:/g, '')}`
 
   const t0 = toMs(weeks[0]) - CELL_DAYS * DAY_MS
   const t1 = toMs(weeks[weeks.length - 1])
@@ -81,6 +88,11 @@ export default function DateHeatmap({ rows, weeks, min: dataMin, max: dataMax, c
   return (
     <div ref={ref} className="relative w-full">
       <svg width={width} height={height} role="img" aria-label={legendLabel}>
+        <defs>
+          <pattern id={hatchId} width={5} height={5} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1={0} y1={0} x2={0} y2={5} stroke="#FFFFFF" strokeWidth={2} strokeOpacity={0.85} />
+          </pattern>
+        </defs>
         {groupStarts.map(i => (
           <text key={`g${i}`} x={0} y={ys[i] + 16} fontSize={FONT.tick} fontWeight={600} fill={GREY.ink}>
             {rows[i].group}
@@ -108,6 +120,12 @@ export default function DateHeatmap({ rows, weeks, min: dataMin, max: dataMax, c
                 />
               )
             })}
+            {r.values.map((v, wi) => {
+              if (!est[wi] || v === null) return null
+              const left = x(toMs(weeks[wi]) - CELL_DAYS * DAY_MS) + 0.5
+              return <rect key={`e${wi}`} x={left} y={ys[ri] + 1} width={cellW} height={ROW_HEIGHT - 2}
+                fill={`url(#${hatchId})`} pointerEvents="none" />
+            })}
           </g>
         ))}
 
@@ -130,7 +148,7 @@ export default function DateHeatmap({ rows, weeks, min: dataMin, max: dataMax, c
             </g>
           ))}
           <text x={HEAT_RAMP.length * binW + 6} y={30} fontSize={FONT.tick} fill={GREY.secondaryText}>
-            green = cheaper, red = dearer, darker = bigger gap; blank columns = no PBS release
+            green = cheaper, red = dearer, darker = bigger gap; striped = estimated week
           </text>
         </g>
       </svg>
@@ -144,7 +162,7 @@ export default function DateHeatmap({ rows, weeks, min: dataMin, max: dataMax, c
           }}
         >
           <div className="font-semibold">{rows[hover.r].name}</div>
-          <div>{fmtDate(weeks[hover.w])}</div>
+          <div>{fmtDate(weeks[hover.w])}{est[hover.w] && <span className="text-[#9A6200]"> · estimated</span>}</div>
           <div>
             {rows[hover.r].values[hover.w] === null ? NOT_AVAILABLE : formatValue(rows[hover.r].values[hover.w]!)}
           </div>

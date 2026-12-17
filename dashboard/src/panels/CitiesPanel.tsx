@@ -142,7 +142,7 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
     `The reddest row is ${cityMean[0].city} (dearest over the whole period) and the greenest is ${cityMean[cityMean.length - 1].city} (cheapest).`,
     always.length ? `${always.length} cities (${always.join(', ')}) were dearer than the national average in every week.` : '',
     `${lowest.prov} cities were dearer than the national average in only ${Math.round(lowest.above * 100)}% of weeks.`,
-    'Blank stripes are weeks when PBS published no data.',
+    'Striped columns are weeks when PBS published no data; their colour is estimated from the weeks either side.',
   ]
 
   const weekControl = <DvSelect label="Week" value={week} options={weekOptions} onChange={setWeek} />
@@ -210,7 +210,7 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
         title={v7Title}
         subtitle={`Average city price across items, national average = 100, every PBS release ${fmtDate(meta.weeks[0])} – ${fmtDate(meta.weeks[lastWeek])}, cities grouped by province`}
         plain={v7Plain}
-        note="Each column is one PBS release placed at its real date; blank stretches are weeks with no published data."
+        note="Each column is one PBS release placed at its real date; striped columns are estimated weeks (PBS published no data), filled between the weeks before and after."
       >
         <DateHeatmap
           rows={heatRows}

@@ -247,7 +247,7 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
         subtitle={`Cost of the same shopping list at each week's prices, ${place}, PKR`}
         plain={[
           'Each dot shows what your monthly shopping would have cost at that week\'s prices.',
-          'Line goes up = bill went up; line goes down = bill went down. A dotted gap = a week PBS published no data.',
+          'Line goes up = bill went up; line goes down = bill went down. A hollow dot on a dashed line = a week PBS published no data, estimated from the weeks either side.',
         ]}
       >
         <TimeLine

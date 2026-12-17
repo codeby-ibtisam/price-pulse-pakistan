@@ -148,7 +148,7 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
     `${dearer} of ${movers.length} items got dearer; the other ${movers.length - dearer} got cheaper or stayed the same.`,
     `▲ Biggest rise: ${riser.name}, from ${fmtRs(riser.from)} to ${fmtRs(riser.to)} ${perUnit(riser.unit)}, up ${absPct(riser.pct, 0)}.`,
     `▼ Biggest fall: ${faller.name}, from ${fmtRs(faller.from)} to ${fmtRs(faller.to)} ${perUnit(faller.unit)}, down ${absPct(faller.pct, 0)}.`,
-    'The line shows every week: when it goes up, essentials got dearer; when it goes down, they got cheaper. A dotted gap is a week PBS published no data.',
+    'The line shows every week: when it goes up, essentials got dearer; when it goes down, they got cheaper. A hollow dot on a dashed line is a week PBS published no data, estimated from the weeks either side.',
     '(In the Rs 1,000 example the money is split equally across the 51 items.)',
   ]
 

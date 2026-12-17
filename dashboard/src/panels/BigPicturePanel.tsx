@@ -55,7 +55,7 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
     </>,
     `It was cheapest on ${fmtDate(meta.weeks[lowIdx])} (${fmtRs(indexToRs(national[lowIdx] ?? BASE))}) and dearest on ${fmtDate(meta.weeks[peakIdx])} (${fmtRs(indexToRs(national[peakIdx] ?? BASE))}).`,
     'The numbered notes mark the weeks when prices changed most in a single week, and which item caused it.',
-    'Line above 0% = dearer than on the first date; below 0% = cheaper. A dotted gap = a week PBS published no data.',
+    'Line above 0% = dearer than on the first date; below 0% = cheaper. A hollow dot on a dashed line = a week PBS published no data, estimated from the weeks either side.',
     '(In the Rs 1,000 example the money is split equally across the 51 items.)',
   ]
   const v6Plain = [

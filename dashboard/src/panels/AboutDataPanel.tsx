@@ -41,7 +41,7 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
   const LIMITS: [string, string][] = [
     [
       `PBS published no release for ${nMissing} of the weeks in this period, so our file has gaps.`,
-      'Every time chart uses a real date axis, so gaps show as gaps (dotted grey or blank columns).',
+      'Every time chart uses a real date axis. The 3 weeks PBS did not publish are filled with the straight-line value between the weeks before and after, and shown as hollow dots on a dashed line (striped cells in heatmaps), so they are never mistaken for PBS data.',
     ],
     [
       'About a year of data shows each season only once.',

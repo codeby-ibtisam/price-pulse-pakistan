@@ -1,3 +1,4 @@
+import { ESTIMATED_TEXT, GAP_DAYS, fillValues, planGaps } from './fillGaps'
 import { useId, useState } from 'react'
 import { COLOR, FONT, GREY, STROKE, fmtDate, toMs } from './chartStyle'
 import { niceStep } from './RankedBars'
@@ -42,11 +43,7 @@ interface TimeLineProps {
   compact?: boolean
 }
 
-/**
- * Releases further apart than this are joined by a dotted "no data" segment.
- * Releases are normally 6-8 days apart; one missing week makes a 14-day gap.
- */
-export const GAP_DAYS = 10
+export { GAP_DAYS }
 const DAY_MS = 86_400_000
 const DOT_R = 3.5
 const TARGET_TICKS = 5
@@ -62,8 +59,13 @@ const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Se
  * a thin dotted grey segment so the missing weeks are visible.
  */
 export default function TimeLine({
-  series, weeks, yLabel, formatValue, height = 340, yDomain, reference, notes = [], endLabels = true, endValues = false, tickFormat, dots = true, compact = false,
+  series: rawSeries, weeks: rawWeeks, yLabel, formatValue, height = 340, yDomain, reference, notes = [], endLabels = true, endValues = false, tickFormat, dots = true, compact = false,
 }: TimeLineProps) {
+  // preprocessing: missing PBS weeks become estimated weeks (interpolated, drawn hollow + dashed)
+  const plan = planGaps(rawWeeks)
+  const weeks = plan.weeks
+  const est = plan.estimated
+  const series = rawSeries.map(s => ({ ...s, values: fillValues(s.values, plan) }))
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<number | null>(null)
   // Lines are revealed left to right; the key replays it when the shown series change
@@ -167,7 +169,7 @@ export default function TimeLine({
         })}
         {!compact && (
           <text x={margin.left + plotW / 2} y={height - 6} fontSize={FONT.axisLabel} textAnchor="middle" fill={GREY.secondaryText}>
-            Release date (each dot is one PBS release; dotted grey = weeks with no data)
+            Release date (each dot is one PBS release; hollow dot on a dashed line = estimated week, PBS published no data)
           </text>
         )}
 
@@ -232,22 +234,25 @@ export default function TimeLine({
                 const nxt = s.values[i + 1]
                 if (v === null || nxt === null) return null
                 const gap = isGap(i)
+                const guess = est[i] || est[i + 1]
                 return (
                   <line
                     key={i}
                     x1={x(ms[i])} y1={y(v)} x2={x(ms[i + 1])} y2={y(nxt)}
                     stroke={gap ? GREY.context : color}
-                    strokeWidth={gap ? STROKE.thinLine : w}
-                    strokeDasharray={gap ? '2 4' : s.dash}
+                    strokeWidth={gap ? STROKE.thinLine : guess ? Math.max(1.5, w - 0.5) : w}
+                    strokeDasharray={gap ? '2 4' : guess ? '4 3' : s.dash}
                   />
                 )
               })}
               {s.values.map((v, i) =>
-                v === null || (!dots && i !== s.values.length - 1) ? null : (
+                v === null || (!dots && i !== s.values.length - 1 && !(est[i] && !s.muted)) ? null : (
                   <circle
                     key={i} cx={x(ms[i])} cy={y(v)} r={compact ? DOT_R - 1 : DOT_R}
-                    fill={s.dash ? GREY.white : color} stroke={color} strokeWidth={1.5}
-                  />
+                    fill={s.dash || est[i] ? GREY.white : color} stroke={color} strokeWidth={1.5}
+                  >
+                    {est[i] && <title>{`${fmtDate(weeks[i])}: ${ESTIMATED_TEXT}`}</title>}
+                  </circle>
                 ),
               )}
             </g>
@@ -305,7 +310,8 @@ export default function TimeLine({
             transform: x(ms[hover]) > width / 2 ? 'translateX(-100%)' : undefined,
           }}
         >
-          <div className="font-semibold">{fmtDate(weeks[hover])}</div>
+          <div className="font-semibold">{fmtDate(weeks[hover])}{est[hover] && <span className="font-normal text-[#9A6200]"> · estimated</span>}</div>
+          {est[hover] && <div className="text-[11px] text-[#6B7A73] mb-0.5">PBS published no data; filled between the weeks before and after</div>}
           {series.map(s => (
             <div key={s.name}>
               {s.name}: {s.values[hover] === null ? 'not available' : formatValue(s.values[hover]!)}

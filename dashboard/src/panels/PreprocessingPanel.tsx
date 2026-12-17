@@ -1,15 +1,12 @@
 import { useState } from 'react'
-import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-} from 'recharts'
+import TimeLine from '../dv/TimeLine'
 import { DashboardData } from '../types'
 import { PageHero } from '../dv/hero'
-import { fmtDate, toMs } from '../dv/chartStyle'
+import { fmtDate } from '../dv/chartStyle'
+import { GAP_DAYS } from '../dv/fillGaps'
 
 interface Props { data: DashboardData }
 
-const DAY_MS = 86_400_000
-const GAP_DAYS = 10
 
 const pkr = (v: number) => `Rs ${v.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
 
@@ -19,15 +16,6 @@ export default function PreprocessingPanel({ data }: Props) {
   if (!s) return <p className="text-body-md text-on-surface-variant">Loading preprocessing summary…</p>
   const p = s.preprocessing
 
-  // Real date axis: a null point after each gap breaks the line so missing weeks stay visible.
-  const series: { ms: number; raw: number | null }[] = []
-  p.basket.forEach((b, i) => {
-    const ms = toMs(b.week)
-    if (i > 0 && (ms - toMs(p.basket[i - 1].week)) / DAY_MS > GAP_DAYS) {
-      series.push({ ms: ms - 7 * DAY_MS, raw: null })
-    }
-    series.push({ ms, raw: b.raw })
-  })
   const kept = p.outlier_treatment.keep ?? 0
   const nFlagged = Object.values(p.outlier_treatment).reduce((a, b) => a + b, 0)
   const unchanged = p.basket.every(b => Math.abs(b.raw - b.treated) < 0.005)
@@ -61,11 +49,15 @@ export default function PreprocessingPanel({ data }: Props) {
     },
     {
       icon: 'schedule',
-      title: 'Date gaps: respected, not filled',
+      title: 'Date gaps: filled by linear interpolation, marked as estimated',
       body: `PBS published no release for ${p.missing_weeks} weeks between ${fmtDate(p.first_week)} and ${fmtDate(p.last_week)}
-             (${p.gaps.map(g => `${fmtDate(g.from)} → ${fmtDate(g.to)}`).join('; ')}). These weeks are not invented; charts use real
-             dates so the gaps stay visible, and lag features simply use the previous available release.`,
-      formula: `gap > ${GAP_DAYS} days between releases → missing week`,
+             (${p.gaps.map(g => `${fmtDate(g.from)} → ${fmtDate(g.to)}`).join('; ')}). For the charts each missing week is filled
+             with the straight-line value between the release before and the release after (time-weighted linear
+             interpolation), and drawn as a hollow dot on a dashed line, or a striped heatmap cell, so it is never mistaken for
+             PBS data. Interpolation fits here because each gap is a single week between two known prices. A price that is not
+             available on either side (an item not sold in a city) is not filled. The forecast models do not use these
+             estimates: their lag features take the previous real release.`,
+      formula: `gap > ${GAP_DAYS} days → missing week;  p(t) = p(a) + (p(b) − p(a))·(t − a)/(b − a)`,
     },
   ]
 
@@ -74,7 +66,7 @@ export default function PreprocessingPanel({ data }: Props) {
       <PageHero
         eyebrow={`Preprocessing · master file · ${fmtDate(p.first_week)} – ${fmtDate(p.last_week)}`}
         title={<>The data needed almost no repair: <span className="text-[#1E7B45]">{p.null_cells} empty cells</span>, every real price kept</>}
-        subtitle="Each cleaning step below states what we did and why. Nothing was invented: missing weeks stay missing, and zero prices are kept as “not sold”."
+        subtitle="Each cleaning step below states what we did and why. Missing weeks are filled by interpolation and marked as estimated; zero prices are kept as “not sold”."
         facts={[
           { icon: 'check_circle', value: p.final_records, label: 'final records, all kept', tone: 'good' },
           { icon: 'content_copy', value: p.null_cells, label: 'empty cells to fill', tone: 'good' },
@@ -89,25 +81,17 @@ export default function PreprocessingPanel({ data }: Props) {
           <p className="text-body-sm text-on-surface-variant mb-4">
             Mean national price of the 51 items per release, PKR, real date axis
           </p>
-          <ResponsiveContainer width="100%" height={260}>
-            <LineChart data={series} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" />
-              <XAxis
-                dataKey="ms" type="number" scale="time" domain={['dataMin', 'dataMax']}
-                tickFormatter={v => new Date(v).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })}
-                tick={{ fontSize: 11, fill: '#55635D' }}
-              />
-              <YAxis tick={{ fontSize: 11, fill: '#55635D' }} width={60} tickFormatter={v => `Rs ${v}`} domain={['auto', 'auto']} />
-              <Tooltip
-                contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
-                labelFormatter={v => fmtDate(new Date(v as number).toISOString().slice(0, 10))}
-                formatter={(v: number) => [pkr(v), 'Basket mean']}
-              />
-              <Line type="linear" dataKey="raw" stroke="#13795A" strokeWidth={2} dot={{ r: 2.5, fill: '#13795A' }} connectNulls={false} animationDuration={900} animationEasing="ease-out" />
-            </LineChart>
-          </ResponsiveContainer>
+          <TimeLine
+            series={[{ name: 'Basket mean', values: p.basket.map(b => b.raw) }]}
+            weeks={p.basket.map(b => b.week)}
+            yLabel="Basket mean (PKR)"
+            formatValue={pkr}
+            height={280}
+            endLabels={false}
+            compact
+          />
           <p className="text-label-sm text-on-surface-variant mt-2 text-center">
-            Breaks in the line are the {p.missing_weeks} weeks PBS did not publish.
+            Hollow dots on the dashed line are the {p.missing_weeks} weeks PBS did not publish, filled by interpolation.
             {unchanged ? ' Outlier treatment kept every flagged value, so the cleaned series equals the raw one.' : ''}
           </p>
         </div>

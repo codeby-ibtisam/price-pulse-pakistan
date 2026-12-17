@@ -56,6 +56,7 @@ project-root/
   set up by `scripts/install_auto_update.ps1`) fetches, updates counts and docs, rebuilds, tests, commits as codeby-ibtisam and pushes
 - Zero prices are REAL (commodity not sold in that city) — show as "not available", never as 0
 - Release days move around holidays (6–8 days apart) and 3 weeks are missing — always use a real date axis; a gap > 10 days is a missing week
+- Dashboard time charts fill missing weeks by time-weighted linear interpolation (`dashboard/src/dv/fillGaps.ts`) and mark them as estimated (hollow dot + dashed line, striped heatmap cell); models do not use these estimates
 - Master CSV: 2,907 rows (51 items × 57 weeks)
 - City columns: {city}_avg for 17 cities
 - Computed: national_avg, weekly_pct_change, yearly_pct_change
