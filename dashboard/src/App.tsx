@@ -17,6 +17,7 @@ import { useDvData, useNewRelease } from './dv/loadDv'
 import { NewReleaseToast } from './dv/NewReleaseToast'
 import { Sparkline } from './dv/hero'
 import { STATUS, StatusKey, fmtDate, fmtDateTick, toMs } from './dv/chartStyle'
+import { ThemeChoice, applyTheme, loadTheme, saveTheme } from './dv/theme'
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'overview', label: 'Overview', icon: 'dashboard', section: 'Price Pulse', desc: "Pakistan's weekly essential prices at a glance" },
@@ -39,9 +40,9 @@ const DV_PANELS: PanelId[] = ['overview', 'my-bill', 'items', 'cities', 'big-pic
 /** One-line key so every reader knows what the colours mean on every page. */
 function ColourGuide() {
   const items: { status: StatusKey; text: string; title: string }[] = [
-    { status: 'bad', text: 'Up', title: 'Red: price went up, or a warning' },
-    { status: 'warn', text: 'Moderate', title: 'Amber: moderate, keep an eye on it' },
-    { status: 'good', text: 'Down', title: 'Green: price went down, or good' },
+    { status: 'bad', text: 'Up', title: 'Price went up, or a warning' },
+    { status: 'warn', text: 'Moderate', title: 'Moderate: keep an eye on it' },
+    { status: 'good', text: 'Down', title: 'Price went down, or good' },
   ]
   return (
     <div className="hidden lg:flex items-center gap-3 text-[12px] text-[#55635D]" aria-label="Colour guide">
@@ -55,12 +56,38 @@ function ColourGuide() {
   )
 }
 
+/** Light/dark and colour-blind switches for the header. */
+function ThemeControls({ theme, onChange }: { theme: ThemeChoice; onChange: (t: ThemeChoice) => void }) {
+  const btn = 'inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-[12px] font-semibold border transition-colors'
+  return (
+    <div className="flex items-center gap-2" role="group" aria-label="Display settings">
+      <button type="button" className={`${btn} theme-btn`} onClick={() => onChange({ ...theme, dark: !theme.dark })}
+        aria-pressed={theme.dark} title={theme.dark ? 'Switch to light mode' : 'Switch to dark mode'}>
+        <span className="material-symbols-outlined text-[18px]">{theme.dark ? 'light_mode' : 'dark_mode'}</span>
+        <span className="hidden xl:inline">{theme.dark ? 'Light' : 'Dark'}</span>
+      </button>
+      <button type="button" className={`${btn} theme-btn ${theme.cb ? 'theme-btn-on' : ''}`} onClick={() => onChange({ ...theme, cb: !theme.cb })}
+        aria-pressed={theme.cb} title="Colour-blind safe colours: blue = cheaper, orange = dearer">
+        <span className="material-symbols-outlined text-[18px]">visibility</span>
+        <span className="hidden xl:inline">Colour-blind safe</span>
+      </button>
+    </div>
+  )
+}
+
 const NO_CACHE: RequestInit = { cache: 'no-cache' }
 const DAY_MS = 86_400_000
 const RELEASE_GAP_DAYS = 7
 
 export default function App() {
   const [activePanel, setActivePanel] = useState<PanelId>(NAV_ITEMS[0].id)
+  const [theme, setThemeState] = useState<ThemeChoice>(loadTheme)
+  const setTheme = (t: ThemeChoice) => {
+    applyTheme(t)  // before the re-render, so every chart reads the new colours
+    saveTheme(t)
+    setThemeState(t)
+  }
+  const themeKey = `${theme.dark ? 'd' : 'l'}${theme.cb ? 'c' : ''}`
   const { data: dv, error: dvError } = useDvData()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [analysisOpen, setAnalysisOpen] = useState(false)
@@ -96,7 +123,7 @@ export default function App() {
   const newRelease = useNewRelease(dv ? dv.meta.weeks[dv.meta.weeks.length - 1] : null)
 
   return (
-    <div className="flex min-h-screen bg-[#F3F6F4] text-on-surface font-sans">
+    <div key={themeKey} className="flex min-h-screen bg-[#F3F6F4] text-on-surface font-sans">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
@@ -267,7 +294,8 @@ export default function App() {
             </div>
           </div>
           <div className="flex items-center gap-4 shrink-0">
-            <ColourGuide />
+            <ColourGuide key={themeKey} />
+            <ThemeControls theme={theme} onChange={setTheme} />
             <span className="hidden sm:inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0B3D2E] bg-white px-3 py-2 rounded-full shadow-sm">
               <span className="material-symbols-outlined text-[16px] text-[#13795A]">event_available</span>
               {dv
@@ -279,7 +307,7 @@ export default function App() {
 
         {/* Panel content */}
         <main className="flex-1 min-w-0 px-6 md:px-8 pt-2 pb-8 max-w-[1440px] mx-auto w-full">
-          <div key={activePanel} className="page-enter">
+          <div key={`${activePanel}-${themeKey}`} className="page-enter">
 
           {DV_PANELS.includes(activePanel) && !dv && (
             <p className="text-body-md text-on-surface-variant">

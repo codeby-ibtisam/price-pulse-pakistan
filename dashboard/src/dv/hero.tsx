@@ -4,7 +4,7 @@
  */
 import { ReactNode, useEffect, useState } from 'react'
 import { Num } from './loadDv'
-import { STATUS } from './chartStyle'
+import { COLOR, GREY, STATUS, StatusKey, mixHex } from './chartStyle'
 
 const COUNT_MS = 900 // count-up animation length
 
@@ -78,7 +78,8 @@ export interface HeroFact {
 }
 
 /** Lighter tone colours for text on the dark green highlight card. */
-const TONE_ON_DARK = { bad: '#FFB4A9', good: '#9BE7B4', warn: '#F2C46B' } as const
+/** Tone colours on the dark green tile: light tints of the current palette (so colour-blind mode applies too). */
+const toneOnDark = (tone: StatusKey) => mixHex(STATUS[tone].solid, '#FFFFFF', 0.55)
 
 /**
  * One KPI card: label, round icon, big value and an optional footer.
@@ -93,7 +94,7 @@ export function KpiTile({ icon, label, value, tone, dark = false, delay = 0, chi
   delay?: number
   children?: ReactNode
 }) {
-  const valueColor = tone ? (dark ? TONE_ON_DARK[tone] : STATUS[tone].fg) : dark ? '#FFFFFF' : '#10241C'
+  const valueColor = tone ? (dark ? toneOnDark(tone) : STATUS[tone].fg) : dark ? '#FFFFFF' : GREY.ink
   const long = typeof value === 'string' && value.length > 14
   return (
     <div style={{ animationDelay: `${delay}s` }}
@@ -103,7 +104,7 @@ export function KpiTile({ icon, label, value, tone, dark = false, delay = 0, chi
         <span className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
           style={dark
             ? { background: 'rgba(255,255,255,.12)', color: '#F2C46B' }
-            : { background: tone ? STATUS[tone].bg : '#EEF3F0', color: tone ? STATUS[tone].fg : '#0B5D44' }}>
+            : { background: tone ? STATUS[tone].bg : GREY.land, color: tone ? STATUS[tone].fg : COLOR.primary }}>
           <span className="material-symbols-outlined text-[19px]">{icon}</span>
         </span>
       </div>
@@ -134,7 +135,7 @@ export function PageHero({ title, subtitle, facts = [], right }: {
         <div className="min-w-0 max-w-[900px]">
           <h2 className="text-[19px] leading-8 font-semibold text-[#10241C]">{title}</h2>
           {subtitle && (
-            <p className="mt-0.5 text-[14px] leading-6 text-[#55635D] line-clamp-2 [&_.text-white]:text-[#10241C]">{subtitle}</p>
+            <p className="mt-0.5 text-[14px] leading-6 text-[#55635D] line-clamp-2 [&_.text-white]:text-[color:var(--ink)]">{subtitle}</p>
           )}
         </div>
         {right && <div className="dv-controls flex flex-wrap items-end gap-3 max-w-full min-w-0">{right}</div>}

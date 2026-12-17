@@ -169,7 +169,7 @@ export default function TimeLine({
         })}
         {!compact && (
           <text x={margin.left + plotW / 2} y={height - 6} fontSize={FONT.axisLabel} textAnchor="middle" fill={GREY.secondaryText}>
-            Release date (each dot is one PBS release; hollow dot on a dashed line = estimated week, PBS published no data)
+            Release date (each dot = one PBS release; hollow dot = estimated week)
           </text>
         )}
 

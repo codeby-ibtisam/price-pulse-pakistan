@@ -12,7 +12,10 @@ export const GREY = {
   context: '#C3CFCA', // background bars, context series (sage grey)
   grid: '#E4EBE7', // gridlines
   axis: '#9DB0A7', // axis lines and tick marks
-  white: '#FFFFFF',
+  white: '#FFFFFF', // the card surface (dark in dark mode): hollow dots, rings, tooltips
+  land: '#F3F7F4', // map land fill
+  landStroke: '#B8C7BE', // map border
+  border: '#D5E0DA', // tooltip and card borders
 } as const
 
 /**
@@ -46,6 +49,10 @@ export const STATUS = {
 } as const
 export type StatusKey = keyof typeof STATUS
 
+/** Colour names used in chart text; colour-blind mode switches them (theme.ts) so the text matches the marks. */
+export const WORD = { bad: 'red', warn: 'amber', good: 'green' }
+export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
 /** Colours for the four item groups (small multiples also carry the name). */
 export const GROUP_COLOR: Record<string, string> = {
   'energy and fuel': '#E8772E',
@@ -61,6 +68,9 @@ export const GROUP_COLOR: Record<string, string> = {
 export const HEAT_RAMP = [
   '#1B7F4B', '#5DB37E', '#BFE3CB', '#F4F4F2', '#F7C3B8', '#E06B5A', '#A61B1B',
 ] as const
+
+/** Five tile classes for the city heatmap: much cheaper, cheaper, about the same, dearer, much dearer. */
+export const HEAT5 = ['#1E7B45', '#8FD1A8', '#D9DFDC', '#F2998D', '#C8302A']
 
 /**
  * Bar gradients: each bar fades from a lighter tint (at zero) to its full colour (at the bar end).
@@ -136,7 +146,7 @@ export function axisLabel(value: string, position: 'insideBottom' | 'insideLeft'
 export const tooltipProps = {
   contentStyle: {
     background: GREY.white,
-    border: '1px solid #D5E0DA',
+    border: `1px solid ${GREY.border}`,
     borderRadius: 10,
     boxShadow: '0 8px 24px rgba(11, 61, 46, 0.14)',
     fontSize: FONT.tick,

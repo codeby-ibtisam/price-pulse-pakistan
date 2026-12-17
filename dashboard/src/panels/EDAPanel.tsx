@@ -5,7 +5,7 @@ import {
 } from 'recharts'
 import { DashboardData, PredictionRow } from '../types'
 import { CountUp, PageHero } from '../dv/hero'
-import { GREY, HEAT_RAMP, heatGrey, heatText } from '../dv/chartStyle'
+import { GREY, HEAT_RAMP, heatGrey, heatText, WORD } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
 
@@ -289,7 +289,7 @@ export default function EDAPanel({ data }: Props) {
           </div>
           <p className="text-label-sm text-on-surface-variant mt-3 text-center">
             {selectedCommodityCode === 0 ? 'All commodities' : commodities.find(c => c.code === selectedCommodityCode)?.name}
-            {' · ▲ red = dearer than the average city, ▼ green = cheaper · Click a city to filter'}
+            {` · ▲ ${WORD.bad} = dearer than the average city, ▼ ${WORD.good} = cheaper · Click a city to filter`}
           </p>
         </div>
       </div>

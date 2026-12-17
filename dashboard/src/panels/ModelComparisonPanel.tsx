@@ -7,7 +7,7 @@ import { DashboardData } from '../types'
 import DataTable, { TableButton } from '../dv/DataTable'
 import { PageHero } from '../dv/hero'
 import StatusPill, { statusOf } from '../dv/StatusPill'
-import { STATUS } from '../dv/chartStyle'
+import { STATUS, WORD, cap } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
 
@@ -270,7 +270,7 @@ export default function ModelComparisonPanel({ data }: Props) {
               : `${winner} is best on ${winsAll} of ${scorecard.length} measures`}
           </h3>
           <p className="text-body-sm text-on-surface-variant mb-4">
-            Each panel ranks the 6 models on one measure, best at the top. Shorter bar = better. Green = best, red = worst.
+            Each panel ranks the 6 models on one measure, best at the top. Shorter bar = better. {cap(WORD.good)} = best, {WORD.bad} = worst.
           </p>
           {scoreAsTable ? (
             <DataTable table={{

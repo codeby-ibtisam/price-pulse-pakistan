@@ -3,7 +3,7 @@ import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import RankedBars, { RankedRow } from '../dv/RankedBars'
 import TimeLine from '../dv/TimeLine'
 import { timeTable } from '../dv/DataTable'
-import { COLOR, fmtDate, perUnit } from '../dv/chartStyle'
+import { COLOR, fmtDate, perUnit, WORD, cap } from '../dv/chartStyle'
 import { DvData, Num, itemMap } from '../dv/loadDv'
 import { absPct, fmtRs } from '../dv/plain'
 import { DeltaPill, PageHero } from '../dv/hero'
@@ -250,7 +250,7 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
           subtitle={`Change in the monthly bill caused by each item, ${dA} to ${dB}, PKR`}
           note={missing.length
             ? `Not sold in ${city === NATIONAL ? 'Pakistan' : city} in these weeks, so left out of the total: ${missing.map(l => items.get(l.sl)!.short_name).join(', ')}.`
-            : 'Red bar = this item made your bill go up; green bar = it saved you money.'}
+            : `${cap(WORD.bad)} bar = this item made your bill go up; ${WORD.good} bar = it saved you money.`}
           table={{
             columns: ['Item', 'Change in monthly bill'],
             rows: contrib.map(r => [r.name, `${r.value > 0 ? '+' : r.value < 0 ? '−' : ''}${fmtRs(Math.abs(r.value))}`]),

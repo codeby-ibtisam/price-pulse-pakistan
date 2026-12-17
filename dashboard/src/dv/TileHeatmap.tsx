@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { fmtDate, toMs } from './chartStyle'
+import { GREY, HEAT5, fmtDate, toMs } from './chartStyle'
 import { fillValues, planGaps } from './fillGaps'
 import { useWidth } from './useWidth'
 
@@ -10,13 +10,13 @@ export interface TileRow {
   values: (number | null)[]
 }
 
-/** Five classes: two shades each side of "about the same", so a big gap stands out. */
+/** Five classes: two shades each side of "about the same", so a big gap stands out. Colours come from HEAT5 (theme-aware). */
 const CLASSES = [
-  { key: 'muchCheaper', label: 'Much cheaper', range: '5% or more below', fill: '#1E7B45', text: '#FFFFFF' },
-  { key: 'cheaper', label: 'Cheaper', range: '2–5% below', fill: '#8FD1A8', text: '#10241C' },
-  { key: 'same', label: 'About national', range: 'within ±2%', fill: '#D9DFDC', text: '#10241C' },
-  { key: 'dearer', label: 'Dearer', range: '2–5% above', fill: '#F2998D', text: '#10241C' },
-  { key: 'muchDearer', label: 'Much dearer', range: '5% or more above', fill: '#C8302A', text: '#FFFFFF' },
+  { key: 'muchCheaper', label: 'Much cheaper', range: '5% or more below', i: 0 },
+  { key: 'cheaper', label: 'Cheaper', range: '2–5% below', i: 1 },
+  { key: 'same', label: 'About national', range: 'within ±2%', i: 2 },
+  { key: 'dearer', label: 'Dearer', range: '2–5% above', i: 3 },
+  { key: 'muchDearer', label: 'Much dearer', range: '5% or more above', i: 4 },
 ] as const
 const NEAR = 2
 const FAR = 5
@@ -84,7 +84,7 @@ export default function TileHeatmap({ rows: rawRows, weeks: rawWeeks }: { rows: 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mb-3 text-[13px] text-[#33413B]">
         {CLASSES.map(c => (
           <span key={c.key} className="inline-flex items-center gap-1.5" title={c.range}>
-            <span className="w-3.5 h-3.5 rounded-[4px]" style={{ background: c.fill }} />{c.label}
+            <span className="w-3.5 h-3.5 rounded-[4px]" style={{ background: HEAT5[c.i] }} />{c.label}
           </span>
         ))}
         <span className="inline-flex items-center gap-1.5">
@@ -111,14 +111,14 @@ export default function TileHeatmap({ rows: rawRows, weeks: rawWeeks }: { rows: 
                 const on = hover?.r === ri && hover?.w === wi
                 if (v === null) {
                   return <rect key={wi} x={x} y={ys[ri] + GAP / 2} width={tile} height={ROW_H - GAP} rx={RADIUS}
-                    fill="#FFFFFF" stroke="#D5DED9" onMouseEnter={() => setHover({ r: ri, w: wi })} onMouseLeave={() => setHover(null)} />
+                    fill={GREY.white} stroke={GREY.border} onMouseEnter={() => setHover({ r: ri, w: wi })} onMouseLeave={() => setHover(null)} />
                 }
                 const c = classOf(v)
                 return (
                   <g key={wi} onMouseEnter={() => setHover({ r: ri, w: wi })} onMouseLeave={() => setHover(null)}>
                     <rect className="dv-cell" style={{ animationDelay: `${wi * 10 + ri * 18}ms` }}
                       x={x} y={ys[ri] + GAP / 2} width={tile} height={ROW_H - GAP} rx={RADIUS}
-                      fill={c.fill} stroke={on ? '#10241C' : 'none'} strokeWidth={2} />
+                      fill={HEAT5[c.i]} stroke={on ? GREY.ink : 'none'} strokeWidth={2} />
                     {est[wi] && <rect x={x} y={ys[ri] + GAP / 2} width={tile} height={ROW_H - GAP} rx={RADIUS} fill="url(#tile-hatch)" pointerEvents="none" />}
                   </g>
                 )

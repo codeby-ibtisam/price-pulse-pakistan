@@ -65,6 +65,7 @@ project-root/
 ## DV Rules (NON-NEGOTIABLE)
 
 - Colour is an extra channel only: every chart must still read in greyscale (lightness, dashed/solid lines, labels); see `docs/DV_DESIGN_GUIDE.md`
+- Light/dark mode and a colour-blind-safe palette (vermillion/blue, Okabe-Ito) are switched in `dashboard/src/dv/theme.ts`; chart colours must come from `chartStyle` (never hard-coded), and after adding a hard-coded class colour run `python dashboard/scripts/gen_theme_css.py`
 - One question per chart; the chart title states the finding as a sentence
 - Honest scales: bars start at zero; time axes use real dates so missing weeks show as gaps
 - Compare items through % change or price relative to the national average, never raw rupees across units

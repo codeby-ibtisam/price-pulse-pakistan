@@ -3,7 +3,7 @@ import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import RankedBars, { RankedRow } from '../dv/RankedBars'
 import PriceLines, { PriceLineCard } from '../dv/PriceLines'
 import GapDumbbell, { GapRow } from '../dv/GapDumbbell'
-import { fmtDate, fmtPct, fmtPkr, pctChange, perUnit } from '../dv/chartStyle'
+import { fmtDate, fmtPct, fmtPkr, pctChange, perUnit, WORD, cap } from '../dv/chartStyle'
 import { DvData, itemMap } from '../dv/loadDv'
 import { DeltaPill, PageHero } from '../dv/hero'
 
@@ -151,7 +151,7 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
         table={v1Table}
         note={
           <>
-            Red bars: price went up ({risers}). Green bars: price went down ({fallers}). Each item is compared with
+            {cap(WORD.bad)} bars: price went up ({risers}). {cap(WORD.good)} bars: price went down ({fallers}). Each item is compared with
             its own earlier price, so items sold in different units can be ranked together.
           </>
         }

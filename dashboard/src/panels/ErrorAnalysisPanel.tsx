@@ -6,7 +6,7 @@ import {
 import { DashboardData } from '../types'
 import DataTable, { TableButton } from '../dv/DataTable'
 import { PageHero } from '../dv/hero'
-import { STATUS, StatusKey } from '../dv/chartStyle'
+import { STATUS, StatusKey, WORD, cap } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
 
@@ -211,7 +211,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
               {mStats ? fitLabel(mStats.TrainTestRatio) : ''}
             </h3>
             <p className="text-[13px] text-on-surface-variant">
-              Green = the model works as well on new weeks as on old ones; amber = a little worse; red = much worse (it memorised the past).
+              {cap(WORD.good)} = the model works as well on new weeks as on old ones; {WORD.warn} = a little worse; {WORD.bad} = much worse (it memorised the past).
             </p>
             {mStats && (
               <div className="grid grid-cols-2 gap-2 mt-3">
@@ -275,7 +275,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
         <div className="md:col-span-8 glass-card p-5 flex flex-col">
           <h3 className="text-[16px] font-semibold text-[#10241C]">
-            Every test week, most of {selectedModel}'s {weekBands[0]?.n ?? 51} forecasts are good (green)
+            Every test week, most of {selectedModel}'s {weekBands[0]?.n ?? 51} forecasts are good ({WORD.good})
           </h3>
           <p className="text-[13px] text-[#6B7A73] mt-0.5 mb-3">
             Number of item forecasts in each test week, split by how far off they were (% of the real price)
@@ -310,7 +310,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           </ResponsiveContainer>
           )}
           <p className="text-[12px] text-[#6B7A73] mt-2">
-            The green part stays large in every week, so the forecasts do not get worse over time.
+            The {WORD.good} part stays large in every week, so the forecasts do not get worse over time.
             {worstWeek && ` Weakest week: ${worstWeek.week} (${worstWeek.good} of ${worstWeek.n} good).`} Source: PBS weekly SPI, our models.
           </p>
           <div className="mt-3 flex justify-end">
@@ -336,7 +336,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
             </BarChart>
           </ResponsiveContainer>
           <p className="text-label-sm text-on-surface-variant mt-2">
-            Green = good (off by 1% or less), amber = fair (1–5%), red = poor (more than 5%). Minus = forecast too high, plus = too low.
+            {cap(WORD.good)} = good (off by 1% or less), {WORD.warn} = fair (1–5%), {WORD.bad} = poor (more than 5%). Minus = forecast too high, plus = too low.
           </p>
         </div>
       </div>
@@ -347,7 +347,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           {hardItems.length >= 2 ? `${hardItems[0].item} and ${hardItems[1].item} are the hardest to forecast` : 'Hardest items to forecast'}
         </h3>
         <p className="text-label-sm text-on-surface-variant mt-1 mb-3">
-          Average miss of {selectedModel} per item over the {nWeeks} test weeks, % of real price — the {TOP_HARD} worst of 51 items. Red = off by {HARD_BAD_PCT}% or more, amber = {CLOSE_PCT}–{HARD_BAD_PCT}%
+          Average miss of {selectedModel} per item over the {nWeeks} test weeks, % of real price — the {TOP_HARD} worst of 51 items. {cap(WORD.bad)} = off by {HARD_BAD_PCT}% or more, {WORD.warn} = {CLOSE_PCT}–{HARD_BAD_PCT}%
         </p>
         <ResponsiveContainer width="100%" height={TOP_HARD * 30 + 40}>
           <BarChart data={hardItems} layout="vertical" margin={{ top: 4, right: 48, left: 8, bottom: 18 }}>

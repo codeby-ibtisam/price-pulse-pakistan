@@ -65,7 +65,7 @@ const PLACE: Record<string, Place & { dy?: number }> = {
 function dotColour(diff: number | null, maxAbs: number): string {
   if (diff === null || Math.abs(diff) < SAME_BAND) return STATUS.neutral.solid
   const t = MIN_SHADE + (1 - MIN_SHADE) * (Math.abs(diff) / maxAbs)
-  return diff > 0 ? mixHex('#FFFFFF', STATUS.bad.fg, t) : mixHex('#FFFFFF', STATUS.good.fg, t)
+  return diff > 0 ? mixHex(GREY.white, STATUS.bad.solid, t) : mixHex(GREY.white, STATUS.good.solid, t)
 }
 
 export function diffText(diff: number): string {
@@ -93,7 +93,7 @@ export default function CityMap({ cities }: { cities: MapCity[] }) {
     <div>
       <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className="w-full h-auto" role="img"
         aria-label="Map of Pakistan: each city's price level compared with the national average">
-        <path d={OUTLINE_PATH} fill="#F3F7F4" stroke="#B8C7BE" strokeWidth={1.5} strokeLinejoin="round" />
+        <path d={OUTLINE_PATH} fill={GREY.land} stroke={GREY.landStroke} strokeWidth={1.5} strokeLinejoin="round" />
         {placed.map((c, i) => {
           const colour = dotColour(c.diff, maxAbs)
           const on = hover === c.name
@@ -116,9 +116,9 @@ export default function CityMap({ cities }: { cities: MapCity[] }) {
               ) : (
                 <text x={c.place.side === 'left' ? c.x - DOT_R - 5 : c.x + DOT_R + 5} y={c.y + (c.place.labelDy ?? 0)} dy={6}
                   textAnchor={c.place.side === 'left' ? 'end' : 'start'} fontSize={FONT_SIZE}
-                  paintOrder="stroke" stroke="#FFFFFF" strokeWidth={4} strokeLinejoin="round">{label}</text>
+                  paintOrder="stroke" stroke={GREY.white} strokeWidth={4} strokeLinejoin="round">{label}</text>
               )}
-              <circle cx={c.x} cy={c.y} r={on ? DOT_R + 3 : DOT_R} fill={colour} stroke="#FFFFFF" strokeWidth={2}
+              <circle cx={c.x} cy={c.y} r={on ? DOT_R + 3 : DOT_R} fill={colour} stroke={GREY.white} strokeWidth={2}
                 style={{ transition: 'r 150ms' }} />
             </g>
           )
@@ -127,7 +127,7 @@ export default function CityMap({ cities }: { cities: MapCity[] }) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#45464D] mt-1">
         <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full" style={{ background: STATUS.bad.fg }} />▲ dearer than national</span>
         <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full" style={{ background: STATUS.good.fg }} />▼ cheaper than national</span>
-        <span>Darker dot = bigger gap</span>
+        <span>Stronger colour = bigger gap</span>
       </div>
     </div>
   )
