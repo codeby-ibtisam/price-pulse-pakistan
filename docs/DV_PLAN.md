@@ -16,10 +16,10 @@ Each chart gets one small pre-computed JSON file in `dashboard/public/data/dv/`,
 | V2 | Is my city more expensive than others? | Map of Pakistan with a dot per city: red = dearer, green = cheaper than the national average, darker = bigger gap, every dot labelled with ▲/▼ % | City prices ÷ national average, mean over items | Cities | Done |
 | V3 | Where is a chosen item cheapest and dearest? | Sorted price bars (from zero) of one item across 17 cities, red above and green below the dashed national average, each labelled "PKR x ▲/▼ %" | City prices for one item, one week | Cities | Done |
 | V4 | Which prices jump around the most? | Small multiples of real price lines: the 6 jumpiest items (amber) next to the 2 steadiest (grey) | `weekly_pct_change` per item | Items | Done |
-| V5 | How has the overall price level moved? | Line chart of % change since the first release on a real date axis (0% baseline), notes at the biggest jumps | Equal-weight index of `national_avg` price relatives (see `src/dv_data.py`) | Big picture | Done |
+| V5 | How has the overall price level moved? | Monthly waterfall: each month's step up (red ▲) or down (green ▼) from the last release of the previous month, ending in the total since the first release; Overview shows month-end levels as columns | Equal-weight index of `national_avg` price relatives (see `src/dv_data.py`) | Big picture | Done |
 | V6 | Which groups drive the rise? | One chart, one labelled line per item group, % change since the first release; a group can be highlighted | Item groups table + `national_avg` | Big picture | Done |
 | V7 | Do cities in a province move together? | Tile heatmap: cities (grouped by province) × releases, 5 classes (much cheaper … much dearer, ±2% = about national), striped tiles = estimated weeks; every chart has a "Show as table" view | City price relative to national, per week | Cities | Done |
-| V8 | How wide is the city price gap per item? | Dumbbell per item: cheapest city (green) at 1×, dearest city (red) at its price multiple, cities named | City prices per item, latest week | Items | Done |
+| V8 | How wide is the city price gap per item? | "Rs 100" bars per item: cheapest city scaled to Rs 100 (green), the extra paid in the dearest city (red), both cities named on the bar | City prices per item, latest week | Items | Done |
 
 Two figures in the proposal already show what V3 and V5 will look like
 (`docs/figures/proposal_fig2_wheat_flour_by_city.png`, `docs/figures/proposal_fig1_trend_and_movers.png`).

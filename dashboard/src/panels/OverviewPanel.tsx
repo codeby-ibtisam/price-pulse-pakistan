@@ -1,8 +1,7 @@
 import { ReactNode, useMemo, useState } from 'react'
 import ChartFrame from '../dv/ChartFrame'
-import { timeTable } from '../dv/DataTable'
-import TimeLine, { TimeSeries } from '../dv/TimeLine'
-import { COLOR, DASH, STATUS, fmtDate, fmtPct, fmtPkr, indexToChange, pctChange, perUnit, tickPct } from '../dv/chartStyle'
+import { MonthColumns, monthEnds } from '../dv/MonthCharts'
+import { COLOR, STATUS, WORD, fmtDate, fmtPct, fmtPkr, indexToChange, pctChange, perUnit } from '../dv/chartStyle'
 import { DvData, Num, itemMap } from '../dv/loadDv'
 import { BASKET_RS, absPct, fmtRs, indexToRs } from '../dv/plain'
 import { ModelMetrics, PanelId } from '../types'
@@ -136,8 +135,15 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
   const jumpyName = items.get(jumpy.sl_no)?.short_name ?? ''
   const gapName = items.get(gap.sl_no)?.short_name ?? ''
 
-  const series: TimeSeries[] = [{ name: 'Pakistan', values: indexToChange(dv.v5.national) }]
-  if (city !== NATIONAL) series.push({ name: city, values: indexToChange(dv.v5.cities[city]), dash: DASH.dashed, color: COLOR.compare })
+  // main chart: change since the first release at the end of each month (last real release of the month)
+  const natChange = indexToChange(dv.v5.national)
+  const placeChange = city === NATIONAL ? natChange : indexToChange(dv.v5.cities[city])
+  const months = monthEnds(meta.weeks, placeChange)
+  const peak = months.reduce((best, m) => ((placeChange[m.idx] ?? -Infinity) > (placeChange[best.idx] ?? -Infinity) ? m : best), months[0])
+  const monthTable = {
+    columns: ['Month', 'Last release', city === NATIONAL ? 'Pakistan' : city, ...(city === NATIONAL ? [] : ['Pakistan'])],
+    rows: [...months].reverse().map(m => [m.label, fmtDate(m.week), fmtPct(placeChange[m.idx]), ...(city === NATIONAL ? [] : [fmtPct(natChange[m.idx])])]),
+  }
 
   const cityOptions = [
     { value: NATIONAL, label: 'Pakistan (all 17 cities)' },
@@ -205,19 +211,16 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
                 ? `Price level is ${fmtPct(overall)} since ${fmtDate(meta.weeks[first])}`
                 : `${city} moved ${fmtPct(overall)}, Pakistan ${fmtPct((lastValue(dv.v5.national) ?? BASE) - BASE)}`
             }
-            subtitle={`How much dearer the 51 essentials are than on ${fmtDate(meta.weeks[first])}, %, ${meta.weeks.length} PBS releases`}
-            note="Above 0% = dearer than on the first date. Hollow dots on a dashed line = weeks PBS published no data, estimated from the weeks either side."
-            table={timeTable(meta.weeks, series, v => fmtPct(v), fmtDate)}
+            subtitle={`How much dearer the 51 essentials were at the end of each month than on ${fmtDate(meta.weeks[first])}, %; highest at the end of ${peak.label} (${fmtPct(placeChange[peak.idx])})`}
+            note={`Each column = the last PBS release of that month. ▲ ${WORD.bad} = dearer than on ${fmtDate(meta.weeks[first])}, ▼ ${WORD.good} = cheaper.${city === NATIONAL ? '' : ' Dark line on each column = Pakistan.'}`}
+            table={monthTable}
           >
-            <TimeLine
-              series={series}
-              weeks={meta.weeks}
-              yLabel={`Change since ${fmtDate(meta.weeks[first])} (%)`}
-              formatValue={v => fmtPct(v)}
-              tickFormat={tickPct}
-              reference={{ value: 0, label: `${fmtDate(meta.weeks[first])} prices` }}
-              endValues
-              height={300}
+            <MonthColumns
+              months={months}
+              values={months.map(m => placeChange[m.idx] ?? 0)}
+              marker={city === NATIONAL ? undefined : months.map(m => natChange[m.idx] ?? 0)}
+              markerName="Pakistan"
+              valueName={place}
             />
           </ChartFrame>
         </div>

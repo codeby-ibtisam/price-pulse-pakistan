@@ -175,3 +175,9 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* Legend swatch for estimated (striped) heatmap tiles */
 .tile-striped { background: repeating-linear-gradient(45deg, #D9DFDC 0 3px, #FFFFFF 3px 5px); border: 1px solid #C9D3CE; }
+
+/* Month columns grow up (or down) from the zero line; waterfall steps fade in one by one */
+.dv-grow { animation: dv-grow-y 0.6s cubic-bezier(0.25, 0.8, 0.3, 1) both; }
+@keyframes dv-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.dv-fade { animation: dv-fade 0.45s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .dv-grow, .dv-fade { animation: none; } }

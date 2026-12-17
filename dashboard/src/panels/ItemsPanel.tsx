@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import RankedBars, { RankedRow } from '../dv/RankedBars'
 import PriceLines, { PriceLineCard } from '../dv/PriceLines'
-import GapDumbbell, { GapRow } from '../dv/GapDumbbell'
+import CitySpreadBars, { SpreadRow } from '../dv/CitySpreadBars'
 import { fmtDate, fmtPct, fmtPkr, pctChange, perUnit, WORD, cap } from '../dv/chartStyle'
 import { DvData, itemMap } from '../dv/loadDv'
 import { DeltaPill, PageHero } from '../dv/hero'
@@ -89,7 +89,7 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
     : ''
 
   // ---------------------------------------------------------------- V8
-  const v8Gaps: GapRow[] = dv.v8.items
+  const v8Gaps: SpreadRow[] = dv.v8.items
     .filter(i => inGroup(i.sl_no) && i.cheapest_price > 0)
     .map(i => ({
       name: items.get(i.sl_no)!.short_name,
@@ -100,7 +100,7 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
     .sort((x, y) => y.dearPrice / y.cheapPrice - x.dearPrice / x.cheapPrice)
   const v8Top = dv.v8.items.find(i => inGroup(i.sl_no))
   const v8Title = v8Top
-    ? `${items.get(v8Top.sl_no)!.short_name} costs ${(v8Top.dearest_price / v8Top.cheapest_price).toFixed(1)} times as much in ${v8Top.dearest_city} as in ${v8Top.cheapest_city}`
+    ? `${items.get(v8Top.sl_no)!.short_name} worth Rs 100 in ${v8Top.cheapest_city} costs Rs ${Math.round((100 * v8Top.dearest_price) / v8Top.cheapest_price)} in ${v8Top.dearest_city}`
     : ''
 
   // ---------------------------------------------------------------- tables
@@ -172,12 +172,12 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
 
       <ChartFrame
         title={v8Title}
-        subtitle={`Cheapest and dearest city for each item, week ending ${fmtDate(dv.v8.week)}, ${groupText}`}
+        subtitle={`What Rs 100 of each item in its cheapest city costs in its dearest city, week ending ${fmtDate(dv.v8.week)}, ${groupText}`}
         controls={groupControl}
         table={v8Table}
-        note="2.0× means the dearest city charges twice the cheapest city's price. Cities where the item is not sold are left out."
+        note="Each item is scaled so its cheapest city = Rs 100, so items sold by the kg, metre or dozen share one scale. Cities where the item is not sold are left out."
       >
-        <GapDumbbell rows={v8Gaps} />
+        <CitySpreadBars rows={v8Gaps} />
       </ChartFrame>
       </div>
     </div>

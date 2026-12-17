@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import { timeTable } from '../dv/DataTable'
+import { MonthWaterfall, monthEnds } from '../dv/MonthCharts'
 import TimeLine, { TimeSeries } from '../dv/TimeLine'
-import { COLOR, GROUP_COLOR, fmtDate, fmtPct, indexToChange, tickPct } from '../dv/chartStyle'
+import { COLOR, GROUP_COLOR, WORD, fmtDate, fmtPct, indexToChange, tickPct } from '../dv/chartStyle'
 import { DvData, Num } from '../dv/loadDv'
 import { BASKET_RS, fmtRs, indexToRs } from '../dv/plain'
 import { DeltaPill, PageHero } from '../dv/hero'
@@ -28,16 +29,23 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
   // ---------------------------------------------------------------- V5
   const national = dv.v5.national
   const selected = dv.v6.groups.find(g => g.group === group)
-  const v5Series: TimeSeries[] = [{ name: 'All 51 items', values: indexToChange(national) }]
 
   const overall = last(national) - BASE
   const peakIdx = national.reduce<number>((best, v, i) => ((v ?? -Infinity) > (national[best] ?? -Infinity) ? i : best), 0)
   const lowIdx = national.reduce<number>((best, v, i) => ((v ?? Infinity) < (national[best] ?? Infinity) ? i : best), 0)
   const v5Title = `Prices first fell ${fmtPct(Math.abs((national[lowIdx] ?? BASE) - BASE), 1, false)} (to ${fmtDate(meta.weeks[lowIdx])}), then climbed to ${fmtPct((national[peakIdx] ?? BASE) - BASE)}; now ${fmtPct(overall)} since ${firstWeek}`
-  const notes = dv.v5.notes.map(n => ({
-    week: n.week,
-    text: `price level ${fmtPct(n.change_pct)} since the previous release; biggest mover ${n.top_item_name} ${fmtPct(n.top_item_change_pct, 0)}`,
-  }))
+  // waterfall: the step in each month (last real release of the month vs the month before)
+  const v5Change = indexToChange(national)
+  const v5Months = monthEnds(meta.weeks, v5Change)
+  const v5Levels = v5Months.map(m => v5Change[m.idx] ?? 0)
+  const v5Steps = v5Levels.map((v, i) => v - (i === 0 ? 0 : v5Levels[i - 1]))
+  const upMost = v5Steps.indexOf(Math.max(...v5Steps))
+  const downMost = v5Steps.indexOf(Math.min(...v5Steps))
+  const bigWeek = [...dv.v5.notes].sort((x, y) => Math.abs(y.change_pct) - Math.abs(x.change_pct))[0]
+  const v5Table = {
+    columns: ['Month', 'Last release', 'Change in the month (points)', 'Level at month end'],
+    rows: [...v5Months.map((m, i) => [m.label, fmtDate(m.week), fmtPct(v5Steps[i]), fmtPct(v5Levels[i])])].reverse(),
+  }
 
   // ---------------------------------------------------------------- V6
   const v6Series: TimeSeries[] = dv.v6.groups.map(g => ({
@@ -71,21 +79,11 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
       />
       <ChartFrame
         title={v5Title}
-        subtitle={`How much dearer the 51 essentials are than on ${firstWeek}, %, each item weighted equally, ${meta.weeks.length} PBS releases`}
-        note="Above 0% = dearer than on the first date. Numbered notes mark the three biggest weekly moves. Hollow dots on a dashed line = weeks PBS published no data, estimated from the weeks either side."
-        table={timeTable(meta.weeks, v5Series, v => fmtPct(v), fmtDate)}
+        subtitle={`How much each month pushed the price level up (${WORD.bad}, ▲) or down (${WORD.good}, ▼), % points; the last bar (Now) is the total since ${firstWeek}. ${v5Months[upMost]?.label} added most (${fmtPct(v5Steps[upMost])}), ${v5Months[downMost]?.label} took off most (${fmtPct(v5Steps[downMost])})`}
+        note={`Each step = the change from the last PBS release of the previous month to the last release of this month; the steps add up to the total. Biggest single-week move: ${fmtDate(bigWeek.week)}, ${fmtPct(bigWeek.change_pct)} (${bigWeek.top_item_name} ${fmtPct(bigWeek.top_item_change_pct, 0)}).`}
+        table={v5Table}
       >
-        <TimeLine
-          series={v5Series}
-          weeks={meta.weeks}
-          yLabel={`Change since ${firstWeek} (%)`}
-          formatValue={v => fmtPct(v)}
-          tickFormat={tickPct}
-          reference={{ value: 0, label: `${firstWeek} prices` }}
-          notes={notes}
-          endValues
-          height={360}
-        />
+        <MonthWaterfall months={v5Months} levels={v5Levels} totalLabel={`Now (${lastWeek})`} />
       </ChartFrame>
 
       <ChartFrame

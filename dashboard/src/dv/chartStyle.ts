@@ -227,3 +227,14 @@ export function indexToChange(values: (number | null)[]): (number | null)[] {
 export function tickPct(v: number): string {
   return `${v > 0 ? '+' : ''}${Number.isInteger(v) ? v : v.toFixed(1)}%`
 }
+
+/** About n round tick values from lo to hi (steps of 1, 2, 2.5 or 5 × 10^k). */
+export function niceTicks(lo: number, hi: number, n = 5): number[] {
+  const raw = (hi - lo) / n || 1
+  const pow = 10 ** Math.floor(Math.log10(raw))
+  const m = raw / pow
+  const step = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * pow
+  const out: number[] = []
+  for (let t = Math.ceil(lo / step) * step; t <= hi + step / 1e6; t += step) out.push(Math.round(t * 1000) / 1000)
+  return out
+}
