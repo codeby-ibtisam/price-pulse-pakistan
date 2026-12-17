@@ -8,7 +8,8 @@ task that ``scripts/install_auto_update.ps1`` sets up. Each run:
 2. if a new week arrived: updates the week counts in code, tests and docs,
    rebuilds the processed files and the dashboard chart files;
 3. runs pytest; if any test fails, every changed file is put back as it was;
-4. commits as codeby-ibtisam and pushes to GitHub.
+4. commits as codeby-ibtisam and pushes to GitHub;
+5. redeploys the live dashboard on Vercel (price-pulse-pakistan.vercel.app).
 
 Nothing new -> nothing changes. Each run is logged to ``logs/update_week.log``.
 """
@@ -18,6 +19,7 @@ from __future__ import annotations
 import datetime as dt
 import logging
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -33,6 +35,10 @@ N_CITIES = 17
 WEEK_DAYS = 7
 GIT_NAME = "codeby-ibtisam"
 GIT_EMAIL = "ibtisamimtiaz5911@gmail.com"
+DASHBOARD = ROOT / "dashboard"
+# Vercel project link written by `vercel link`; without it there is nothing to deploy
+VERCEL_LINK = DASHBOARD / ".vercel" / "project.json"
+VERCEL_CLI = "vercel@latest"
 
 DATA_LOADER = ROOT / "src" / "data_loader.py"
 TEST_DV = ROOT / "tests" / "test_dv_data.py"
@@ -54,10 +60,10 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)  # no console flash under
 log = logging.getLogger("update_week")
 
 
-def run(*cmd: str, check: bool = True) -> subprocess.CompletedProcess:
-    """Run *cmd* in the project root, log its output, return the result."""
+def run(*cmd: str, check: bool = True, cwd: Path = ROOT) -> subprocess.CompletedProcess:
+    """Run *cmd* (in the project root by default), log its output, return the result."""
     res = subprocess.run(
-        cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+        cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
         errors="replace", creationflags=NO_WINDOW,
     )
     out = (res.stdout + res.stderr).strip()
@@ -133,12 +139,23 @@ def git_dirty(paths: list[str]) -> bool:
 
 
 def push() -> None:
-    """Pull other changes in, then push local commits (if any)."""
+    """Pull other changes in, then push local commits (if any) and redeploy."""
     run("git", "pull", "--rebase", "--autostash", check=False)
     ahead = run("git", "rev-list", "--count", "@{u}..HEAD", check=False).stdout.strip()
     if ahead and ahead != "0":
         run("git", "push")
         log.info("pushed %s commit(s)", ahead)
+        deploy()
+
+
+def deploy() -> None:
+    """Publish the dashboard to Vercel production; a failure is logged, never fatal."""
+    npx = shutil.which("npx")
+    if not VERCEL_LINK.exists() or npx is None:
+        log.info("Vercel deploy skipped (no project link or no npx)")
+        return
+    res = run(npx, "-y", VERCEL_CLI, "deploy", "--prod", "--yes", check=False, cwd=DASHBOARD)
+    log.info("Vercel deploy %s", "done" if res.returncode == 0 else f"FAILED ({res.returncode})")
 
 
 def main() -> int:

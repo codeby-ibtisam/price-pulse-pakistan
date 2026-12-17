@@ -108,7 +108,10 @@ of the last model run until the notebook is run again.
    output directory `dist`.
 4. Click **Deploy**. Every push to `main` then redeploys automatically.
 
-Live link: *add here after the first deploy.*
+Live link: **https://price-pulse-pakistan.vercel.app**
+
+The weekly auto-update (`scripts/update_week.py`) redeploys the live site with the Vercel CLI after every push,
+so a new PBS release shows up online without any manual step.
 
 ## Status
 
@@ -121,6 +124,6 @@ Live link: *add here after the first deploy.*
 | DV pages and charts from `docs/DV_PLAN.md` (V1–V8, 5 pages) | Done |
 | Black-and-white check | Done (`docs/BW_CHECK.md`) |
 | User test with 3 people | Sheet ready; test to be run |
-| Deploy to Vercel | Build ready; deploy from Vercel account |
+| Deploy to Vercel | Done: https://price-pulse-pakistan.vercel.app (redeployed by the weekly update) |
 | Report | Draft in `docs/DV_REPORT.md` |
 | Presentation | To do |
