@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import TimeLine from '../dv/TimeLine'
+import ChartFrame from '../dv/ChartFrame'
+import RankedBars from '../dv/RankedBars'
+import RangeBox from '../dv/RangeBox'
 import { DashboardData } from '../types'
 import { PageHero } from '../dv/hero'
 import { fmtDate } from '../dv/chartStyle'
@@ -8,6 +10,14 @@ import { GAP_DAYS } from '../dv/fillGaps'
 interface Props { data: DashboardData }
 
 
+/** Outlier reason codes from the pipeline, in plain words. */
+const REASON: Record<string, string> = {
+  genuine_shock: 'price shock',
+  seasonal_spike: 'seasonal spike',
+  structural_break: 'price revision',
+}
+
+const pkr0 = (v: number) => `Rs ${Math.round(v).toLocaleString('en-US')}`
 const pkr = (v: number) => `Rs ${v.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
 
 export default function PreprocessingPanel({ data }: Props) {
@@ -18,7 +28,20 @@ export default function PreprocessingPanel({ data }: Props) {
 
   const kept = p.outlier_treatment.keep ?? 0
   const nFlagged = Object.values(p.outlier_treatment).reduce((a, b) => a + b, 0)
-  const unchanged = p.basket.every(b => Math.abs(b.raw - b.treated) < 0.005)
+  const outliers = [...p.outlier_items]
+    .map(o => ({
+      name: o.description.split(' (')[0].replace(/\s+NATIONAL.*$/, ''),
+      count: o.iqr_count,
+      reason: REASON[o.classification] ?? o.classification.replace(/_/g, ' '),
+    }))
+    .sort((x, y) => y.count - x.count)
+  // "Firewood: price revision; Tomatoes: seasonal spike; the other 5: price shock"
+  const common = Object.entries(outliers.reduce<Record<string, number>>((m, o) => ({ ...m, [o.reason]: (m[o.reason] ?? 0) + 1 }), {}))
+    .sort((x, y) => y[1] - x[1])[0]?.[0]
+  const reasonSummary = [
+    ...outliers.filter(o => o.reason !== common).map(o => `${o.name}: ${o.reason}`),
+    `the other ${outliers.filter(o => o.reason === common).length}: ${common}`,
+  ].join('; ')
 
   const steps = [
     {
@@ -75,48 +98,41 @@ export default function PreprocessingPanel({ data }: Props) {
         ]}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 glass-card p-5 flex flex-col">
-          <h3 className="text-headline-sm text-on-surface">Weekly basket mean after cleaning</h3>
-          <p className="text-body-sm text-on-surface-variant mb-4">
-            Mean national price of the 51 items per release, PKR, real date axis
-          </p>
-          <TimeLine
-            series={[{ name: 'Basket mean', values: p.basket.map(b => b.raw) }]}
-            weeks={p.basket.map(b => b.week)}
-            yLabel="Basket mean (PKR)"
-            formatValue={pkr}
-            height={280}
-            endLabels={false}
-            compact
-          />
-          <p className="text-label-sm text-on-surface-variant mt-2 text-center">
-            Hollow dots on the dashed line are the {p.missing_weeks} weeks PBS did not publish, filled by interpolation.
-            {unchanged ? ' Outlier treatment kept every flagged value, so the cleaned series equals the raw one.' : ''}
-          </p>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+        <div className="lg:col-span-2 min-w-0">
+          <ChartFrame
+            title={`${nFlagged} unusual item-weeks in ${outliers.length} items were all real price moves, so all ${kept} were kept`}
+            subtitle="Weeks flagged by the IQR rule for each item, with the reason found when we checked it; no price was removed or changed"
+            note={`Reason found: ${reasonSummary}. ${p.outliers_any_method} item-weeks were flagged by at least one of the three methods (IQR, Z-score, modified Z), ${p.outliers_all_methods} by all three. The ${p.missing_weeks} weeks PBS did not publish are filled by interpolation and marked as estimated in every chart.`}
+            table={{
+              columns: ['Item', 'Weeks flagged (IQR)', 'Reason', 'Treatment'],
+              rows: outliers.map(o => [o.name, String(o.count), o.reason, 'kept']),
+            }}
+          >
+            <RankedBars
+              rows={outliers.map(o => ({ name: o.name, value: o.count, details: [`Reason: ${o.reason}`, 'Treatment: kept unchanged'] }))}
+              xLabel="Weeks flagged as unusual (count)"
+              formatValue={v => `${v} week${v === 1 ? '' : 's'}`}
+              labelWidth={130}
+              labelRoom={1.3}
+            />
+          </ChartFrame>
         </div>
-
-        <div className="glass-card p-5 flex flex-col">
-          <h3 className="text-headline-sm text-on-surface mb-1">Price range summary</h3>
-          <p className="text-body-sm text-on-surface-variant mb-4">National average price, all {p.final_records.toLocaleString('en-US')} item-weeks</p>
-          <div className="flex-1 flex flex-col justify-center gap-4">
-            {[
-              { label: 'Min', value: p.national_avg.min },
-              { label: 'Q1 (25%)', value: p.national_avg.q1 },
-              { label: 'Median (50%)', value: p.national_avg.median },
-              { label: 'Mean', value: p.national_avg.mean },
-              { label: 'Q3 (75%)', value: p.national_avg.q3 },
-              { label: 'Max', value: p.national_avg.max },
-            ].map(({ label, value }) => (
-              <div key={label} className="flex items-center gap-3">
-                <span className="text-body-sm text-on-surface-variant flex-1">{label}</span>
-                <span className="text-body-sm font-semibold data-mono text-on-surface">{pkr(value)}</span>
-              </div>
-            ))}
-          </div>
-          <p className="text-label-sm text-on-surface-variant mt-4 text-center">
-            Mean above median: a few expensive items (LPG cylinder, 5-litre cooking-oil tin, gas charges) pull the average up
-          </p>
+        <div className="min-w-0">
+          <ChartFrame
+            title={`Half of all prices lie between ${pkr0(p.national_avg.q1)} and ${pkr0(p.national_avg.q3)}; a few dear items pull the mean above the median`}
+            subtitle={`National average price of all ${p.final_records.toLocaleString('en-US')} item-weeks, PKR`}
+            note="Box = middle half of prices; thick line = median; ◆ = mean; whiskers = cheapest and dearest. Log scale: each step is 10× the one before. LPG cylinder, cooking-oil tin and gas charges pull the mean up."
+            table={{
+              columns: ['Measure', 'Price'],
+              rows: [
+                ['Min', pkr(p.national_avg.min)], ['Q1 (25%)', pkr(p.national_avg.q1)], ['Median (50%)', pkr(p.national_avg.median)],
+                ['Mean', pkr(p.national_avg.mean)], ['Q3 (75%)', pkr(p.national_avg.q3)], ['Max', pkr(p.national_avg.max)],
+              ],
+            }}
+          >
+            <RangeBox stats={p.national_avg} />
+          </ChartFrame>
         </div>
       </div>
 

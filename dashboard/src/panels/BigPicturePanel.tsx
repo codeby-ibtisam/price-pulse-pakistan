@@ -1,15 +1,15 @@
-import { useState } from 'react'
-import ChartFrame, { DvSelect } from '../dv/ChartFrame'
+import ChartFrame from '../dv/ChartFrame'
 import { timeTable } from '../dv/DataTable'
 import { MonthWaterfall, monthEnds } from '../dv/MonthCharts'
 import TimeLine, { TimeSeries } from '../dv/TimeLine'
-import { COLOR, GROUP_COLOR, WORD, fmtDate, fmtPct, indexToChange, tickPct } from '../dv/chartStyle'
+import { COLOR, GREY, GROUP_COLOR, STATUS, WORD, fmtDate, fmtPct, indexToChange, tickPct } from '../dv/chartStyle'
 import { DvData, Num } from '../dv/loadDv'
 import { BASKET_RS, fmtRs, indexToRs } from '../dv/plain'
 import { DeltaPill, PageHero } from '../dv/hero'
 
 const BASE = 100
-const ALL = 'all'
+/** Y-axis step of the group small multiples, % points. */
+const SM_STEP = 10
 
 function cap(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1)
@@ -22,13 +22,11 @@ function last(values: Num[]): number {
 /** Big picture page: V5 (overall price level) and V6 (item groups). */
 export default function BigPicturePanel({ dv }: { dv: DvData }) {
   const { meta } = dv
-  const [group, setGroup] = useState<string>(ALL)
   const firstWeek = fmtDate(meta.weeks[0])
   const lastWeek = fmtDate(meta.weeks[meta.weeks.length - 1])
 
   // ---------------------------------------------------------------- V5
   const national = dv.v5.national
-  const selected = dv.v6.groups.find(g => g.group === group)
 
   const overall = last(national) - BASE
   const peakIdx = national.reduce<number>((best, v, i) => ((v ?? -Infinity) > (national[best] ?? -Infinity) ? i : best), 0)
@@ -52,12 +50,23 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
     name: cap(g.group),
     values: indexToChange(g.index),
     color: GROUP_COLOR[g.group] ?? COLOR.primary,
-    muted: selected !== undefined && selected.group !== g.group,
   }))
   const ranked = [...dv.v6.groups].sort((a, b) => last(b.index) - last(a.index))
+  // small multiples: one panel per group (largest rise first), all on one y scale
+  const v6All = v6Series.flatMap(s => s.values.filter((v): v is number => v !== null))
+  const v6Domain: [number, number] = [
+    Math.floor(Math.min(0, ...v6All) / SM_STEP) * SM_STEP,
+    Math.ceil(Math.max(0, ...v6All) / SM_STEP) * SM_STEP,
+  ]
+  const v6Panels = ranked.map(g => {
+    const own = v6Series.find(s => s.name === cap(g.group))!
+    return {
+      name: own.name,
+      change: last(g.index) - BASE,
+      series: [...v6Series.filter(s => s !== own).map(s => ({ ...s, muted: true })), own],
+    }
+  })
   const v6Title = `${cap(ranked[0].group)} drive the rise (${fmtPct(last(ranked[0].index) - BASE)}), while ${ranked[ranked.length - 1].group} prices ${last(ranked[ranked.length - 1].index) >= BASE ? 'rose only' : 'fell'} ${fmtPct(Math.abs(last(ranked[ranked.length - 1].index) - BASE), 1, false)}`
-
-  const groupOptions = [ALL, ...meta.groups].map(g => ({ value: g, label: g === ALL ? 'All groups' : cap(g) }))
 
   const fmtLevel = (v: number) => fmtPct(v - BASE)
   return (
@@ -88,22 +97,35 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
 
       <ChartFrame
         title={v6Title}
-        subtitle={`Change since ${firstWeek} for each item group, %, items in a group weighted equally`}
-        note="All four lines share one scale and start at 0%, so the highest line rose most. Hollow points = estimated weeks."
+        subtitle={`Change since ${firstWeek} for each item group, %, items in a group weighted equally; one small chart per group, biggest rise first`}
+        note="All four charts use the same scale, so a taller line rose more. Grey lines = the other groups, for comparison. Hollow points = estimated weeks."
         table={timeTable(meta.weeks, v6Series, v => fmtPct(v), fmtDate)}
-        controls={<DvSelect label="Highlight group" value={group} options={groupOptions} onChange={setGroup} />}
       >
-        <TimeLine
-          series={v6Series}
-          weeks={meta.weeks}
-          yLabel={`Change since ${firstWeek} (%)`}
-          formatValue={v => fmtPct(v)}
-          tickFormat={tickPct}
-          reference={{ value: 0, label: `${firstWeek} prices` }}
-          endValues
-          dots={false}
-          height={380}
-        />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+          {v6Panels.map(p => (
+            <div key={p.name} className="min-w-0">
+              <div className="flex items-baseline justify-between gap-2 pl-2 pr-3">
+                <span className="text-[14px] font-semibold" style={{ color: GREY.ink }}>{p.name}</span>
+                <span className="text-[18px] font-bold" style={{ color: p.change >= 0 ? STATUS.bad.fg : STATUS.good.fg }}>
+                  {p.change >= 0 ? '▲' : '▼'} {fmtPct(Math.abs(p.change), 1, false)}
+                </span>
+              </div>
+              <TimeLine
+                series={p.series}
+                weeks={meta.weeks}
+                yLabel="Change (%)"
+                formatValue={v => fmtPct(v)}
+                tickFormat={tickPct}
+                yDomain={v6Domain}
+                reference={{ value: 0, label: `${firstWeek} prices` }}
+                endLabels={false}
+                dots={false}
+                height={200}
+                compact
+              />
+            </div>
+          ))}
+        </div>
       </ChartFrame>
     </div>
   )

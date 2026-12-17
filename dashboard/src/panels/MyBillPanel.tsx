@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import RankedBars, { RankedRow } from '../dv/RankedBars'
-import TimeLine from '../dv/TimeLine'
-import { timeTable } from '../dv/DataTable'
+import { MonthColumns, monthEnds } from '../dv/MonthCharts'
 import { COLOR, fmtDate, perUnit, WORD, cap } from '../dv/chartStyle'
 import { DvData, Num, itemMap } from '../dv/loadDv'
 import { absPct, fmtRs } from '../dv/plain'
@@ -110,6 +109,14 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
     }))
     .sort((x, y) => y.value - x.value)
   const biggestUp = contrib.find(r => r.value > 0)
+
+  // Month-end columns: how much more (or less) the same list cost than in the "before" week.
+  const baseBill = monthly[a] ?? 0
+  const billMonths = monthEnds(meta.weeks, monthly)
+  const billDiffs = billMonths.map(m => (monthly[m.idx] ?? baseBill) - baseBill)
+  const rsSigned = (v: number) => (Math.round(v) === 0 ? 'Rs 0' : `${v > 0 ? '+' : '−'}${fmtRs(Math.abs(v))}`)
+  const rsTick = (v: number) => (Math.round(v) === 0 ? '0' : `${v > 0 ? '+' : '−'}${Math.abs(v).toLocaleString('en-PK')}`)
+  const rsShort = (v: number) => (Math.abs(v) >= 1000 ? `${(Math.abs(v) / 1000).toFixed(1)}k` : Math.abs(v).toFixed(0))
 
   const place = city === NATIONAL ? 'Pakistan (average of 17 cities)' : city
   const dA = fmtDate(meta.weeks[a])
@@ -227,15 +234,21 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
 
       <ChartFrame
         title={`Your monthly bill was ${fmtRs(costFrom)} on ${dA} and is ${fmtRs(costTo)} on ${dB}`}
-        subtitle={`Cost of the same shopping list at each week's prices, ${place}, PKR`}
-        note="Each dot = what this list would have cost at that week's prices. Hollow dots on a dashed line = weeks PBS published no data, estimated."
-        table={timeTable(meta.weeks, [{ name: 'Monthly bill', values: monthly }], v => fmtRs(v), fmtDate)}
+        subtitle={`How much more (${WORD.bad}, ▲) or less (${WORD.good}, ▼) the same list cost at the end of each month than on ${dA}, ${place}, PKR`}
+        note="Each column = the list priced at the last PBS release of that month (k = thousand rupees)."
+        table={{
+          columns: ['Month', 'Last release', 'Monthly bill', `Compared with ${dA}`],
+          rows: billMonths.map((m, i) => [m.label, fmtDate(m.week), fmtRs(monthly[m.idx]), rsSigned(billDiffs[i])]).reverse(),
+        }}
       >
-        <TimeLine
-          series={[{ name: 'Monthly bill', values: monthly }]}
-          weeks={meta.weeks}
-          yLabel="Monthly bill (PKR)"
-          formatValue={v => v.toLocaleString('en-PK')}
+        <MonthColumns
+          months={billMonths}
+          values={billDiffs}
+          valueName={`Compared with ${dA}`}
+          yLabel={`vs ${dA} (PKR)`}
+          tick={rsTick}
+          short={rsShort}
+          full={rsSigned}
           height={320}
         />
       </ChartFrame>
@@ -261,6 +274,7 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
             xLabel="Change in monthly bill (PKR)"
             formatValue={v => `${v > 0 ? '+' : ''}${v.toLocaleString('en-PK')}`}
             diverging
+            labelRoom={1.4}
           />
         </ChartFrame>
       )}
