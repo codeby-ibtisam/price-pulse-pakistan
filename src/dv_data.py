@@ -5,7 +5,7 @@ file per visualization (V1-V8) plus ``meta.json`` into
 ``dashboard/public/data/dv/``.
 
 Conventions used in every file:
-- Weeks are the 16 real PBS release dates (ISO strings) listed in meta.json;
+- Weeks are the real PBS release dates (ISO strings) listed in meta.json;
   every per-week array follows that order.
 - A zero city price means the item is not sold there. It is written as
   ``null`` and is left out of every average.

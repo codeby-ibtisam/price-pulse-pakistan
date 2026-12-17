@@ -19,11 +19,11 @@ PDF table of about 867 numbers that is hard for ordinary people to read.
 This project turns that data into clear, black-and-white charts and an interactive dashboard that answer simple
 questions: what got more expensive, where, and when.
 
-**What the data shows (23 Oct 2025 – 3 Dec 2026, 56 weekly releases):**
+**What the data shows (23 Oct 2025 – 10 Dec 2026, 57 weekly releases):**
 
-- The price level of the 51 items rose by **7.1%** (each item weighted equally); energy and fuel rose **32.9%** while food rose only **2.6%**
-- LPG rose **81%**, electricity **61%** and wheat flour **50%**; tomatoes fell by **67%**
-- A 20 kg bag of wheat flour cost **Rs 3,730 in Hyderabad** but **Rs 2,731 in Multan** (37% more)
+- The price level of the 51 items rose by **7.0%** (each item weighted equally); energy and fuel rose **33.4%** while food rose only **2.1%**
+- LPG rose **84%**, electricity **61%** and wheat flour **52%**; tomatoes fell by **71%**
+- In the latest release a 20 kg bag of wheat flour cost **Rs 3,833 in Bannu** but **Rs 2,731 in Multan** (40% more)
 
 ## Documents
 
@@ -41,7 +41,7 @@ questions: what got more expensive, where, and when.
 
 | File | Contents |
 | --- | --- |
-| `data/spi_master_commodities.csv` | 2,856 rows: 51 items × 56 weekly releases, prices in 17 cities (PKR) |
+| `data/spi_master_commodities.csv` | 2,907 rows: 51 items × 57 weekly releases, prices in 17 cities (PKR) |
 | `data/raw/annex/` | PBS weekly Excel files (`Annex_DD.MM.YYYY.xlsx`), downloaded by `scripts/fetch_pbs_annex.py` |
 | `data/processed/spi_weekly_index.csv` | Mean national price of the 51 items for each release |
 | `data/processed/spi_metadata.json` | Item names and units |

@@ -1,6 +1,7 @@
 """Download PBS weekly SPI city-price tables and add new weeks to the master CSV.
 
-PBS publishes each weekly release as ``Annex_DD.MM.YYYY.xlsx``. Sheet
+PBS publishes each weekly release as ``Annex_DD.MM.YYYY.xlsx`` (from
+10 Dec 2026: ``SPI-Annexture_DD.MM.YYYY.xlsx``). Sheet
 ``Appendix-A`` holds three blocks of 51 items: (1) Islamabad to Sargodha,
 (2) Multan to Peshawar, (3) Bannu, Quetta, Khuzdar, the national average and
 the % change over the previous and the corresponding week.
@@ -37,7 +38,9 @@ ROOT = Path(__file__).resolve().parents[1]
 MASTER_CSV = ROOT / "data" / "spi_master_commodities.csv"
 RAW_DIR = ROOT / "data" / "raw" / "annex"
 
-URL_TEMPLATE = "https://www.pbs.gov.pk/wp-content/uploads/2020/07/Annex_{date}.xlsx"
+URL_BASE = "https://www.pbs.gov.pk/wp-content/uploads/2020/07/"
+# PBS renamed the file from 10 Dec 2026 on; try the newest name first, then the old one
+FILE_PREFIXES = ("SPI-Annexture_", "Annex_")
 USER_AGENT = "Mozilla/5.0"  # the PBS server drops requests without a browser-like agent
 RETRIES = 3
 RETRY_WAIT_S = 5
@@ -78,27 +81,29 @@ def download(date: dt.date) -> Path | None:
     path = RAW_DIR / name
     if path.exists():
         return path
-    req = urllib.request.Request(
-        URL_TEMPLATE.format(date=date.strftime(DATE_FMT_FILE)),
-        headers={"User-Agent": USER_AGENT},
-    )
-    body = b""
+    for prefix in FILE_PREFIXES:
+        body = _fetch(f"{URL_BASE}{prefix}{date.strftime(DATE_FMT_FILE)}.xlsx")
+        if body.startswith(EXCEL_MAGIC):  # PBS serves an HTML 404 page otherwise
+            RAW_DIR.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(body)  # cached under the old name so every week is stored alike
+            return path
+    return None
+
+
+def _fetch(url: str) -> bytes:
+    """Download *url*; return b"" when PBS has no such file (HTTP error)."""
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     for attempt in range(RETRIES):
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
-                body = resp.read()
-            break
+                return resp.read()
         except urllib.error.HTTPError:  # 404: no release on that date
-            return None
+            return b""
         except (urllib.error.URLError, ConnectionError, TimeoutError):
             if attempt == RETRIES - 1:
                 raise
             time.sleep(RETRY_WAIT_S)
-    if not body.startswith(EXCEL_MAGIC):  # PBS serves an HTML 404 page
-        return None
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(body)
-    return path
+    return b""
 
 
 def find_week(thursday: dt.date) -> Path | None:

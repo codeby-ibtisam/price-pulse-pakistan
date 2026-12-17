@@ -6,7 +6,7 @@
 It turns PBS weekly price tables into clear charts (colour on screen, readable in black and white) and an interactive dashboard that show
 which essential items are getting more expensive, in which cities, and when.
 
-56 weekly releases of PBS Annexure data (23 Oct 2025 – 3 Dec 2026), 51 commodities, 17 cities.
+57 weekly releases of PBS Annexure data (23 Oct 2025 – 10 Dec 2026), 51 commodities, 17 cities.
 
 Group: Ali Asghar (242861), Ibtisam Imtiaz (242868), Manaal Jawwad (242849) — Air University, Islamabad.
 
@@ -48,15 +48,16 @@ project-root/
 
 ## Data Facts (DO NOT RE-DISCOVER)
 
-- 56 releases available; PBS published none for 3 weeks (4 Dec 2025, 28 May 2026, 25 Jun 2026)
-- New weeks: `python scripts/fetch_pbs_annex.py --start YYYY-MM-DD --end YYYY-MM-DD` (downloads `Annex_DD.MM.YYYY.xlsx`
-  from pbs.gov.pk, checks the 51 items, appends to the master CSV); then update `EXPECTED_WEEKS` in `src/data_loader.py`
+- 57 releases available; PBS published none for 3 weeks (4 Dec 2025, 28 May 2026, 25 Jun 2026)
+- New weeks: `python scripts/fetch_pbs_annex.py --start YYYY-MM-DD --end YYYY-MM-DD` (downloads `SPI-Annexture_DD.MM.YYYY.xlsx`,
+  called `Annex_DD.MM.YYYY.xlsx` before 10 Dec 2026, from pbs.gov.pk, checks the 51 items, appends to the master CSV); then update `EXPECTED_WEEKS` in `src/data_loader.py`
+  and `N_WEEKS` in `tests/test_dv_data.py`, and run `python -m src.dv_data` to rebuild the dashboard chart files
 - Zero prices are REAL (commodity not sold in that city) — show as "not available", never as 0
 - Release days move around holidays (6–8 days apart) and 3 weeks are missing — always use a real date axis; a gap > 10 days is a missing week
-- Master CSV: 2,856 rows (51 items × 56 weeks)
+- Master CSV: 2,907 rows (51 items × 57 weeks)
 - City columns: {city}_avg for 17 cities
 - Computed: national_avg, weekly_pct_change, yearly_pct_change
-- 48,552 city prices in total; 168 of them are zero (IRRI rice is never sold in Gujranwala, Sialkot, Lahore)
+- 49,419 city prices in total; 171 of them are zero (IRRI rice is never sold in Gujranwala, Sialkot, Lahore)
 
 ## DV Rules (NON-NEGOTIABLE)
 
