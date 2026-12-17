@@ -17,6 +17,8 @@ export interface NavItem {
   label: string
   icon: string
   section: 'Price Pulse' | 'Analysis'
+  /** One short line under the page title. */
+  desc: string
 }
 
 export interface ModelMetrics {

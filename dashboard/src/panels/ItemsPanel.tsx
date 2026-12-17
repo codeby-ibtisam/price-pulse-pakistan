@@ -120,7 +120,7 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
 
   const v8Name = v8Top ? items.get(v8Top.sl_no)!.short_name : ''
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-5">
       <PageHero
         eyebrow={`Items · ${fmtDate(meta.weeks[a])} – ${fmtDate(meta.weeks[b])} · ${groupText}`}
         title={top && a !== b
@@ -156,6 +156,7 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
       >
         <RankedBars rows={v1Rows} xLabel="Change in price (%)" formatValue={v => fmtPct(v)} diverging />
       </ChartFrame>
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
 
       <ChartFrame
         title={v4Title}
@@ -176,6 +177,7 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
       >
         <RankedBars rows={v8Rows} xLabel="City price gap (%)" formatValue={v => fmtPct(v, 0, false)} />
       </ChartFrame>
+      </div>
     </div>
   )
 }

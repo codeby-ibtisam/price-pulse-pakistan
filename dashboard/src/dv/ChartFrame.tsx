@@ -19,26 +19,31 @@ interface ChartFrameProps {
 }
 
 /**
- * Wrapper used by every DV chart: finding title, subtitle, optional controls,
- * the chart, an optional note and the source line (design guide section 4).
+ * Card used by every DV chart: finding title and a short subtitle, controls on
+ * the right, the chart, and a footer with the "Tips" button (plain-language
+ * help plus any note) and the source line.
  */
 export default function ChartFrame({ title, subtitle, controls, note, children, height, plain }: ChartFrameProps) {
+  const tips = [...(plain ?? []), ...(note ? [note] : [])]
   return (
-    <figure className="dv-chart bg-white rounded-xl border border-[#E3E8E5] shadow-sm p-6 m-0 break-inside-avoid">
-      <figcaption className="border-l-4 border-[#F2A93B] pl-3">
-        <h3 className="text-[18px] leading-6 font-semibold text-[#0B3D2E]">{title}</h3>
-        <p className="text-[14px] leading-5 text-[#444444] mt-1">{subtitle}</p>
-      </figcaption>
-      {controls && <div className="flex flex-wrap items-end gap-4 mt-4 dv-controls">{controls}</div>}
+    <figure className="dv-chart chart-card bg-white rounded-2xl p-5 m-0 break-inside-avoid min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <figcaption className="flex-1 min-w-[260px]">
+          <h3 className="text-[16px] leading-6 font-semibold text-[#10241C]">{title}</h3>
+          <p className="text-[13px] leading-5 text-[#6B7A73] mt-0.5">{subtitle}</p>
+        </figcaption>
+        {controls && <div className="flex flex-wrap items-end gap-3 shrink-0 dv-controls">{controls}</div>}
+      </div>
       <div className="mt-4" style={height ? { height } : undefined}>
         {children}
       </div>
-      {plain && <PlainBox lines={plain} />}
-      {note && <div className="text-[13px] text-[#444444] mt-3">{note}</div>}
-      <p className="text-[12px] text-[#444444] mt-3 border-t border-[#E3E8E5] pt-2 flex items-center gap-1">
-        <span className="material-symbols-outlined text-[14px] text-[#0B5D44]">database</span>
-        {SOURCE_TEXT}
-      </p>
+      <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="flex-1 min-w-[200px]">{tips.length > 0 && <PlainBox lines={tips} />}</div>
+        <p className="text-[11px] text-[#8A9A93] flex items-center gap-1 pt-1.5">
+          <span className="material-symbols-outlined text-[13px]">database</span>
+          {SOURCE_TEXT}
+        </p>
+      </div>
     </figure>
   )
 }
@@ -53,10 +58,10 @@ interface SelectProps<T extends string | number> {
 /** Black-and-white labelled <select> for chart filters. */
 export function DvSelect<T extends string | number>({ label, value, options, onChange }: SelectProps<T>) {
   return (
-    <label className="flex flex-col gap-1 text-[12px] text-[#444444]">
-      <span className="font-semibold uppercase tracking-wide text-[#0B5D44]">{label}</span>
+    <label className="flex flex-col gap-1 text-[11px] text-[#6B7A73]">
+      <span className="font-semibold uppercase tracking-wide">{label}</span>
       <select
-        className="border border-[#9DBFAF] rounded-lg bg-[#F7FBF9] text-black text-[14px] px-3 py-2 min-w-[170px]
+        className="border border-[#DCE5E0] rounded-full bg-[#F3F6F4] text-[#10241C] text-[13px] font-medium px-3.5 py-1.5 min-w-[150px]
           hover:border-[#0B5D44] focus:outline-none focus:ring-2 focus:ring-[#F2A93B]"
         value={value}
         onChange={e => {

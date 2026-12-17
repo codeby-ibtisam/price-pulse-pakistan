@@ -19,18 +19,18 @@ import { Sparkline } from './dv/hero'
 import { STATUS, StatusKey, fmtDate, fmtDateTick, toMs } from './dv/chartStyle'
 
 const NAV_ITEMS: NavItem[] = [
-  { id: 'overview', label: 'Overview', icon: 'dashboard', section: 'Price Pulse' },
-  { id: 'my-bill', label: 'My monthly bill', icon: 'calculate', section: 'Price Pulse' },
-  { id: 'items', label: 'Items', icon: 'shopping_basket', section: 'Price Pulse' },
-  { id: 'cities', label: 'Cities', icon: 'location_city', section: 'Price Pulse' },
-  { id: 'big-picture', label: 'Big picture', icon: 'show_chart', section: 'Price Pulse' },
-  { id: 'about', label: 'About the data', icon: 'info', section: 'Price Pulse' },
-  { id: 'eda', label: 'Data Overview', icon: 'analytics', section: 'Analysis' },
-  { id: 'preprocessing', label: 'Preprocessing', icon: 'tune', section: 'Analysis' },
-  { id: 'statistical', label: 'Statistical Tests', icon: 'science', section: 'Analysis' },
-  { id: 'model-comparison', label: 'Model Comparison', icon: 'compare_arrows', section: 'Analysis' },
-  { id: 'error-analysis', label: 'Error Analysis', icon: 'error_outline', section: 'Analysis' },
-  { id: 'final-model', label: 'Final Model', icon: 'verified', section: 'Analysis' },
+  { id: 'overview', label: 'Overview', icon: 'dashboard', section: 'Price Pulse', desc: "Pakistan's weekly essential prices at a glance" },
+  { id: 'my-bill', label: 'My monthly bill', icon: 'calculate', section: 'Price Pulse', desc: "What your own monthly shopping costs now" },
+  { id: 'items', label: 'Items', icon: 'shopping_basket', section: 'Price Pulse', desc: "Which essentials got dearer or cheaper" },
+  { id: 'cities', label: 'Cities', icon: 'location_city', section: 'Price Pulse', desc: "Where the same essentials cost more" },
+  { id: 'big-picture', label: 'Big picture', icon: 'show_chart', section: 'Price Pulse', desc: "How prices moved, week by week" },
+  { id: 'about', label: 'About the data', icon: 'info', section: 'Price Pulse', desc: "Where the numbers come from" },
+  { id: 'eda', label: 'Data Overview', icon: 'analytics', section: 'Analysis', desc: "A first look at the data" },
+  { id: 'preprocessing', label: 'Preprocessing', icon: 'tune', section: 'Analysis', desc: "How the data was cleaned and prepared" },
+  { id: 'statistical', label: 'Statistical Tests', icon: 'science', section: 'Analysis', desc: "Checks run before building the models" },
+  { id: 'model-comparison', label: 'Model Comparison', icon: 'compare_arrows', section: 'Analysis', desc: "Six forecast models, side by side" },
+  { id: 'error-analysis', label: 'Error Analysis', icon: 'error_outline', section: 'Analysis', desc: "Where and how the forecasts miss" },
+  { id: 'final-model', label: 'Final Model', icon: 'verified', section: 'Analysis', desc: "The forecast model we chose, and why" },
 ]
 const SECTIONS: NavItem['section'][] = ['Price Pulse', 'Analysis']
 /** Sidebar section shown as one button that opens its sub-pages. */
@@ -38,17 +38,15 @@ const COLLAPSIBLE_SECTION: NavItem['section'] = 'Analysis'
 const DV_PANELS: PanelId[] = ['overview', 'my-bill', 'items', 'cities', 'big-picture', 'about']
 /** One-line key so every reader knows what the colours mean on every page. */
 function ColourGuide() {
-  const items: { status: StatusKey; text: string }[] = [
-    { status: 'bad', text: 'Red: price went up, or a warning' },
-    { status: 'warn', text: 'Amber: moderate, keep an eye on it' },
-    { status: 'good', text: 'Green: price went down, or good' },
+  const items: { status: StatusKey; text: string; title: string }[] = [
+    { status: 'bad', text: 'Up', title: 'Red: price went up, or a warning' },
+    { status: 'warn', text: 'Moderate', title: 'Amber: moderate, keep an eye on it' },
+    { status: 'good', text: 'Down', title: 'Green: price went down, or good' },
   ]
   return (
-    <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#4A5A53]" aria-label="Colour guide">
-      <span className="font-semibold mr-1">Colour guide:</span>
+    <div className="hidden lg:flex items-center gap-3 text-[12px] text-[#55635D]" aria-label="Colour guide">
       {items.map(i => (
-        <span key={i.status} className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1"
-          style={{ background: STATUS[i.status].bg, color: STATUS[i.status].fg }}>
+        <span key={i.status} className="inline-flex items-center gap-1.5" title={i.title}>
           <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: STATUS[i.status].solid }} />
           {i.text}
         </span>
@@ -253,36 +251,35 @@ export default function App() {
       {/* Main area */}
       <div className="flex-1 min-w-0 ml-0 md:ml-[280px] flex flex-col min-h-screen">
         {/* Top nav */}
-        <header className="sticky top-0 z-30 flex items-center justify-between h-16 px-8
-          bg-white/90 backdrop-blur border-b border-[#E3E8E5]">
-          <div className="flex items-center gap-4">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 h-[76px] px-6 md:px-8
+          bg-[#F3F6F4]/90 backdrop-blur">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               className="md:hidden p-2 text-on-surface-variant"
               onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
             >
               <span className="material-symbols-outlined">menu</span>
             </button>
-            <span key={activePanel} className="header-swap hidden md:flex items-center gap-2 text-headline-md font-black text-[#0B3D2E]">
-              <span className="material-symbols-outlined text-[#E8772E] text-[26px]">{activeNav.icon}</span>
-              {activeNav.label}
-            </span>
+            <div key={activePanel} className="header-swap min-w-0">
+              <h1 className="text-[24px] leading-8 font-bold text-[#10241C] truncate">{activeNav.label}</h1>
+              <p className="text-[13px] text-[#6B7A73] truncate">{activeNav.desc}</p>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-label-md font-semibold text-[#0B3D2E] bg-[#FDECCB] border border-[#F2A93B] px-3 py-1.5 rounded-full">
+          <div className="flex items-center gap-4 shrink-0">
+            <ColourGuide />
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0B3D2E] bg-white px-3 py-2 rounded-full shadow-sm">
+              <span className="material-symbols-outlined text-[16px] text-[#13795A]">event_available</span>
               {dv
-                ? `PBS SPI · ${dv.meta.weeks.length} releases · ${fmtDateTick(toMs(dv.meta.weeks[0]))} – ${fmtDateTick(toMs(dv.meta.weeks[dv.meta.weeks.length - 1]))}`
+                ? `${dv.meta.weeks.length} releases · ${fmtDateTick(toMs(dv.meta.weeks[0]))} – ${fmtDateTick(toMs(dv.meta.weeks[dv.meta.weeks.length - 1]))}`
                 : 'PBS SPI'}
             </span>
           </div>
         </header>
 
         {/* Panel content */}
-        <main className="flex-1 min-w-0 p-8 max-w-[1440px] mx-auto w-full">
+        <main className="flex-1 min-w-0 px-6 md:px-8 pt-2 pb-8 max-w-[1440px] mx-auto w-full">
           <div key={activePanel} className="page-enter">
-          {/* Each page opens with its own green banner; the colour key sits above it */}
-          <div className="mb-4">
-            <ColourGuide />
-          </div>
 
           {DV_PANELS.includes(activePanel) && !dv && (
             <p className="text-body-md text-on-surface-variant">

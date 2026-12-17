@@ -34,7 +34,7 @@ function TestCard({
   status: StatusKey
 }) {
   return (
-    <div className="glass-card rounded-xl p-5">
+    <div className="glass-card p-5">
       <div className="flex justify-between items-start mb-3">
         <h4 className="text-headline-sm text-on-surface">{name}</h4>
         <span className="text-[11px] text-on-surface-variant uppercase tracking-wider">
@@ -64,7 +64,7 @@ function CorrelogramCard({ title, subtitle, values, ci }: {
   const yTicks: number[] = []
   for (let t = lo; t <= 1.0001; t += 0.2) yTicks.push(Math.round(t * 10) / 10)
   return (
-    <div className="glass-card rounded-xl p-5">
+    <div className="glass-card p-5">
       <h3 className="text-headline-sm text-on-surface mb-1">{title}</h3>
       <p className="text-body-sm text-on-surface-variant mb-4">{subtitle}</p>
       <ResponsiveContainer width="100%" height={220}>
@@ -120,7 +120,7 @@ export default function StatisticalTestsPanel({ data }: Props) {
   for (let t = Math.floor(lo); t <= Math.ceil(hi); t++) qqTicks.push(t)
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHero
         eyebrow={`Statistical tests · weekly basket series · ${s.series_length} PBS releases`}
         title={<>Prices follow a trend and {lbAll ? 'each week strongly echoes the last' : 'weeks are only loosely linked'}, so the forecast must respect time order</>}
@@ -175,7 +175,7 @@ export default function StatisticalTestsPanel({ data }: Props) {
         </div>
       </div>
 
-      <div className="glass-card rounded-xl overflow-hidden">
+      <div className="glass-card overflow-hidden">
         <div className="p-5 border-b border-outline-variant flex flex-wrap gap-3 justify-between items-center">
           <div>
             <h3 className="text-headline-sm text-on-surface">ADF Test — full results</h3>
@@ -232,7 +232,7 @@ export default function StatisticalTestsPanel({ data }: Props) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-4">
-        <div className="glass-card rounded-xl p-5">
+        <div className="glass-card p-5">
           <h3 className="text-headline-sm text-on-surface mb-1">Q-Q plot — normality check</h3>
           <p className="text-body-sm text-on-surface-variant mb-4">
             Standardised weekly basket values against normal quantiles. Shapiro-Wilk W = {s.shapiro.statistic.toFixed(3)},
@@ -261,7 +261,7 @@ export default function StatisticalTestsPanel({ data }: Props) {
           </p>
         </div>
 
-        <div className="glass-card rounded-xl p-5">
+        <div className="glass-card p-5">
           <h3 className="text-headline-sm text-on-surface mb-4">Key findings</h3>
           <div className="flex flex-col gap-3">
             {[

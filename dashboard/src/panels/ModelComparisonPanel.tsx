@@ -123,7 +123,7 @@ export default function ModelComparisonPanel({ data }: Props) {
   const mc = modelComparison as Record<string, any>
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       {(() => {
         const w = mc[winner]
         const others = MODEL_KEYS.filter(k => k !== winner && mc[k])
@@ -131,7 +131,7 @@ export default function ModelComparisonPanel({ data }: Props) {
         return (
           <PageHero
             eyebrow="Model comparison · 6 classical models · same 8 unseen test weeks"
-            title={<><span className="text-[#F2C46B]">{winner}</span> wins: its forecasts are off by about {w.MAPE.toFixed(1)}% of the price, the smallest error of all 6 models</>}
+            title={<><span className="text-[#9A6200]">{winner}</span> wins: its forecasts are off by about {w.MAPE.toFixed(1)}% of the price, the smallest error of all 6 models</>}
             subtitle={runner ? <>Runner-up: <b className="text-white">{runner}</b> (average miss Rs {mc[runner].MAE.toFixed(2)} vs Rs {w.MAE.toFixed(2)}). Click a card below to show or hide that model in the chart.</> : undefined}
             facts={[
               { icon: 'workspace_premium', value: winner, label: 'best model (lowest test MAE)', tone: 'good' },
@@ -198,7 +198,7 @@ export default function ModelComparisonPanel({ data }: Props) {
       {/* Chart row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Line chart — 8 cols */}
-        <div className="lg:col-span-12 glass-card rounded-xl p-5 flex flex-col">
+        <div className="lg:col-span-12 glass-card p-5 flex flex-col">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
             <div>
               <h3 className="text-headline-sm text-on-surface">Actual vs predicted price: {itemName}</h3>
@@ -262,7 +262,7 @@ export default function ModelComparisonPanel({ data }: Props) {
         </div>
 
         {/* Scorecard — small multiples, one ranked bar chart per measure */}
-        <div className="lg:col-span-12 glass-card rounded-xl p-5">
+        <div className="lg:col-span-12 glass-card p-5">
           <h3 className="text-headline-sm text-on-surface mb-1">
             {winsAll === scorecard.length
               ? `${winner} has the smallest error on all ${scorecard.length} measures`
@@ -302,7 +302,7 @@ export default function ModelComparisonPanel({ data }: Props) {
       </div>
 
       {/* Metrics table */}
-      <div className="glass-card rounded-xl overflow-hidden pb-4">
+      <div className="glass-card overflow-hidden pb-4">
         <div className="p-5 border-b border-outline-variant">
           <h3 className="text-headline-sm text-on-surface">Full Metrics Table — All 6 Models</h3>
         </div>

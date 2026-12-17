@@ -52,14 +52,14 @@ export function Sparkline({ values, color, width = 120, height = 34 }: { values:
   )
 }
 
-/** Red (up) or green (down) pill with an arrow, used inside hero sentences. */
+/** Red (up) or green (down) pill with an arrow, used inside page headings. */
 export function DeltaPill({ value, digits = 1, suffix = '%', invert = false }: {
   value: number; digits?: number; suffix?: string; invert?: boolean
 }) {
   const up = value > 0
   const bad = invert ? !up : up
   return (
-    <span className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 whitespace-nowrap"
+    <span className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 whitespace-nowrap text-white align-middle"
       style={{ background: bad ? STATUS.bad.solid : STATUS.good.solid }}>
       <span className="material-symbols-outlined text-[0.9em]">{up ? 'trending_up' : 'trending_down'}</span>
       <CountUp value={Math.abs(value)} format={v => `${v.toFixed(digits)}${suffix}`} />
@@ -77,44 +77,75 @@ export interface HeroFact {
   tone?: 'bad' | 'good' | 'warn'
 }
 
-const TONE_TEXT = { bad: '#FFB4A9', good: '#9BE7B4', warn: '#F2C46B' } as const
+/** Lighter tone colours for text on the dark green highlight card. */
+const TONE_ON_DARK = { bad: '#FFB4A9', good: '#9BE7B4', warn: '#F2C46B' } as const
 
-/** Green banner at the top of a page: one-sentence finding, short explanation, fact tiles and optional controls. */
-export function PageHero({ eyebrow, title, subtitle, facts = [], right }: {
-  eyebrow: string
+/**
+ * One KPI card: label, round icon, big value and an optional footer.
+ * `dark` gives the single dark-green highlight card of a row.
+ */
+export function KpiTile({ icon, label, value, tone, dark = false, delay = 0, children }: {
+  icon: string
+  label: ReactNode
+  value: ReactNode
+  tone?: 'bad' | 'good' | 'warn'
+  dark?: boolean
+  delay?: number
+  children?: ReactNode
+}) {
+  const valueColor = tone ? (dark ? TONE_ON_DARK[tone] : STATUS[tone].fg) : dark ? '#FFFFFF' : '#10241C'
+  const long = typeof value === 'string' && value.length > 14
+  return (
+    <div style={{ animationDelay: `${delay}s` }}
+      className={`hero-fact kpi-card rounded-2xl p-4 flex flex-col min-w-0 ${dark ? 'kpi-dark text-white' : 'bg-white'}`}>
+      <div className="flex items-start justify-between gap-2">
+        <p className={`text-[13px] leading-5 font-medium line-clamp-2 ${dark ? 'text-[#B9D8CB]' : 'text-[#6B7A73]'}`}>{label}</p>
+        <span className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+          style={dark
+            ? { background: 'rgba(255,255,255,.12)', color: '#F2C46B' }
+            : { background: tone ? STATUS[tone].bg : '#EEF3F0', color: tone ? STATUS[tone].fg : '#0B5D44' }}>
+          <span className="material-symbols-outlined text-[19px]">{icon}</span>
+        </span>
+      </div>
+      <p className={`mt-1 font-bold tabular-nums line-clamp-2 break-words ${long ? 'text-[20px] leading-7' : 'text-[26px] leading-8'}`}
+        style={{ color: valueColor }}>
+        {value}
+      </p>
+      {children}
+    </div>
+  )
+}
+
+/**
+ * Top of a page: the one-sentence finding, a short line under it, optional
+ * controls on the right and a row of KPI cards (the first one dark green).
+ */
+export function PageHero({ title, subtitle, facts = [], right }: {
+  /** Kept for callers; the page name is already in the header. */
+  eyebrow?: string
   title: ReactNode
   subtitle?: ReactNode
   facts?: HeroFact[]
   right?: ReactNode
 }) {
   return (
-    <section className="relative overflow-hidden rounded-2xl p-7 text-white shadow-md"
-      style={{ background: 'linear-gradient(120deg, #0B3D2E 0%, #0B5D44 60%, #13795A 100%)' }}>
-      <span className="hero-glow g1" aria-hidden />
-      <span className="hero-glow g2" aria-hidden />
-      <div className="relative flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-        <div className="max-w-[760px]">
-          <p className="text-[13px] uppercase tracking-wider text-[#B9D8CB]">{eyebrow}</p>
-          <h2 className="mt-2 text-[28px] leading-[38px] font-semibold">{title}</h2>
-          {subtitle && <p className="mt-3 text-[16px] leading-6 text-[#DCEDE5]">{subtitle}</p>}
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+        <div className="min-w-0 max-w-[900px]">
+          <h2 className="text-[19px] leading-8 font-semibold text-[#10241C]">{title}</h2>
+          {subtitle && (
+            <p className="mt-0.5 text-[14px] leading-6 text-[#55635D] line-clamp-2 [&_.text-white]:text-[#10241C]">{subtitle}</p>
+          )}
         </div>
-        {right && <div className="dv-controls flex flex-col gap-1 shrink-0 hero-controls">{right}</div>}
+        {right && <div className="dv-controls flex flex-wrap items-end gap-3 shrink-0">{right}</div>}
       </div>
       {facts.length > 0 && (
-        <div className={`relative mt-6 grid grid-cols-2 gap-3 ${facts.length >= 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
+        <div className={`grid grid-cols-2 gap-4 ${facts.length >= 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
           {facts.map((f, i) => (
-            <div key={f.label} style={{ animationDelay: `${0.15 + i * 0.08}s` }} className="hero-fact rounded-xl bg-white/10 px-4 py-3 flex items-center gap-3 min-w-0">
-              <span className="material-symbols-outlined text-[24px] text-[#F2C46B] shrink-0">{f.icon}</span>
-              <div className="min-w-0">
-                <p className="text-[20px] leading-7 font-semibold tabular-nums truncate"
-                  style={f.tone ? { color: TONE_TEXT[f.tone] } : undefined}>
-                  {typeof f.value === 'number'
-                    ? <CountUp value={f.value} format={f.format ?? (v => Math.round(v).toLocaleString('en-US'))} />
-                    : f.value}
-                </p>
-                <p className="text-[12px] text-[#B9D8CB] truncate" title={f.label}>{f.label}</p>
-              </div>
-            </div>
+            <KpiTile key={f.label} icon={f.icon} label={f.label} tone={f.tone} dark={i === 0} delay={0.05 + i * 0.06}
+              value={typeof f.value === 'number'
+                ? <CountUp value={f.value} format={f.format ?? (v => Math.round(v).toLocaleString('en-US'))} />
+                : f.value} />
           ))}
         </div>
       )}

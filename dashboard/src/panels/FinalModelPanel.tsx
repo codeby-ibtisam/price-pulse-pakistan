@@ -123,11 +123,11 @@ export default function FinalModelPanel({ data }: Props) {
     : winner
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHero
         eyebrow={`Final model · next-week prices for 51 items${stats ? ` · tested on ${fmtDate(stats.split.test_first)} – ${fmtDate(stats.split.test_last)}` : ''}`}
         title={w
-          ? <><span className="text-[#F2C46B]">{winner}</span> predicts next week’s prices about <span className="text-[#9BE7B4]">{(100 - w.MAPE).toFixed(0)}%</span> accurately</>
+          ? <><span className="text-[#9A6200]">{winner}</span> predicts next week’s prices about <span className="text-[#1E7B45]">{(100 - w.MAPE).toFixed(0)}%</span> accurately</>
           : <>{winner} is the final model</>}
         subtitle={<>Chosen from 6 models because it has the lowest test error{w ? ` (average miss ${pkr(w.MAE)})` : ''}{lowestRmse === winner ? ' and the lowest RMSE' : ''}, without overfitting. Pick an item below to see its forecast.</>}
         facts={[
@@ -154,7 +154,7 @@ export default function FinalModelPanel({ data }: Props) {
             status: !w ? 'neutral' : w.TrainTestRatio < 1.6 ? 'good' : w.TrainTestRatio < 2 ? 'warn' : 'bad',
             note: 'Close to 1× = works on new weeks too' },
         ].map(({ label, value, sub, status, note }) => (
-          <div key={label} className="glass-card rounded-xl p-6 flex flex-col justify-between"
+          <div key={label} className="glass-card p-6 flex flex-col justify-between"
             style={{ borderTop: `4px solid ${STATUS[status as StatusKey].solid}` }}>
             <div className="text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">{label}</div>
             <div className="flex items-baseline gap-2">
@@ -167,7 +167,7 @@ export default function FinalModelPanel({ data }: Props) {
       </div>
 
       {/* Filters row */}
-      <div className="glass-card rounded-xl p-4 flex flex-wrap items-center gap-5">
+      <div className="glass-card p-4 flex flex-wrap items-center gap-5">
         {/* Commodity selector */}
         <div className="flex flex-col gap-1 flex-1 min-w-[200px]">
           <label className="text-label-sm text-on-surface-variant uppercase tracking-wider">Commodity</label>
@@ -200,7 +200,7 @@ export default function FinalModelPanel({ data }: Props) {
       {/* Main forecast chart + justification */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Forecast chart — 8 cols */}
-        <div className="lg:col-span-8 glass-card rounded-xl p-5 flex flex-col">
+        <div className="lg:col-span-8 glass-card p-5 flex flex-col">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
             <div>
               <h3 className="text-headline-sm text-on-surface">Actual vs {short} predicted (test weeks)</h3>
@@ -263,7 +263,7 @@ export default function FinalModelPanel({ data }: Props) {
         </div>
 
         {/* Justification accordion — 4 cols */}
-        <div className="lg:col-span-4 glass-card rounded-xl p-5 flex flex-col">
+        <div className="lg:col-span-4 glass-card p-5 flex flex-col">
           <h3 className="text-headline-sm text-on-surface mb-4">Model Selection Justification</h3>
           <div className="flex flex-col gap-2 flex-1">
             {[
@@ -300,7 +300,7 @@ export default function FinalModelPanel({ data }: Props) {
       </div>
 
       {/* Feature importance chart */}
-      <div className="glass-card rounded-xl p-5">
+      <div className="glass-card p-5">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
           <div>
             <h3 className="text-headline-sm text-on-surface">Feature Importance</h3>
@@ -342,7 +342,7 @@ export default function FinalModelPanel({ data }: Props) {
       </div>
 
       {/* Conclusion paragraph */}
-      <div className="glass-card rounded-xl p-6">
+      <div className="glass-card p-6">
         <h3 className="text-headline-sm text-on-surface mb-3 flex items-center gap-2">
           <span className="material-symbols-outlined text-secondary">summarize</span>
           Conclusion

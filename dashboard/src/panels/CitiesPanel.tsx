@@ -140,14 +140,14 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
 
   const aboveNow = v2Rows.filter(r => r.value !== null && r.value > NATIONAL).length
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-5">
       <PageHero
         eyebrow={`Cities · 17 cities in 5 regions · week ending ${weekText}`}
         title={v2Top?.value != null && v2Bottom?.value != null
           ? <>{v2Top.name} is the dearest city <DeltaPill value={v2Top.value - NATIONAL} />{' '}and {v2Bottom.name} the cheapest <DeltaPill value={v2Bottom.value - NATIONAL} /></>
           : 'How each city compares with the national price level'}
         subtitle={v2Top?.value != null && v2Bottom?.value != null
-          ? <>A basket worth <b className="text-white">Rs 1,000</b> at the national average costs about <b className="text-[#F2C46B]">{fmtRs(indexToRs(v2Top.value))}</b> in {v2Top.name} and <b className="text-[#9BE7B4]">{fmtRs(indexToRs(v2Bottom.value))}</b> in {v2Bottom.name}.</>
+          ? <>A basket worth <b className="text-white">Rs 1,000</b> at the national average costs about <b className="text-[#9A6200]">{fmtRs(indexToRs(v2Top.value))}</b> in {v2Top.name} and <b className="text-[#1E7B45]">{fmtRs(indexToRs(v2Bottom.value))}</b> in {v2Bottom.name}.</>
           : undefined}
         facts={[
           { icon: 'arrow_upward', value: aboveNow, label: 'cities dearer than national', tone: 'bad' },
@@ -156,6 +156,7 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
           { icon: 'map', value: lowest.prov, label: `cheapest region (${Math.round(lowest.above * 100)}% of weeks dearer)` },
         ]}
       />
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
       <ChartFrame
         title={v2Title}
         subtitle={`Average city price across items, national average = 100, week ending ${weekText}`}
@@ -195,6 +196,7 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
           reference={national ? { value: national, label: 'National' } : undefined}
         />
       </ChartFrame>
+      </div>
 
       <ChartFrame
         title={v7Title}

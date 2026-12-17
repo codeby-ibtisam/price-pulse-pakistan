@@ -137,13 +137,13 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
   ]
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-5">
       <PageHero
         eyebrow={`My monthly bill · ${place} · ${dA} → ${dB}`}
         title={<>Your monthly shopping costs {fmtRs(Math.abs(diff))} {up ? 'more' : 'less'} than on {dA} <DeltaPill value={diffPct} /></>}
         subtitle="An example list for an ordinary household is filled in below. Change any quantity, add items, or pick your city and weeks: everything updates at once."
         right={
-          <div className="flex flex-wrap lg:flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
             <DvSelect label="City" value={city} options={cityOptions} onChange={setCity} />
             <DvSelect label="Before (week)" value={from} options={weekOptions} onChange={setFrom} />
             <DvSelect label="Now (week)" value={to} options={weekOptions} onChange={setTo} />
@@ -174,7 +174,7 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
       />
 
       {/* Basket table */}
-      <section className="bg-white rounded-xl border border-[#E3E8E5] shadow-sm p-6">
+      <section className="glass-card p-6">
         <h3 className="text-[18px] leading-6 font-semibold text-[#0B3D2E]">My shopping list (one month)</h3>
         <div className="overflow-x-auto mt-3">
           <table className="w-full text-[14px] border-collapse">
@@ -240,6 +240,7 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
           </button>
         </div>
       </section>
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
 
       <ChartFrame
         title={`Your monthly bill was ${fmtRs(costFrom)} on ${dA} and is ${fmtRs(costTo)} on ${dB}`}
@@ -279,6 +280,7 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
           />
         </ChartFrame>
       )}
+      </div>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import {
   Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
@@ -24,9 +24,14 @@ interface RankedBarsProps {
   diverging?: boolean
   rowHeight?: number
   labelWidth?: number
+  /** Rows shown before "Show all" (the biggest values; for diverging charts rises and falls). */
+  preview?: number
 }
 
 const ROW_HEIGHT = 22
+const PREVIEW_ROWS = 10
+/** Share of the preview given to rises in a diverging chart. */
+const RISE_SHARE = 0.6
 const LABEL_WIDTH = 210
 const CHART_PADDING = 60
 const TARGET_TICKS = 6
@@ -42,11 +47,50 @@ export function niceStep(raw: number): number {
   return nice * pow
 }
 
+/** Rows kept in the short view: the largest values, or for diverging charts the biggest rises and falls. */
+function previewRows(rows: RankedRow[], n: number, diverging: boolean): RankedRow[] {
+  const neg = rows.filter(r => r.value < 0).length
+  if (!diverging || neg === 0) {
+    const keep = new Set([...rows].sort((a, b) => Math.abs(b.value) - Math.abs(a.value)).slice(0, n))
+    return rows.filter(r => keep.has(r))
+  }
+  const nFall = Math.min(neg, Math.max(1, n - Math.round(n * RISE_SHARE)))
+  const byValue = [...rows].sort((a, b) => b.value - a.value)
+  const keep = new Set([...byValue.slice(0, n - nFall), ...byValue.slice(-nFall)])
+  return rows.filter(r => keep.has(r))
+}
+
 /**
- * Horizontal bar chart sorted by value, one row per item.
- * Bars start at zero; values are labelled at the bar end.
+ * Horizontal bar chart sorted by value, one row per item. Long lists open
+ * short (the biggest values) with a button to show every row.
  */
-export default function RankedBars({
+export default function RankedBars(props: RankedBarsProps) {
+  const { rows, preview = PREVIEW_ROWS, diverging = false } = props
+  const [all, setAll] = useState(false)
+  const long = rows.length > preview + 2
+  const shown = long && !all ? previewRows(rows, preview, diverging) : rows
+  return (
+    <div>
+      <Bars {...props} rows={shown} />
+      {long && (
+        <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
+          <p className="text-[12px] text-[#6B7A73]">
+            {all ? `Showing all ${rows.length}` : diverging && rows.some(r => r.value < 0)
+              ? `Biggest rises and falls: ${shown.length} of ${rows.length}`
+              : `Top ${shown.length} of ${rows.length}`}
+          </p>
+          <button type="button" onClick={() => setAll(a => !a)}
+            className="inline-flex items-center gap-1 rounded-full bg-[#EEF3F0] hover:bg-[#0B3D2E] hover:text-white text-[#0B3D2E] text-[12px] font-semibold px-3 py-1.5 transition-colors">
+            {all ? 'Show fewer' : `Show all ${rows.length}`}
+            <span className="material-symbols-outlined text-[16px]">{all ? 'expand_less' : 'expand_more'}</span>
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Bars({
   rows, xLabel, formatValue, diverging = false, rowHeight = ROW_HEIGHT, labelWidth = LABEL_WIDTH,
 }: RankedBarsProps) {
   const uid = useId().replace(/:/g, '')

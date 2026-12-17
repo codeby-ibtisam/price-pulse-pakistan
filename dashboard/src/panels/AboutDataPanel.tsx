@@ -56,7 +56,7 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
   const groupCounts = meta.groups.map(g => [g, meta.items.filter(i => i.group === g).length] as const)
 
   return (
-    <div className="flex flex-col gap-8 text-black">
+    <div className="flex flex-col gap-5 text-black">
       <PageHero
         eyebrow={`About the data · Pakistan Bureau of Statistics · ${fmtDate(meta.weeks[0])} – ${fmtDate(meta.weeks[meta.weeks.length - 1])}`}
         title="Every number here comes from the official weekly SPI price tables"
@@ -68,8 +68,8 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
           { icon: 'event_busy', value: nMissing, label: 'weeks PBS did not publish', tone: 'warn' },
         ]}
       />
-      <div className="flex flex-col gap-8 max-w-[960px]">
-      <section className="bg-white rounded-xl border border-[#E3E8E5] border-l-[5px] border-l-[#0B5D44] shadow-sm p-6 flex flex-col gap-3">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+      <section className="glass-card p-6 flex flex-col gap-3">
         <h3 className="text-[18px] font-semibold text-[#0B5D44]">What is the SPI?</h3>
         <p className="text-[15px] leading-6">
           The Sensitive Price Indicator (SPI) is published every week by the Pakistan Bureau of Statistics (PBS). It
@@ -79,7 +79,7 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
         </p>
       </section>
 
-      <section className="bg-white rounded-xl border border-[#E3E8E5] border-l-[5px] border-l-[#0B5D44] shadow-sm p-6 flex flex-col gap-3">
+      <section className="glass-card p-6 flex flex-col gap-3">
         <h3 className="text-[18px] font-semibold text-[#0B5D44]">What this dashboard uses</h3>
         <ul className="list-disc pl-5 text-[15px] leading-6 flex flex-col gap-1">
           <li>
@@ -105,7 +105,7 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
         </ul>
       </section>
 
-      <section className="bg-white rounded-xl border border-[#E3E8E5] border-l-[5px] border-l-[#0B5D44] shadow-sm p-6 flex flex-col gap-3">
+      <section className="glass-card p-6 flex flex-col gap-3">
         <h3 className="text-[18px] font-semibold text-[#0B5D44]">How the numbers are calculated</h3>
         <ul className="list-disc pl-5 text-[15px] leading-6 flex flex-col gap-1">
           <li>
@@ -127,7 +127,7 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
         </ul>
       </section>
 
-      <section className="bg-white rounded-xl border border-[#E3E8E5] border-l-[5px] border-l-[#0B5D44] shadow-sm p-6 flex flex-col gap-3">
+      <section className="glass-card p-6 flex flex-col gap-3">
         <h3 className="text-[18px] font-semibold text-[#0B5D44]">Limits of the data, and how we handle them</h3>
         <table className="w-full text-[14px] leading-5 border-collapse">
           <thead>
@@ -147,7 +147,7 @@ export default function AboutDataPanel({ dv }: { dv: DvData }) {
         </table>
       </section>
 
-      <section className="bg-white rounded-xl border border-[#E3E8E5] border-l-[5px] border-l-[#0B5D44] shadow-sm p-6 flex flex-col gap-3">
+      <section className="glass-card p-6 flex flex-col gap-3">
         <h3 className="text-[18px] font-semibold text-[#0B5D44]">Sources and team</h3>
         <ul className="list-disc pl-5 text-[15px] leading-6 flex flex-col gap-1">
           <li>

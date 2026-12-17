@@ -70,10 +70,10 @@ export default function PreprocessingPanel({ data }: Props) {
   ]
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHero
         eyebrow={`Preprocessing · master file · ${fmtDate(p.first_week)} – ${fmtDate(p.last_week)}`}
-        title={<>The data needed almost no repair: <span className="text-[#9BE7B4]">{p.null_cells} empty cells</span>, every real price kept</>}
+        title={<>The data needed almost no repair: <span className="text-[#1E7B45]">{p.null_cells} empty cells</span>, every real price kept</>}
         subtitle="Each cleaning step below states what we did and why. Nothing was invented: missing weeks stay missing, and zero prices are kept as “not sold”."
         facts={[
           { icon: 'check_circle', value: p.final_records, label: 'final records, all kept', tone: 'good' },
@@ -84,7 +84,7 @@ export default function PreprocessingPanel({ data }: Props) {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 glass-card rounded-xl p-5 flex flex-col">
+        <div className="lg:col-span-2 glass-card p-5 flex flex-col">
           <h3 className="text-headline-sm text-on-surface">Weekly basket mean after cleaning</h3>
           <p className="text-body-sm text-on-surface-variant mb-4">
             Mean national price of the 51 items per release, PKR, real date axis
@@ -112,7 +112,7 @@ export default function PreprocessingPanel({ data }: Props) {
           </p>
         </div>
 
-        <div className="glass-card rounded-xl p-5 flex flex-col">
+        <div className="glass-card p-5 flex flex-col">
           <h3 className="text-headline-sm text-on-surface mb-1">Price range summary</h3>
           <p className="text-body-sm text-on-surface-variant mb-4">National average price, all {p.final_records.toLocaleString('en-US')} item-weeks</p>
           <div className="flex-1 flex flex-col justify-center gap-4">
@@ -136,7 +136,7 @@ export default function PreprocessingPanel({ data }: Props) {
         </div>
       </div>
 
-      <div className="glass-card rounded-xl p-6">
+      <div className="glass-card p-6">
         <div className="flex items-center gap-2 mb-6">
           <span className="material-symbols-outlined text-primary">psychology</span>
           <h3 className="text-headline-sm text-on-surface">Preprocessing logic and justification</h3>

@@ -186,16 +186,16 @@ export default function ErrorAnalysisPanel({ data }: Props) {
   const fitIcon = mStats ? ({ good: 'check_circle', warn: 'error', bad: 'warning', neutral: 'help' } as const)[fitStatus(mStats.TrainTestRatio)] : 'help'
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHero
         eyebrow={`Error analysis · ${residuals.length} test forecasts · 51 items × ${nWeeks} weeks`}
-        title={<><span className="text-[#F2C46B]">{sharePct}%</span> of {selectedModel}'s forecasts land within ±{CLOSE_PCT}% of the real price</>}
+        title={<><span className="text-[#9A6200]">{sharePct}%</span> of {selectedModel}'s forecasts land within ±{CLOSE_PCT}% of the real price</>}
         subtitle={hardItems.length >= 2
           ? <>The big misses come from items whose prices jump suddenly: <b className="text-white">{hardItems[0].item}</b> and <b className="text-white">{hardItems[1].item}</b>. Pick another model to compare.</>
           : 'Pick another model to compare.'}
         right={
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-semibold uppercase tracking-wide text-[#B9D8CB]">Model</span>
+            <span className="text-[12px] font-semibold uppercase tracking-wide text-[#6B7A73]">Model</span>
             <select value={selectedModel} onChange={e => setSelectedModel(e.target.value as ModelKey)}
               className="rounded-lg px-3 py-2 text-[14px] min-w-[200px] focus:outline-none focus:ring-2 focus:ring-[#F2A93B]">
               {ALL_MODELS.map(m => <option key={m}>{m}</option>)}
@@ -258,7 +258,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           </div>
         </div>
 
-        <div className="md:col-span-8 glass-card rounded-xl p-6 flex gap-6 items-start">
+        <div className="md:col-span-8 glass-card p-6 flex gap-6 items-start">
           <div className="flex-1">
             <h3 className="text-headline-sm text-on-surface mb-4 flex items-center gap-2">
               <span className="material-symbols-outlined text-outline">info</span>
@@ -290,7 +290,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
 
       {/* Residual scatter + histogram */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-        <div className="md:col-span-8 glass-card rounded-xl p-5 flex flex-col">
+        <div className="md:col-span-8 glass-card p-5 flex flex-col">
           <h3 className="text-headline-sm text-on-surface">
             {sharePct}% of {selectedModel} forecasts land within ±{CLOSE_PCT}% of the real price
           </h3>
@@ -331,7 +331,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           ]} />
         </div>
 
-        <div className="md:col-span-4 glass-card rounded-xl p-5 flex flex-col">
+        <div className="md:col-span-4 glass-card p-5 flex flex-col">
           <h3 className="text-headline-sm text-on-surface">Most misses are tiny</h3>
           <p className="text-label-sm text-on-surface-variant mt-1 mb-3">Number of forecasts in each error range</p>
           <ResponsiveContainer width="100%" height={330}>
@@ -355,7 +355,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
       </div>
 
       {/* Hardest items to forecast */}
-      <div className="glass-card rounded-xl p-5">
+      <div className="glass-card p-5">
         <h3 className="text-headline-sm text-on-surface">
           {hardItems.length >= 2 ? `${hardItems[0].item} and ${hardItems[1].item} are the hardest to forecast` : 'Hardest items to forecast'}
         </h3>
@@ -382,7 +382,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
       </div>
 
       {/* Train vs Test MAE grouped bar — 6 models */}
-      <div className="glass-card rounded-xl p-5">
+      <div className="glass-card p-5">
         <div className="flex justify-between items-center mb-4">
           <div>
             <h3 className="text-headline-sm text-on-surface">Train vs Test MAE — All 6 Models</h3>
