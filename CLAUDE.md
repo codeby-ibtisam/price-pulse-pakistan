@@ -52,6 +52,8 @@ project-root/
 - New weeks: `python scripts/fetch_pbs_annex.py --start YYYY-MM-DD --end YYYY-MM-DD` (downloads `SPI-Annexture_DD.MM.YYYY.xlsx`,
   called `Annex_DD.MM.YYYY.xlsx` before 10 Dec 2026, from pbs.gov.pk, checks the 51 items, appends to the master CSV); then update `EXPECTED_WEEKS` in `src/data_loader.py`
   and `N_WEEKS` in `tests/test_dv_data.py`, and run `python -m src.dv_data` to rebuild the dashboard chart files
+- All of the above is automatic: `scripts/update_week.py` (Windows task `PricePulse-WeeklyUpdate`, daily 19:00 + at logon,
+  set up by `scripts/install_auto_update.ps1`) fetches, updates counts and docs, rebuilds, tests, commits as codeby-ibtisam and pushes
 - Zero prices are REAL (commodity not sold in that city) — show as "not available", never as 0
 - Release days move around holidays (6–8 days apart) and 3 weeks are missing — always use a real date axis; a gap > 10 days is a missing week
 - Master CSV: 2,907 rows (51 items × 57 weeks)

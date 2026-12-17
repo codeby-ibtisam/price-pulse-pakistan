@@ -67,7 +67,7 @@ const FILES = ['meta', 'v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'] as const
 export async function loadDv(base = `${import.meta.env.BASE_URL}data/dv/`): Promise<DvData> {
   const parts = await Promise.all(
     FILES.map(async name => {
-      const res = await fetch(`${base}${name}.json`)
+      const res = await fetch(`${base}${name}.json`, { cache: 'no-cache' })  // always ask for the latest weekly data
       if (!res.ok) throw new Error(`Could not load ${name}.json (${res.status})`)
       return [name, await res.json()] as const
     }),
@@ -88,4 +88,37 @@ export function useDvData(): { data: DvData | null; error: string | null } {
 /** sl_no -> item lookup. */
 export function itemMap(meta: DvMeta): Map<number, DvItem> {
   return new Map(meta.items.map(i => [i.sl_no, i]))
+}
+
+/** How often an open dashboard checks for a new PBS release (ms). */
+const WATCH_EVERY_MS = 10 * 60 * 1000
+
+/**
+ * Watch for a newer PBS release than *loadedLast* (the auto-update task adds one each week).
+ * Returns the new release date once the chart files on disk move past the loaded one.
+ */
+export function useNewRelease(loadedLast: string | null): string | null {
+  const [newer, setNewer] = useState<string | null>(null)
+  useEffect(() => {
+    if (!loadedLast) return
+    const check = async () => {
+      try {
+        const res = await fetch(`${import.meta.env.BASE_URL}data/dv/meta.json`, { cache: 'no-cache' })
+        if (!res.ok) return
+        const meta = (await res.json()) as DvMeta
+        const last = meta.weeks[meta.weeks.length - 1]
+        if (last > loadedLast) setNewer(last)
+      } catch {
+        /* offline: try again next time */
+      }
+    }
+    const onShow = () => { if (!document.hidden) check() }
+    const timer = window.setInterval(check, WATCH_EVERY_MS)
+    document.addEventListener('visibilitychange', onShow)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onShow)
+    }
+  }, [loadedLast])
+  return newer
 }

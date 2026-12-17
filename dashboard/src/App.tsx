@@ -13,7 +13,8 @@ import BigPicturePanel from './panels/BigPicturePanel'
 import OverviewPanel from './panels/OverviewPanel'
 import AboutDataPanel from './panels/AboutDataPanel'
 import MyBillPanel from './panels/MyBillPanel'
-import { useDvData } from './dv/loadDv'
+import { useDvData, useNewRelease } from './dv/loadDv'
+import { NewReleaseToast } from './dv/NewReleaseToast'
 import { Sparkline } from './dv/hero'
 import { STATUS, StatusKey, fmtDate, fmtDateTick, toMs } from './dv/chartStyle'
 
@@ -56,6 +57,10 @@ function ColourGuide() {
   )
 }
 
+const NO_CACHE: RequestInit = { cache: 'no-cache' }
+const DAY_MS = 86_400_000
+const RELEASE_GAP_DAYS = 7
+
 export default function App() {
   const [activePanel, setActivePanel] = useState<PanelId>(NAV_ITEMS[0].id)
   const { data: dv, error: dvError } = useDvData()
@@ -74,14 +79,14 @@ export default function App() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/data/model_comparison.json').then(r => r.json()),
-      fetch('/data/feature_importance.json').then(r => r.json()),
-      fetch('/data/eda_summary.json').then(r => r.json()),
-      fetch('/data/predictions.json').then(r => r.json()),
-      fetch('/data/residuals.json').then(r => r.json()),
-      fetch('/data/commodities.json').then(r => r.json()),
-      fetch('/data/city_data.json').then(r => r.json()),
-      fetch('/data/stats.json').then(r => r.json()),
+      fetch('/data/model_comparison.json', NO_CACHE).then(r => r.json()),
+      fetch('/data/feature_importance.json', NO_CACHE).then(r => r.json()),
+      fetch('/data/eda_summary.json', NO_CACHE).then(r => r.json()),
+      fetch('/data/predictions.json', NO_CACHE).then(r => r.json()),
+      fetch('/data/residuals.json', NO_CACHE).then(r => r.json()),
+      fetch('/data/commodities.json', NO_CACHE).then(r => r.json()),
+      fetch('/data/city_data.json', NO_CACHE).then(r => r.json()),
+      fetch('/data/stats.json', NO_CACHE).then(r => r.json()),
     ]).then(([modelComparison, featureImportance, edaSummary, predictions, residuals, commodities, cityData, stats]) => {
       setData({ modelComparison, featureImportance, edaSummary, predictions, residuals, commodities, cityData, stats })
     })
@@ -90,6 +95,7 @@ export default function App() {
   const activeNav = NAV_ITEMS.find(n => n.id === activePanel)!
   useSplash(Boolean((dv || dvError) && data.edaSummary))
   useScrollReveal(activePanel)
+  const newRelease = useNewRelease(dv ? dv.meta.weeks[dv.meta.weeks.length - 1] : null)
 
   return (
     <div className="flex min-h-screen bg-[#F3F6F4] text-on-surface font-sans">
@@ -130,6 +136,8 @@ export default function App() {
           const week = ((last / prev) - 1) * 100
           const tone = (v: number) => (v > 0 ? '#FFB4A9' : '#9BE7B4')
           const arrow = (v: number) => (v > 0 ? '▲' : '▼')
+          const lastIso = dv.meta.weeks[dv.meta.weeks.length - 1]
+          const nextRelease = new Date(Date.parse(`${lastIso}T00:00:00Z`) + RELEASE_GAP_DAYS * DAY_MS).toISOString().slice(0, 10)
           return (
             <div className="side-card mx-1 mb-5 rounded-xl p-3 bg-white/[0.07] border border-white/10">
               <div className="flex items-center justify-between">
@@ -147,6 +155,12 @@ export default function App() {
                   </p>
                 </div>
                 <Sparkline values={nat} color="#F2C46B" width={96} height={40} />
+              </div>
+              <div className="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-white/10 text-[11px] text-[#B9D8CB]">
+                <span className="pulse-dot relative inline-block w-1.5 h-1.5 rounded-full bg-[#4ADE80]" aria-hidden />
+                <span>
+                  Auto-updates · next release ≈ <span className="text-[#DCEDE5] font-semibold">{fmtDate(nextRelease, false)}</span>
+                </span>
               </div>
             </div>
           )
@@ -298,6 +312,7 @@ export default function App() {
           {activePanel === 'final-model' && <FinalModelPanel data={data} />}
           </div>
         </main>
+        {newRelease && <NewReleaseToast date={newRelease} />}
       </div>
     </div>
   )

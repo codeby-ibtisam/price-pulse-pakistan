@@ -83,6 +83,23 @@ python -m src.dv_data
 python -m pytest tests/test_item_groups.py tests/test_dv_data.py
 ```
 
+## Automatic weekly update
+
+PBS publishes one SPI release a week (usually Thursday or Friday); there is no live feed.
+`scripts/update_week.py` brings the project up to the newest release with no manual steps:
+it downloads any new PBS file, updates the week counts in code, tests and docs, rebuilds the
+chart files, runs pytest (and puts everything back if a test fails), then commits and pushes.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_auto_update.ps1   # once
+```
+
+This adds the Windows task `PricePulse-WeeklyUpdate`, which runs the script every day at 19:00
+and 5 minutes after logon; on days without a new release it changes nothing. An open dashboard
+checks for new data every 10 minutes and loads the new week by itself. Log: `logs/update_week.log`.
+Charts and headline numbers update with each week; the model-analysis panels keep the results
+of the last model run until the notebook is run again.
+
 ## Deploy (Vercel)
 
 1. Sign in at https://vercel.com with GitHub and choose **Add New → Project**.

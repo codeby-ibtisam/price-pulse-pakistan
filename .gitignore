@@ -24,3 +24,4 @@ desktop.ini
 
 # Raw PBS downloads (re-created by scripts/fetch_pbs_annex.py)
 data/raw/
+logs/
