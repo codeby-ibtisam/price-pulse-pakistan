@@ -174,9 +174,9 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
       />
 
       {/* Basket table */}
-      <section className="glass-card p-6">
+      <section className="glass-card p-6 min-w-0">
         <h3 className="text-[18px] leading-6 font-semibold text-[#0B3D2E]">My shopping list (one month)</h3>
-        <div className="overflow-x-auto mt-3">
+        <div className="relative overflow-x-auto mt-3">
           <table className="w-full text-[14px] border-collapse">
             <thead>
               <tr className="text-left text-[#0B5D44] border-b border-[#9DBFAF]">

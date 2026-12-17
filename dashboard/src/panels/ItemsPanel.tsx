@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import RankedBars, { RankedRow } from '../dv/RankedBars'
+import PriceLines, { PriceLineCard } from '../dv/PriceLines'
+import GapDumbbell, { GapRow } from '../dv/GapDumbbell'
 import { fmtDate, fmtPct, fmtPkr, pctChange, perUnit } from '../dv/chartStyle'
 import { DvData, itemMap } from '../dv/loadDv'
 import { absPct, fmtRs } from '../dv/plain'
 import { DeltaPill, PageHero } from '../dv/hero'
 
 const ALL = 'all'
+const N_JUMPY = 6 // jumpiest items shown as price lines
+const N_STEADY = 2 // steadiest items shown next to them for contrast
 
 function groupLabel(g: string): string {
   return g === ALL ? 'All groups' : g.charAt(0).toUpperCase() + g.slice(1)
@@ -65,25 +69,36 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
       details: [`Largest single-week move: ${fmtPct(i.max_abs_weekly_pct, 1, false)}`],
     }))
   const steadyCount = v4Rows.filter(r => r.value < 1).length
+  const v4Items = dv.v4.items.filter(i => inGroup(i.sl_no))
+  const priceOf = (sl: number) => dv.v1.items.find(i => i.sl_no === sl)?.national_avg ?? []
+  const toCard = (i: (typeof v4Items)[number], kind: PriceLineCard['kind']): PriceLineCard => {
+    const it = items.get(i.sl_no)!
+    return {
+      name: it.short_name,
+      prices: priceOf(i.sl_no),
+      note: `moves ±${fmtPct(i.mean_abs_weekly_pct, 1, false)} a week on average`,
+      unit: perUnit(it.unit),
+      kind,
+    }
+  }
+  const v4Cards: PriceLineCard[] = [
+    ...v4Items.slice(0, N_JUMPY).map(i => toCard(i, 'jumpy')),
+    ...v4Items.slice(Math.max(N_JUMPY, v4Items.length - N_STEADY)).map(i => toCard(i, 'steady')),
+  ]
   const v4Title = v4Rows.length
     ? `${v4Rows[0].name} prices jump the most, by ${fmtPct(v4Rows[0].value, 1, false)} a week on average; ${steadyCount} of ${v4Rows.length} items move less than 1%`
     : ''
 
   // ---------------------------------------------------------------- V8
-  const v8Rows: RankedRow[] = dv.v8.items
-    .filter(i => inGroup(i.sl_no))
-    .map(i => {
-      const it = items.get(i.sl_no)!
-      return {
-        name: it.short_name,
-        value: i.gap_pct,
-        details: [
-          `Cheapest: ${i.cheapest_city}, ${fmtPkr(i.cheapest_price, 2)}`,
-          `Dearest: ${i.dearest_city}, ${fmtPkr(i.dearest_price, 2)}`,
-          `Unit: ${it.unit}; ${i.n_cities} cities sell it`,
-        ],
-      }
-    })
+  const v8Gaps: GapRow[] = dv.v8.items
+    .filter(i => inGroup(i.sl_no) && i.cheapest_price > 0)
+    .map(i => ({
+      name: items.get(i.sl_no)!.short_name,
+      cheapCity: i.cheapest_city, cheapPrice: i.cheapest_price,
+      dearCity: i.dearest_city, dearPrice: i.dearest_price,
+      unit: items.get(i.sl_no)!.unit,
+    }))
+    .sort((x, y) => y.dearPrice / y.cheapPrice - x.dearPrice / x.cheapPrice)
   const v8Top = dv.v8.items.find(i => inGroup(i.sl_no))
   const v8Title = v8Top
     ? `${items.get(v8Top.sl_no)!.short_name} costs ${(v8Top.dearest_price / v8Top.cheapest_price).toFixed(1)} times as much in ${v8Top.dearest_city} as in ${v8Top.cheapest_city}`
@@ -105,13 +120,13 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
     ? [
         `${v4Rows[0].name} prices jump around the most: ${absPct(v4Rows[0].value)} a week on average, so Rs 100 worth changes by about ${fmtRs(v4Rows[0].value)} from one week to the next.`,
         `${steadyCount} of ${v4Rows.length} items change by less than 1% a week: their prices barely move.`,
-        'Long bar = you cannot count on the price, it changes every week. Short bar = a steady price.',
+        'A zig-zag line = you cannot count on the price, it changes every week. A flat line = a steady price.',
       ]
     : []
   const v8Plain = v8Top
     ? [
         `${items.get(v8Top.sl_no)!.short_name} costs ${fmtRs(v8Top.dearest_price)} in ${v8Top.dearest_city} but ${fmtRs(v8Top.cheapest_price)} in ${v8Top.cheapest_city} (${perUnit(items.get(v8Top.sl_no)!.unit)}): ${(v8Top.dearest_price / v8Top.cheapest_price).toFixed(1)} times as much.`,
-        'Long bar = where you live makes a big difference to the price. Short bar = about the same price in every city.',
+        'Green dot = cheapest city, red dot = dearest city. The further apart the dots, the more where you live matters.',
         `These are prices for the week ending ${fmtDate(dv.v8.week)}. Cities that do not sell the item are left out.`,
       ]
     : []
@@ -160,22 +175,22 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
 
       <ChartFrame
         title={v4Title}
-        subtitle={`Average size of the week-on-week price change reported by PBS, all ${meta.weeks.length} releases, ${groupText}, %`}
+        subtitle={`National average price at each of the ${meta.weeks.length} releases: the ${N_JUMPY} jumpiest items (amber) and the ${N_STEADY} steadiest (grey), ${groupText}`}
         controls={groupControl}
         plain={v4Plain}
-        note="Up and down moves both count: a price that rises 5% one week and falls 5% the next scores 5%."
+        note="Each card has its own rupee scale (low and high price written under it). The ± figure is the average weekly move, up or down."
       >
-        <RankedBars rows={v4Rows} xLabel="Average weekly change, up or down (%)" formatValue={v => fmtPct(v, 1, false)} />
+        <PriceLines cards={v4Cards} />
       </ChartFrame>
 
       <ChartFrame
         title={v8Title}
-        subtitle={`Gap between the dearest and the cheapest city, as % of the cheapest price, week ending ${fmtDate(dv.v8.week)}, ${groupText}`}
+        subtitle={`Cheapest and dearest city for each item, week ending ${fmtDate(dv.v8.week)}, ${groupText}`}
         controls={groupControl}
         plain={v8Plain}
-        note="Gap = (dearest city price − cheapest city price) ÷ cheapest city price. Cities where the item is not sold are left out."
+        note="2.0× means the dearest city charges twice the cheapest city's price. Cities where the item is not sold are left out."
       >
-        <RankedBars rows={v8Rows} xLabel="City price gap (%)" formatValue={v => fmtPct(v, 0, false)} />
+        <GapDumbbell rows={v8Gaps} />
       </ChartFrame>
       </div>
     </div>

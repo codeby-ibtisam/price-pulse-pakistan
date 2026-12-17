@@ -306,7 +306,7 @@ export default function ModelComparisonPanel({ data }: Props) {
         <div className="p-5 border-b border-outline-variant">
           <h3 className="text-headline-sm text-on-surface">Full Metrics Table — All 6 Models</h3>
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-left">
             <thead>
               <tr className="bg-surface-container-low text-label-sm text-on-surface-variant uppercase tracking-wider">

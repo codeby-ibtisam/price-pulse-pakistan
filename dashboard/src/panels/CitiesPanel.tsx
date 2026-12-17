@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import DateHeatmap, { HeatRow } from '../dv/DateHeatmap'
 import DotPlot, { DotRow } from '../dv/DotPlot'
+import RankedBars, { RankedRow } from '../dv/RankedBars'
 import { fmtDate, fmtPkr, perUnit } from '../dv/chartStyle'
 import { DvData, itemMap } from '../dv/loadDv'
 import { fmtRs, indexToRs } from '../dv/plain'
@@ -43,6 +44,9 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
       details: [c.province, c.relative[week] === null ? '' : relText(c.relative[week]!)],
     }))
     .sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity))
+  // bars: % above (red) or below (green) the national average
+  const v2Bars: RankedRow[] = v2Rows.flatMap(r =>
+    r.value === null ? [] : [{ name: r.name, value: Math.round((r.value - NATIONAL) * 10) / 10, details: r.details }])
   const v2Top = v2Rows[0]
   const v2Bottom = v2Rows[v2Rows.length - 1]
   const v2Title =
@@ -159,16 +163,18 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
       <ChartFrame
         title={v2Title}
-        subtitle={`Average city price across items, national average = 100, week ending ${weekText}`}
+        subtitle={`How much dearer (red) or cheaper (green) each city is than the national average, %, week ending ${weekText}`}
         controls={weekControl}
         plain={v2Plain}
         note="Each item's city price is divided by its national average and the results are averaged, so a rupee-heavy item cannot dominate. Items not sold in a city are left out."
       >
-        <DotPlot
-          rows={v2Rows}
-          xLabel="Price level (national average = 100)"
-          formatValue={v => v.toFixed(1)}
-          reference={{ value: NATIONAL, label: 'National = 100' }}
+        <RankedBars
+          rows={v2Bars}
+          xLabel="Compared with the national average (%)"
+          formatValue={v => `${v > 0 ? '+' : ''}${v.toFixed(1)}%`}
+          diverging
+          preview={20}
+          labelWidth={110}
         />
       </ChartFrame>
 

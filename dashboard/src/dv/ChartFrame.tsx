@@ -32,7 +32,7 @@ export default function ChartFrame({ title, subtitle, controls, note, children, 
           <h3 className="text-[16px] leading-6 font-semibold text-[#10241C]">{title}</h3>
           <p className="text-[13px] leading-5 text-[#6B7A73] mt-0.5">{subtitle}</p>
         </figcaption>
-        {controls && <div className="flex flex-wrap items-end gap-3 shrink-0 dv-controls">{controls}</div>}
+        {controls && <div className="flex flex-wrap items-end gap-3 max-w-full min-w-0 dv-controls">{controls}</div>}
       </div>
       <div className="mt-4" style={height ? { height } : undefined}>
         {children}
@@ -58,10 +58,10 @@ interface SelectProps<T extends string | number> {
 /** Black-and-white labelled <select> for chart filters. */
 export function DvSelect<T extends string | number>({ label, value, options, onChange }: SelectProps<T>) {
   return (
-    <label className="flex flex-col gap-1 text-[11px] text-[#6B7A73]">
+    <label className="flex flex-col gap-1 text-[11px] text-[#6B7A73] min-w-0 max-w-full">
       <span className="font-semibold uppercase tracking-wide">{label}</span>
       <select
-        className="border border-[#DCE5E0] rounded-full bg-[#F3F6F4] text-[#10241C] text-[13px] font-medium px-3.5 py-1.5 min-w-[150px]
+        className="border border-[#DCE5E0] rounded-full bg-[#F3F6F4] text-[#10241C] text-[13px] font-medium px-3.5 py-1.5 min-w-[150px] max-w-full
           hover:border-[#0B5D44] focus:outline-none focus:ring-2 focus:ring-[#F2A93B]"
         value={value}
         onChange={e => {

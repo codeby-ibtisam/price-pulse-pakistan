@@ -1,7 +1,7 @@
 import { ReactNode, useMemo, useState } from 'react'
 import ChartFrame from '../dv/ChartFrame'
 import TimeLine, { TimeSeries } from '../dv/TimeLine'
-import { COLOR, DASH, STATUS, fmtDate, fmtPct, fmtPkr, pctChange, perUnit } from '../dv/chartStyle'
+import { COLOR, DASH, STATUS, fmtDate, fmtPct, fmtPkr, indexToChange, pctChange, perUnit, tickPct } from '../dv/chartStyle'
 import { DvData, Num, itemMap } from '../dv/loadDv'
 import { BASKET_RS, absPct, fmtRs, indexToRs } from '../dv/plain'
 import { ModelMetrics, PanelId } from '../types'
@@ -136,8 +136,8 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
   const jumpyName = items.get(jumpy.sl_no)?.short_name ?? ''
   const gapName = items.get(gap.sl_no)?.short_name ?? ''
 
-  const series: TimeSeries[] = [{ name: 'Pakistan', values: dv.v5.national }]
-  if (city !== NATIONAL) series.push({ name: city, values: dv.v5.cities[city], dash: DASH.dashed, color: COLOR.compare })
+  const series: TimeSeries[] = [{ name: 'Pakistan', values: indexToChange(dv.v5.national) }]
+  if (city !== NATIONAL) series.push({ name: city, values: indexToChange(dv.v5.cities[city]), dash: DASH.dashed, color: COLOR.compare })
 
   const plain = [
     <>
@@ -218,15 +218,17 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
                 ? `Price level is ${fmtPct(overall)} since ${fmtDate(meta.weeks[first])}`
                 : `${city} moved ${fmtPct(overall)}, Pakistan ${fmtPct((lastValue(dv.v5.national) ?? BASE) - BASE)}`
             }
-            subtitle={`51 SPI items, ${fmtDate(meta.weeks[first])} = 100, ${meta.weeks.length} PBS releases`}
+            subtitle={`How much dearer the 51 essentials are than on ${fmtDate(meta.weeks[first])}, %, ${meta.weeks.length} PBS releases`}
             plain={plain}
           >
             <TimeLine
               series={series}
               weeks={meta.weeks}
-              yLabel={`Price level (${fmtDate(meta.weeks[first])} = 100)`}
-              formatValue={v => v.toFixed(1)}
-              reference={{ value: BASE, label: `${fmtDate(meta.weeks[first])} = 100` }}
+              yLabel={`Change since ${fmtDate(meta.weeks[first])} (%)`}
+              formatValue={v => fmtPct(v)}
+              tickFormat={tickPct}
+              reference={{ value: 0, label: `${fmtDate(meta.weeks[first])} prices` }}
+              endValues
               height={300}
             />
           </ChartFrame>

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import {
-  ScatterChart, LabelList, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, Cell, ReferenceLine, ReferenceArea,
+  LabelList, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  BarChart, Bar, Cell,
 } from 'recharts'
 import { DashboardData } from '../types'
 import PlainBox from '../dv/PlainBox'
@@ -86,31 +86,7 @@ interface ErrDot {
   item: string; week: string; actual: number; predicted: number
 }
 
-/** Dot that turns into ▲ / ▼ when the real value lies off the chart. */
-function ErrShape(props: { cx?: number; cy?: number; payload?: ErrDot }) {
-  const { cx = 0, cy = 0, payload } = props
-  const bad = STATUS.bad.solid
-  if (payload?.clipped === 1) return <path d={`M${cx},${cy - 6} L${cx + 5},${cy + 3} L${cx - 5},${cy + 3} Z`} fill={bad} />
-  if (payload?.clipped === -1) return <path d={`M${cx},${cy + 6} L${cx + 5},${cy - 3} L${cx - 5},${cy - 3} Z`} fill={bad} />
-  const st = STATUS[missStatus(Math.abs(payload?.pct ?? 0))]
-  return <circle cx={cx} cy={cy} r={3.5} fill={st.solid} fillOpacity={0.75} stroke="#fff" strokeWidth={0.5} />
-}
 
-function ErrTooltip({ active, payload }: { active?: boolean; payload?: { payload: ErrDot }[] }) {
-  if (!active || !payload?.length) return null
-  const d = payload[0].payload
-  return (
-    <div className="bg-white border border-[#C3CFCA] rounded px-3 py-2 text-[12px] shadow-sm">
-      <p className="font-semibold text-[#1F2D27]">{d.item}</p>
-      <p className="text-[#55635D]">Week of {d.week}</p>
-      <p className="text-[#55635D]">Real price: Rs {d.actual.toLocaleString('en-PK', { maximumFractionDigits: 2 })}</p>
-      <p className="text-[#55635D]">Forecast: Rs {d.predicted.toLocaleString('en-PK', { maximumFractionDigits: 2 })}</p>
-      <p className="font-semibold mt-1" style={{ color: STATUS[missStatus(Math.abs(d.pct))].fg }}>
-        {fmtPct(d.pct)} — forecast was {d.pct > 0 ? 'too low' : d.pct < 0 ? 'too high' : 'exact'}
-      </p>
-    </div>
-  )
-}
 
 const ALL_MODELS: ModelKey[] = ['Random Forest', 'XGBoost', 'Ridge', 'Lasso', 'SARIMAX', 'Prophet']
 
@@ -158,7 +134,6 @@ export default function ErrorAnalysisPanel({ data }: Props) {
 
   const nClose = errDots.filter(d => Math.abs(d.pct) <= CLOSE_PCT).length
   const shareClose = errDots.length ? nClose / errDots.length : 0
-  const nClipped = errDots.filter(d => d.clipped !== 0).length
 
   // Count of test rows per error bucket
   const histData = useMemo(() => BUCKETS.map((b, i) => ({
@@ -178,7 +153,14 @@ export default function ErrorAnalysisPanel({ data }: Props) {
       .slice(0, TOP_HARD)
   }, [errDots])
   const sharePct = Math.round(shareClose * 100)
-  const weekTicks = Array.from({ length: nWeeks }, (_, i) => i + 1)
+  // Per test week: how many of the forecasts were good / fair / poor
+  const weekBands = useMemo(() => Array.from({ length: nWeeks }, (_, i) => {
+    const wk = errDots.filter(d => Math.round(d.x) === i + 1)
+    const good = wk.filter(d => Math.abs(d.pct) <= CLOSE_PCT).length
+    const poor = wk.filter(d => Math.abs(d.pct) > WARN_PCT).length
+    return { week: weekLabel(i + 1), good, fair: wk.length - good - poor, poor, n: wk.length }
+  }), [errDots, nWeeks]) // eslint-disable-line react-hooks/exhaustive-deps
+  const worstWeek = [...weekBands].sort((a, b) => a.good / (a.n || 1) - b.good / (b.n || 1))[0]
 
   const mc = modelComparison
   const mStats = mc ? (mc as any)[selectedModel] : null
@@ -291,43 +273,43 @@ export default function ErrorAnalysisPanel({ data }: Props) {
       {/* Residual scatter + histogram */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
         <div className="md:col-span-8 glass-card p-5 flex flex-col">
-          <h3 className="text-headline-sm text-on-surface">
-            {sharePct}% of {selectedModel} forecasts land within ±{CLOSE_PCT}% of the real price
+          <h3 className="text-[16px] font-semibold text-[#10241C]">
+            Every test week, most of {selectedModel}'s {weekBands[0]?.n ?? 51} forecasts are good (green)
           </h3>
-          <p className="text-label-sm text-on-surface-variant mt-1 mb-3">
-            How far off each forecast was, for all {residuals.length} test rows (51 items × {nWeeks} weeks). One dot = one item in one week.
+          <p className="text-[13px] text-[#6B7A73] mt-0.5 mb-3">
+            Number of item forecasts in each test week, split by how far off they were (% of the real price)
           </p>
-          <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-on-surface-variant mb-1">
-            <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: STATUS.good.solid }} />Good: off by ≤ {CLOSE_PCT}%</span>
-            <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: STATUS.warn.solid }} />Fair: {CLOSE_PCT}–{WARN_PCT}%</span>
-            <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: STATUS.bad.solid }} />Poor: more than {WARN_PCT}%</span>
-            <span style={{ color: STATUS.bad.fg }}>▲ ▼ off the scale (more than ±{CLIP_PCT}%)</span>
-            <span>Above the line = forecast too low; below = too high</span>
+          <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-[#55635D] mb-2">
+            <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: STATUS.good.solid }} />Good: off by ≤ {CLOSE_PCT}%</span>
+            <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: STATUS.warn.solid }} />Fair: {CLOSE_PCT}–{WARN_PCT}%</span>
+            <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: STATUS.bad.solid }} />Poor: more than {WARN_PCT}%</span>
           </div>
           <ResponsiveContainer width="100%" height={330}>
-            <ScatterChart margin={{ top: 8, right: 16, left: 8, bottom: 24 }}>
+            <BarChart data={weekBands} margin={{ top: 8, right: 16, left: 8, bottom: 24 }} barCategoryGap="22%">
               <CartesianGrid stroke="#E4EBE7" vertical={false} />
-              <ReferenceArea y1={-CLOSE_PCT} y2={CLOSE_PCT} fill={STATUS.good.solid} fillOpacity={0.12} stroke="none" />
-              <ReferenceLine y={0} stroke="#1F2D27" strokeWidth={1} />
-              <XAxis type="number" dataKey="x" domain={[0.5, nWeeks + 0.5]} ticks={weekTicks} interval={0}
-                tickFormatter={v => weekLabel(v)} tick={{ fontSize: 12, fill: '#55635D' }}
+              <XAxis dataKey="week" tick={{ fontSize: 12, fill: '#55635D' }} axisLine={{ stroke: '#9DB0A7' }} tickLine={false}
                 label={{ value: 'Test week (2026)', position: 'insideBottom', offset: -14, fontSize: 12, fill: '#55635D' }} />
-              <YAxis type="number" dataKey="y" domain={[-CLIP_PCT, CLIP_PCT]} ticks={[-10, -5, 0, 5, 10]}
-                tickFormatter={v => fmtPct(v, 0)} tick={{ fontSize: 12, fill: '#55635D' }} width={52}
-                label={{ value: 'Forecast error (% of price)', angle: -90, position: 'insideLeft', offset: -2, fontSize: 12, fill: '#55635D', style: { textAnchor: 'middle' } }} />
-              <Tooltip content={<ErrTooltip />} cursor={false} />
-              <Scatter data={errDots} shape={<ErrShape />} animationDuration={900} animationEasing="ease-out" />
-            </ScatterChart>
+              <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#55635D' }} width={44} axisLine={false} tickLine={false}
+                label={{ value: 'Forecasts (count)', angle: -90, position: 'insideLeft', offset: 4, fontSize: 12, fill: '#55635D', style: { textAnchor: 'middle' } }} />
+              <Tooltip cursor={{ fill: 'rgba(11,93,68,0.06)' }}
+                contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
+                formatter={(v: number, name: string) => [`${v} forecasts`, name]} />
+              <Bar dataKey="good" name="Good" stackId="a" fill={STATUS.good.solid} stroke="#fff" strokeWidth={2} animationDuration={900}>
+                <LabelList dataKey="good" position="center" fontSize={12} fill="#fff" fontWeight={700} />
+              </Bar>
+              <Bar dataKey="fair" name="Fair" stackId="a" fill={STATUS.warn.solid} stroke="#fff" strokeWidth={2} animationDuration={900} />
+              <Bar dataKey="poor" name="Poor" stackId="a" fill={STATUS.bad.solid} stroke="#fff" strokeWidth={2} radius={[4, 4, 0, 0]} animationDuration={900} />
+            </BarChart>
           </ResponsiveContainer>
-          <p className="text-label-sm text-on-surface-variant mt-2">
-            Error = (real − forecast) ÷ real price. {nClipped > 0 && `${nClipped} misses larger than ±${CLIP_PCT}% are drawn on the edge as red ▲/▼ (hover for the real value). `}
-            No funnel shape or drift across weeks means the errors are random, not a pattern the model missed. Source: PBS weekly SPI.
+          <p className="text-[12px] text-[#6B7A73] mt-2">
+            The green part stays large in every week, so the forecasts do not get worse over time.
+            {worstWeek && ` Weakest week: ${worstWeek.week} (${worstWeek.good} of ${worstWeek.n} good).`} Source: PBS weekly SPI, our models.
           </p>
           <PlainBox lines={[
-            `Each dot is one item in one week. The closer a dot sits to the middle line, the better the forecast.`,
-            `${sharePct}% of the dots are inside the green band, so the forecast was off by less than 1% of the price — about Rs 1 on a Rs 100 item.`,
-            `Dots above the line mean the real price turned out higher than forecast; dots below mean it turned out lower.`,
-            `The few big misses are items whose price jumps suddenly, like tomatoes or a tariff change — see the chart further down.`,
+            `Each column is one test week; its ${weekBands[0]?.n ?? 51} blocks are the ${weekBands[0]?.n ?? 51} items whose price was forecast.`,
+            `Green = forecast within ${CLOSE_PCT}% of the real price (about Rs 1 on a Rs 100 item). Amber = ${CLOSE_PCT}–${WARN_PCT}% off. Red = more than ${WARN_PCT}% off.`,
+            `${sharePct}% of all forecasts are green.`,
+            'The few red ones are items whose price jumps suddenly, like tomatoes or a tariff change — see the chart further down.',
           ]} />
         </div>
 

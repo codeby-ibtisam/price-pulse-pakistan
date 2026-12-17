@@ -207,3 +207,13 @@ export function pctChange(a: number | null, b: number | null): number | null {
   if (a === null || b === null || a === 0) return null
   return ((b - a) / a) * 100
 }
+
+/** Index values (first release = 100) -> % change since the first release; gaps stay null. */
+export function indexToChange(values: (number | null)[]): (number | null)[] {
+  return values.map(v => (v === null ? null : v - 100))
+}
+
+/** Axis tick for a % change: 5 -> "+5%", 0 -> "0%". */
+export function tickPct(v: number): string {
+  return `${v > 0 ? '+' : ''}${Number.isInteger(v) ? v : v.toFixed(1)}%`
+}

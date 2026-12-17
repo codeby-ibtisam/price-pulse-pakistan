@@ -183,7 +183,7 @@ export default function StatisticalTestsPanel({ data }: Props) {
           </div>
           <StatusPill status={adfStationary ? 'good' : 'warn'}>{stationarityVerdict}</StatusPill>
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-left">
             <thead>
               <tr className="bg-surface-container-low text-label-sm text-on-surface-variant uppercase tracking-wider">

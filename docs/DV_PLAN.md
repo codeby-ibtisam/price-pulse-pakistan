@@ -13,13 +13,13 @@ Each chart gets one small pre-computed JSON file in `dashboard/public/data/dv/`,
 | # | Question | Chart | Data it needs | Page | Status |
 | --- | --- | --- | --- | --- | --- |
 | V1 | Which essentials became more expensive or cheaper? | Diverging bar chart of % change between two chosen weeks, sorted | `national_avg` per item per week | Items | Done |
-| V2 | Is my city more expensive than others? | Dot plot of 17 cities, price relative to national level (= 100) | City prices ÷ national average, mean over items | Cities | Done |
+| V2 | Is my city more expensive than others? | Diverging bars of 17 cities: % dearer (red) or cheaper (green) than the national average | City prices ÷ national average, mean over items | Cities | Done |
 | V3 | Where is a chosen item cheapest and dearest? | Sorted dot plot of one item across 17 cities, ends labelled in PKR | City prices for one item, one week | Cities | Done |
-| V4 | Which prices jump around the most? | Sorted bar chart of average absolute weekly % change | `weekly_pct_change` per item | Items | Done |
-| V5 | How has the overall price level moved? | Line chart on a real date axis, notes at the biggest jumps | Equal-weight index of `national_avg` price relatives (see `src/dv_data.py`) | Big picture | Done |
-| V6 | Which groups drive the rise? | Small multiples, one line per item group, first week = 100 | Item groups table + `national_avg` | Big picture | Done |
+| V4 | Which prices jump around the most? | Small multiples of real price lines: the 6 jumpiest items (amber) next to the 2 steadiest (grey) | `weekly_pct_change` per item | Items | Done |
+| V5 | How has the overall price level moved? | Line chart of % change since the first release on a real date axis (0% baseline), notes at the biggest jumps | Equal-weight index of `national_avg` price relatives (see `src/dv_data.py`) | Big picture | Done |
+| V6 | Which groups drive the rise? | One chart, one labelled line per item group, % change since the first release; a group can be highlighted | Item groups table + `national_avg` | Big picture | Done |
 | V7 | Do cities in a province move together? | Grey heatmap: cities (grouped by province) × weeks | City price relative to national, per week | Cities | Done |
-| V8 | How wide is the city price gap per item? | Sorted bar chart of (dearest − cheapest) ÷ cheapest, % | City prices per item, latest week | Items | Done |
+| V8 | How wide is the city price gap per item? | Dumbbell per item: cheapest city (green) at 1×, dearest city (red) at its price multiple, cities named | City prices per item, latest week | Items | Done |
 
 Two figures in the proposal already show what V3 and V5 will look like
 (`docs/figures/proposal_fig2_wheat_flour_by_city.png`, `docs/figures/proposal_fig1_trend_and_movers.png`).

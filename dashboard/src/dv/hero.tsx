@@ -137,7 +137,7 @@ export function PageHero({ title, subtitle, facts = [], right }: {
             <p className="mt-0.5 text-[14px] leading-6 text-[#55635D] line-clamp-2 [&_.text-white]:text-[#10241C]">{subtitle}</p>
           )}
         </div>
-        {right && <div className="dv-controls flex flex-wrap items-end gap-3 shrink-0">{right}</div>}
+        {right && <div className="dv-controls flex flex-wrap items-end gap-3 max-w-full min-w-0">{right}</div>}
       </div>
       {facts.length > 0 && (
         <div className={`grid grid-cols-2 gap-4 ${facts.length >= 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>

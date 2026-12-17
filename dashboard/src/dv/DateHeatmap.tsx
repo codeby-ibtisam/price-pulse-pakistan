@@ -137,7 +137,7 @@ export default function DateHeatmap({ rows, weeks, min: dataMin, max: dataMax, c
 
       {hover && (
         <div
-          className="absolute pointer-events-none bg-white border border-black px-3 py-2 text-[12px] text-black"
+          className="absolute pointer-events-none bg-white rounded-lg border border-[#D5E0DA] shadow-lg px-3 py-2 text-[12px] text-black"
           style={{
             left: Math.min(width - 200, x(toMs(weeks[hover.w])) + 8),
             top: ys[hover.r] + ROW_HEIGHT + 4,

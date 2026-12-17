@@ -135,7 +135,7 @@ export default function DotPlot({
 
       {hover !== null && (
         <div
-          className="absolute pointer-events-none bg-white border border-black px-3 py-2 text-[12px] text-black"
+          className="absolute pointer-events-none bg-white rounded-lg border border-[#D5E0DA] shadow-lg px-3 py-2 text-[12px] text-black"
           style={{ left: Math.min(width - 230, labelWidth + 16), top: y(hover) + 14 }}
         >
           <div className="font-semibold">{rows[hover].name}</div>

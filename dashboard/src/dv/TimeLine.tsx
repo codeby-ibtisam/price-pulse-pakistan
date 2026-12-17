@@ -33,6 +33,12 @@ interface TimeLineProps {
   notes?: TimeNote[]
   /** Write the series name at the end of each line instead of a legend. */
   endLabels?: boolean
+  /** Add each line's last value after its end label (e.g. "Food +2.1%"). */
+  endValues?: boolean
+  /** Text for the y-axis ticks (default: the plain number). */
+  tickFormat?: (v: number) => string
+  /** Draw a dot on every release (default); off for busy multi-line charts, which keep only the end dot. */
+  dots?: boolean
   compact?: boolean
 }
 
@@ -56,7 +62,7 @@ const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Se
  * a thin dotted grey segment so the missing weeks are visible.
  */
 export default function TimeLine({
-  series, weeks, yLabel, formatValue, height = 340, yDomain, reference, notes = [], endLabels = true, compact = false,
+  series, weeks, yLabel, formatValue, height = 340, yDomain, reference, notes = [], endLabels = true, endValues = false, tickFormat, dots = true, compact = false,
 }: TimeLineProps) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<number | null>(null)
@@ -65,8 +71,8 @@ export default function TimeLine({
   const revealKey = series.map(s => s.name).join('|')
 
   const margin = compact
-    ? { top: 12, right: endLabels ? 90 : 14, bottom: 40, left: 58 }
-    : { top: 28, right: endLabels ? 130 : 20, bottom: 58, left: 60 }
+    ? { top: 12, right: endLabels ? (endValues ? 150 : 90) : 14, bottom: 40, left: 58 }
+    : { top: 28, right: endLabels ? (endValues ? 200 : 130) : 20, bottom: 58, left: 60 }
   const ms = weeks.map(toMs)
   const t0 = ms[0]
   const t1 = ms[ms.length - 1]
@@ -114,9 +120,9 @@ export default function TimeLine({
   const ends = series
     .map((s, si) => {
       const lastIdx = s.values.map((v, i) => (v === null ? -1 : i)).filter(i => i >= 0).pop()
-      return lastIdx === undefined ? null : { si, y: y(s.values[lastIdx]!), x: x(ms[lastIdx]) }
+      return lastIdx === undefined ? null : { si, y: y(s.values[lastIdx]!), x: x(ms[lastIdx]), v: s.values[lastIdx]! }
     })
-    .filter((e): e is { si: number; y: number; x: number } => e !== null)
+    .filter((e): e is { si: number; y: number; x: number; v: number } => e !== null)
     .sort((a, b) => a.y - b.y)
   const MIN_GAP = 15
   for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < MIN_GAP) ends[i].y = ends[i - 1].y + MIN_GAP
@@ -128,7 +134,7 @@ export default function TimeLine({
         {yTicks.map(t => (
           <g key={t}>
             <line x1={margin.left} x2={margin.left + plotW} y1={y(t)} y2={y(t)} stroke={GREY.grid} strokeWidth={STROKE.grid} />
-            <text x={margin.left - 8} y={y(t) + 4} fontSize={FONT.tick} textAnchor="end" fill={GREY.ink}>{t}</text>
+            <text x={margin.left - 8} y={y(t) + 4} fontSize={FONT.tick} textAnchor="end" fill={GREY.ink}>{tickFormat ? tickFormat(t) : t}</text>
           </g>
         ))}
         {(
@@ -193,7 +199,7 @@ export default function TimeLine({
           if (main.length !== 1) return null
           const s = main[0]
           const color = s.color ?? COLOR.primary
-          const base = margin.top + plotH
+          const base = reference ? y(reference.value) : margin.top + plotH  // shade towards the baseline
           const runs: number[][] = []
           let run: number[] = []
           s.values.forEach((v, i) => {
@@ -237,7 +243,7 @@ export default function TimeLine({
                 )
               })}
               {s.values.map((v, i) =>
-                v === null ? null : (
+                v === null || (!dots && i !== s.values.length - 1) ? null : (
                   <circle
                     key={i} cx={x(ms[i])} cy={y(v)} r={compact ? DOT_R - 1 : DOT_R}
                     fill={s.dash ? GREY.white : color} stroke={color} strokeWidth={1.5}
@@ -254,6 +260,7 @@ export default function TimeLine({
           ends.map(e => (
             <text key={e.si} x={e.x + 8} y={e.y + 4} fontSize={FONT.label} fill={GREY.ink} fontWeight={600}>
               {series[e.si].name}
+              {endValues && <tspan fontWeight={700}> {formatValue(e.v)}</tspan>}
             </text>
           ))}
 
@@ -291,7 +298,7 @@ export default function TimeLine({
 
       {hover !== null && (
         <div
-          className="absolute pointer-events-none bg-white border border-black px-3 py-2 text-[12px] text-black whitespace-nowrap"
+          className="absolute pointer-events-none bg-white rounded-lg border border-[#D5E0DA] shadow-lg px-3 py-2 text-[12px] text-black whitespace-nowrap"
           style={{
             left: x(ms[hover]) > width / 2 ? x(ms[hover]) - 12 : x(ms[hover]) + 12,
             top: margin.top,
