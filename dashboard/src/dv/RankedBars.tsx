@@ -26,6 +26,12 @@ interface RankedBarsProps {
   labelWidth?: number
   /** Rows shown before "Show all" (the biggest values; for diverging charts rises and falls). */
   preview?: number
+  /** Colour each bar yourself: rise = red, fall = light green, neutral = green. */
+  tone?: (row: RankedRow) => 'rise' | 'fall' | 'neutral'
+  /** Dashed reference line, e.g. the national average. */
+  reference?: { value: number; label: string }
+  /** Extra room past the longest bar for long value labels (1.15 = 15%). */
+  labelRoom?: number
 }
 
 const ROW_HEIGHT = 22
@@ -91,16 +97,16 @@ export default function RankedBars(props: RankedBarsProps) {
 }
 
 function Bars({
-  rows, xLabel, formatValue, diverging = false, rowHeight = ROW_HEIGHT, labelWidth = LABEL_WIDTH,
+  rows, xLabel, formatValue, diverging = false, rowHeight = ROW_HEIGHT, labelWidth = LABEL_WIDTH, tone, reference, labelRoom = LABEL_ROOM,
 }: RankedBarsProps) {
   const uid = useId().replace(/:/g, '')
   const height = rows.length * rowHeight + CHART_PADDING
   const values = rows.map(r => r.value)
   const lo = Math.min(0, ...values)
-  const hi = Math.max(0, ...values)
+  const hi = Math.max(0, ...values, reference?.value ?? 0)
   const step = niceStep((hi - lo) / TARGET_TICKS)
-  const domainLo = lo < 0 ? Math.floor((lo * LABEL_ROOM) / step) * step : 0
-  const domainHi = hi > 0 ? Math.ceil((hi * LABEL_ROOM) / step) * step : 0
+  const domainLo = lo < 0 ? Math.floor((lo * labelRoom) / step) * step : 0
+  const domainHi = hi > 0 ? Math.ceil((hi * labelRoom) / step) * step : 0
   const domain: [number, number] = [domainLo, domainHi]
   const ticks: number[] = []
   for (let t = domainLo; t <= domainHi + step / 2; t += step) ticks.push(Math.round(t * 1000) / 1000)
@@ -108,7 +114,7 @@ function Bars({
   return (
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 16, bottom: 24, left: 4 }} barCategoryGap={3}>
+        <BarChart data={rows} layout="vertical" margin={{ top: reference ? 22 : 4, right: 16, bottom: 24, left: 4 }} barCategoryGap={3}>
           <defs>
             {(['rise', 'fall', 'neutral'] as const).map(k => (
               <g key={k}>
@@ -155,17 +161,21 @@ function Bars({
             }}
           />
           <ReferenceLine x={0} stroke={GREY.ink} strokeWidth={STROKE.barOutline} />
+          {reference && (
+            <ReferenceLine x={reference.value} stroke={GREY.ink} strokeDasharray="5 4" strokeWidth={1.5} ifOverflow="extendDomain"
+              label={{ value: reference.label, position: 'top', fill: GREY.ink, fontSize: FONT.tick }} />
+          )}
           <Bar dataKey="value" animationDuration={900} animationEasing="ease-out" strokeWidth={STROKE.barOutline}>
             {rows.map(r => {
               const neg = r.value < 0
-              const fall = diverging && neg
-              const kind = !diverging ? 'neutral' : fall ? 'fall' : 'rise'
+              const kind = tone ? tone(r) : !diverging ? 'neutral' : neg ? 'fall' : 'rise'
+              const fall = kind === 'fall'
               const fill = `url(#${uid}-${kind}-${neg ? 'neg' : 'pos'})`
               // single-colour bars: a longer bar is also more opaque, so size reads twice
               const share = !diverging && hi > 0 ? r.value / hi : 1
               const radius = (neg ? [4, 0, 0, 4] : [0, 4, 4, 0]) as unknown as number
               return (
-                <Cell key={r.name} fill={fill} fillOpacity={diverging ? 1 : 0.5 + 0.5 * share}
+                <Cell key={r.name} fill={fill} fillOpacity={diverging || tone ? 1 : 0.5 + 0.5 * share}
                   stroke={fall ? COLOR.fall : 'none'} radius={radius} />
               )
             })}

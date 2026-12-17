@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import DateHeatmap, { HeatRow } from '../dv/DateHeatmap'
-import DotPlot, { DotRow } from '../dv/DotPlot'
+import CityMap, { diffText } from '../dv/CityMap'
+import { DotRow } from '../dv/DotPlot'
 import RankedBars, { RankedRow } from '../dv/RankedBars'
 import { fmtDate, fmtPkr, perUnit } from '../dv/chartStyle'
 import { DvData, itemMap } from '../dv/loadDv'
@@ -45,8 +46,10 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
     }))
     .sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity))
   // bars: % above (red) or below (green) the national average
-  const v2Bars: RankedRow[] = v2Rows.flatMap(r =>
-    r.value === null ? [] : [{ name: r.name, value: Math.round((r.value - NATIONAL) * 10) / 10, details: r.details }])
+  const mapCities = dv.v2.cities.map(c => {
+    const v = c.relative[week]
+    return { name: c.city, province: c.province, diff: v === null ? null : Math.round((v - NATIONAL) * 10) / 10 }
+  })
   const v2Top = v2Rows[0]
   const v2Bottom = v2Rows[v2Rows.length - 1]
   const v2Title =
@@ -77,6 +80,7 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
       }
     })
     .sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity))
+  const v3Bars: RankedRow[] = v3Rows.flatMap(r => (r.value === null ? [] : [{ name: r.name, value: r.value, details: r.details }]))
   const notSold = v3Rows.filter(r => r.value === null).length
   const v3Title =
     dearest && cheapest
@@ -113,7 +117,8 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
       ? [
           `A basket that costs Rs 1,000 at the national average costs about ${fmtRs(indexToRs(v2Top.value))} in ${v2Top.name}: the dearest city.`,
           `${v2Bottom.name} is the cheapest city, where the same basket costs about ${fmtRs(indexToRs(v2Bottom.value))}.`,
-          'The dashed line (100) is the national average. Cities to the right of it are dearer, cities to the left are cheaper.',
+          'Each dot is a city on the map of Pakistan. Red dots are dearer than the national average, green dots are cheaper; the darker the dot, the bigger the gap.',
+          'The ▲/▼ number next to each city says how much dearer or cheaper it is, in %.',
           `This is the week ending ${weekText}; change the week above to see another.`,
         ]
       : []
@@ -121,8 +126,8 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
     dearest && cheapest
       ? [
           `${item.short_name} is dearest in ${dearest.city} (${fmtRs(dearest.price)}) and cheapest in ${cheapest.city} (${fmtRs(cheapest.price)}), ${perUnit(item.unit)}.`,
-          `That is a gap of ${fmtRs(dearest.price - cheapest.price)}. The national average is ${fmtRs(national)} (dashed line).`,
-          notSold > 0 ? `${notSold} ${notSold === 1 ? 'city does' : 'cities do'} not sell this item this week, so no dot is shown there (this is not a zero price).` : '',
+          `That is a gap of ${fmtRs(dearest.price - cheapest.price)}. The national average is ${fmtRs(national)} (dashed line): red bars are above it, green bars below.`,
+          notSold > 0 ? `${notSold} ${notSold === 1 ? 'city does' : 'cities do'} not sell this item this week, so no bar is shown there (this is not a zero price).` : '',
           'Pick any item above to see where it is cheapest.',
         ]
       : [`${item.short_name} was not sold in any city this week.`]
@@ -163,19 +168,12 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
       <ChartFrame
         title={v2Title}
-        subtitle={`How much dearer (red) or cheaper (green) each city is than the national average, %, week ending ${weekText}`}
+        subtitle={`Where each city stands against the national average, %, week ending ${weekText}`}
         controls={weekControl}
         plain={v2Plain}
         note="Each item's city price is divided by its national average and the results are averaged, so a rupee-heavy item cannot dominate. Items not sold in a city are left out."
       >
-        <RankedBars
-          rows={v2Bars}
-          xLabel="Compared with the national average (%)"
-          formatValue={v => `${v > 0 ? '+' : ''}${v.toFixed(1)}%`}
-          diverging
-          preview={20}
-          labelWidth={110}
-        />
+        <CityMap cities={mapCities} />
       </ChartFrame>
 
       <ChartFrame
@@ -195,11 +193,15 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
           </>
         }
       >
-        <DotPlot
-          rows={v3Rows}
+        <RankedBars
+          rows={v3Bars}
           xLabel={`Price (PKR, ${perUnit(item.unit)})`}
-          formatValue={v => fmtPkr(v, 2)}
-          reference={national ? { value: national, label: 'National' } : undefined}
+          formatValue={v => national ? `${fmtPkr(v)}  ${diffText((v / national - 1) * 100)}` : fmtPkr(v)}
+          tone={r => (national && r.value > national ? 'rise' : 'fall')}
+          reference={national ? { value: national, label: `National ${fmtPkr(national)}` } : undefined}
+          preview={20}
+          labelWidth={100}
+          labelRoom={1.45}
         />
       </ChartFrame>
       </div>

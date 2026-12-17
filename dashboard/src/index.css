@@ -167,3 +167,8 @@ details > summary::-webkit-details-marker { display: none; }
   .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
   .hero-glow, .hero-fact, .header-swap { animation: none !important; }
 }
+
+/* City map: dots drop in one after another */
+.map-dot { animation: map-dot-in 420ms ease-out both; }
+@keyframes map-dot-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .map-dot { animation: none; } }

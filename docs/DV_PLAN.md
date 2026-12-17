@@ -13,8 +13,8 @@ Each chart gets one small pre-computed JSON file in `dashboard/public/data/dv/`,
 | # | Question | Chart | Data it needs | Page | Status |
 | --- | --- | --- | --- | --- | --- |
 | V1 | Which essentials became more expensive or cheaper? | Diverging bar chart of % change between two chosen weeks, sorted | `national_avg` per item per week | Items | Done |
-| V2 | Is my city more expensive than others? | Diverging bars of 17 cities: % dearer (red) or cheaper (green) than the national average | City prices ÷ national average, mean over items | Cities | Done |
-| V3 | Where is a chosen item cheapest and dearest? | Sorted dot plot of one item across 17 cities, ends labelled in PKR | City prices for one item, one week | Cities | Done |
+| V2 | Is my city more expensive than others? | Map of Pakistan with a dot per city: red = dearer, green = cheaper than the national average, darker = bigger gap, every dot labelled with ▲/▼ % | City prices ÷ national average, mean over items | Cities | Done |
+| V3 | Where is a chosen item cheapest and dearest? | Sorted price bars (from zero) of one item across 17 cities, red above and green below the dashed national average, each labelled "PKR x ▲/▼ %" | City prices for one item, one week | Cities | Done |
 | V4 | Which prices jump around the most? | Small multiples of real price lines: the 6 jumpiest items (amber) next to the 2 steadiest (grey) | `weekly_pct_change` per item | Items | Done |
 | V5 | How has the overall price level moved? | Line chart of % change since the first release on a real date axis (0% baseline), notes at the biggest jumps | Equal-weight index of `national_avg` price relatives (see `src/dv_data.py`) | Big picture | Done |
 | V6 | Which groups drive the rise? | One chart, one labelled line per item group, % change since the first release; a group can be highlighted | Item groups table + `national_avg` | Big picture | Done |
