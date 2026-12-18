@@ -150,7 +150,7 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
           ? <>{v2Top.name} is the dearest city <DeltaPill value={v2Top.value - NATIONAL} />{' '}and {v2Bottom.name} the cheapest <DeltaPill value={v2Bottom.value - NATIONAL} /></>
           : 'How each city compares with the national price level'}
         subtitle={v2Top?.value != null && v2Bottom?.value != null
-          ? <>A basket worth <b className="text-white">Rs 1,000</b> at the national average costs about <b className="text-[#9A6200]">{fmtRs(indexToRs(v2Top.value))}</b> in {v2Top.name} and <b className="text-[#1E7B45]">{fmtRs(indexToRs(v2Bottom.value))}</b> in {v2Bottom.name}.</>
+          ? <>A basket worth <b className="text-white">Rs 1,000</b> at the national average costs about <b className="text-warn">{fmtRs(indexToRs(v2Top.value))}</b> in {v2Top.name} and <b className="text-good">{fmtRs(indexToRs(v2Bottom.value))}</b> in {v2Bottom.name}.</>
           : undefined}
         facts={[
           { icon: 'arrow_upward', value: aboveNow, label: 'cities dearer than national', tone: 'bad' },

@@ -69,8 +69,8 @@ function Axes({ f, lo, hi, n, labels, yLabel, tick = pctTick }: {
 
 function Tip({ x, y, children, width }: { x: number; y: number; width: number; children: React.ReactNode }) {
   return (
-    <div className="absolute pointer-events-none rounded-lg px-3 py-2 text-[12px] shadow-lg whitespace-nowrap z-10"
-      style={{ left: x > width / 2 ? x - 12 : x + 12, top: y, transform: x > width / 2 ? 'translateX(-100%)' : undefined, background: GREY.white, border: `1px solid ${GREY.border}`, color: GREY.ink }}>
+    <div className="absolute pointer-events-none bg-surface-2 text-ink rounded-[13px] px-3 py-2.5 text-[13px] font-medium whitespace-nowrap z-10"
+      style={{ left: x > width / 2 ? x - 12 : x + 12, top: y, transform: x > width / 2 ? 'translateX(-100%)' : undefined, color: GREY.ink }}>
       {children}
     </div>
   )

@@ -6,7 +6,7 @@ import {
 import { DashboardData, ModelComparison, PredictionRow } from '../types'
 import { PageHero } from '../dv/hero'
 import { Treemap } from '../dv/AnalysisCharts'
-import { STATUS, StatusKey } from '../dv/chartStyle'
+import { COLOR, GREY, STATUS, StatusKey, tooltipProps } from '../dv/chartStyle'
 import { fmtDate } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
@@ -128,7 +128,7 @@ export default function FinalModelPanel({ data }: Props) {
       <PageHero
         eyebrow={`Final model · next-week prices for 51 items${stats ? ` · tested on ${fmtDate(stats.split.test_first)} – ${fmtDate(stats.split.test_last)}` : ''}`}
         title={w
-          ? <><span className="text-[#9A6200]">{winner}</span> predicts next week’s prices about <span className="text-[#1E7B45]">{(100 - w.MAPE).toFixed(0)}%</span> accurately</>
+          ? <><span className="text-warn">{winner}</span> predicts next week’s prices about <span className="text-good">{(100 - w.MAPE).toFixed(0)}%</span> accurately</>
           : <>{winner} is the final model</>}
         subtitle={<>Chosen from 6 models because it has the lowest test error{w ? ` (average miss ${pkr(w.MAE)})` : ''}{lowestRmse === winner ? ' and the lowest RMSE' : ''}, without overfitting. Pick an item below to see its forecast.</>}
         facts={[
@@ -212,27 +212,27 @@ export default function FinalModelPanel({ data }: Props) {
             </div>
             <div className="flex items-center gap-4 text-label-sm text-on-surface-variant">
               <span className="flex items-center gap-1">
-                <span className="w-6 h-0.5 bg-[#7E8F88] inline-block" /> Actual
+                <span className="w-6 h-0.5 bg-ink-3 inline-block" /> Actual
               </span>
               <span className="flex items-center gap-1">
-                <span className="w-6 border-t-2 border-dashed border-[#2F6DB5] inline-block" /> {short} predicted
+                <span className="w-6 border-t-2 border-dashed border-accent inline-block" /> {short} predicted
               </span>
               {showErrorBand && (
                 <span className="flex items-center gap-1">
-                  <span className="w-5 h-3 rounded-sm bg-[#2F6DB5]/20 inline-block" /> Typical miss
+                  <span className="w-5 h-3 rounded-sm bg-accent-soft inline-block" /> Typical miss
                 </span>
               )}
             </div>
           </div>
           <ResponsiveContainer width="100%" height={340}>
             <ComposedChart data={chartData} margin={{ top: 5, right: 28, left: 4, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" />
-              <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#55635D' }} interval={0} />
-              <YAxis tick={{ fontSize: 12, fill: '#55635D' }} width={80}
+              <CartesianGrid vertical={false} stroke={GREY.grid} />
+              <XAxis dataKey="label" tick={{ fontSize: 12, fill: GREY.secondaryText }} stroke={GREY.axis} interval={0} />
+              <YAxis tick={{ fontSize: 12, fill: GREY.secondaryText }} axisLine={false} tickLine={false} width={80}
                 domain={[(lo: number) => Math.floor((lo * 0.97) / 10) * 10, (hi: number) => Math.ceil((hi * 1.03) / 10) * 10]}
                 tickFormatter={v => `Rs ${v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(0)}`} />
               <Tooltip
-                contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
+                contentStyle={tooltipProps.contentStyle}
                 formatter={(v: unknown, name: string) => {
                   if (v === null || v === undefined || typeof v !== 'number') return null
                   return [`Rs ${v.toFixed(2)}`, name]
@@ -241,19 +241,19 @@ export default function FinalModelPanel({ data }: Props) {
               {showErrorBand && (
                 <Area
                   type="linear" dataKey="band" name="Typical miss (±RMSE)"
-                  fill="#2F6DB5" fillOpacity={0.12}
-                  stroke="#2F6DB5" strokeOpacity={0.35} strokeWidth={1} legendType="none"
+                  fill={COLOR.primary} fillOpacity={0.12}
+                  stroke={COLOR.primary} strokeOpacity={0.35} strokeWidth={1} legendType="none"
                   animationDuration={900} animationEasing="ease-out"
                 />
               )}
               <Line
-                type="linear" dataKey="actual" stroke="#7E8F88" strokeWidth={3}
-                dot={{ r: 4, fill: '#7E8F88' }} name="Actual" connectNulls={false} animationDuration={900} animationEasing="ease-out"
+                type="linear" dataKey="actual" stroke={GREY.secondaryText} strokeWidth={3}
+                dot={{ r: 4, fill: GREY.secondaryText }} name="Actual" connectNulls={false} animationDuration={900} animationEasing="ease-out"
               />
               <Line
-                type="linear" dataKey="predicted" stroke="#2F6DB5" strokeWidth={2.25}
+                type="linear" dataKey="predicted" stroke={COLOR.primary} strokeWidth={2.5}
                 strokeDasharray="6 3"
-                dot={{ r: 4, fill: '#ffffff', stroke: '#2F6DB5', strokeWidth: 2 }} name={`${short} predicted`} animationDuration={900} animationEasing="ease-out"
+                dot={{ r: 4, fill: GREY.white, stroke: COLOR.primary, strokeWidth: 2 }} name={`${short} predicted`} animationDuration={900} animationEasing="ease-out"
               />
             </ComposedChart>
           </ResponsiveContainer>

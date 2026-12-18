@@ -4,48 +4,53 @@
  * file instead of hard-coding colours, dash patterns or font sizes.
  */
 
-/** Greys (design guide section 1). */
+/**
+ * Chart colours, light theme (docs/DV_STYLE_GUIDE.md sections 3 and 8.1). Dark and
+ * colour-blind values live in theme.ts and overwrite these objects in place.
+ * The same values are the CSS tokens in index.css; charts are SVG, so they read hex here.
+ */
 export const GREY = {
-  ink: '#1F2D27', // text and labels: deep green-black, softer than pure black
-  main: '#2B3A34', // main data alternative
-  secondaryText: '#55635D',
-  context: '#C3CFCA', // background bars, context series (sage grey)
-  grid: '#E4EBE7', // gridlines
-  axis: '#9DB0A7', // axis lines and tick marks
-  white: '#FFFFFF', // the card surface (dark in dark mode): hollow dots, rings, tooltips
-  land: '#F3F7F4', // map land fill
-  landStroke: '#B8C7BE', // map border
-  border: '#D5E0DA', // tooltip and card borders
+  ink: '#1D1D1F', // --text: labels and values
+  main: '#3A3A3C',
+  secondaryText: '#6E6E73', // --text-2: axis text, sub-lines
+  context: '#D1D1D6', // context series and "other" marks
+  grid: '#EBEBEF', // horizontal gridlines (--line on the card)
+  axis: '#C7C7CC', // axis base line
+  white: '#FFFFFF', // --surface: the card; hollow dots, rings, gaps between fills
+  land: '#EDEDF0', // --surface-2: map land, inner rows
+  landStroke: '#C7C7CC',
+  border: '#E3E3E8', // --surface-3
+  tip: '#EDEDF0', // --surface-2: tooltip box
 } as const
 
 /**
- * Colour as an extra channel (never the only one). Meaning is fixed across the
- * dashboard so a non-expert can read it at a glance:
- *   red   = price went up / warning / bad
- *   amber = moderate / keep an eye on it
- *   green = price went down / good
- * Every pair also differs in lightness, marker (▲/▼) or label, so charts still
- * read in greyscale print and for colour-blind readers.
+ * Colour is an extra channel (never the only one). Meaning is fixed across the
+ * dashboard (style guide 8.1):
+ *   blue  (accent) = selected / the main series
+ *   coral (avoid)  = price went up / bad
+ *   amber          = moderate / keep an eye on it
+ *   green (good)   = price went down / good
+ * Every pair also carries ▲/▼, a label or a texture, so charts still read in greyscale.
  */
 export const COLOR = {
-  primary: '#0B5D44', // main series (deep Pakistan green)
-  primaryFill: '#1F8A65',
-  rise: '#D64545', // price went up = bad (red)
-  riseDark: '#B42318',
-  fallFill: '#BFE3CB', // price went down = good (light green fill)
-  fall: '#1E7B45',
-  warn: '#E0A100', // moderate (amber)
-  warnDark: '#9A6200',
-  compare: '#2F6DB5', // a second series that is neither good nor bad (blue)
-  accent: '#F2A93B', // amber highlight
+  primary: '#007AFF', // --accent / --series-1
+  primaryFill: '#007AFF',
+  rise: '#F26B4F', // --avoid
+  riseDark: '#C2412A', // --avoid-fg (text)
+  fallFill: '#BDEFD8', // light good fill: differs from rise in lightness too
+  fall: '#187A52', // --good-fg (text, outlines)
+  warn: '#E8A317',
+  warnDark: '#8A5A00',
+  compare: '#8E5BE8', // --series-5: a second series that is neither good nor bad
+  accent: '#007AFF',
 } as const
 
-/** Status colours: text (fg), soft background (bg) and solid mark (solid). */
+/** Status colours: text (fg), soft tag background (bg) and solid mark (solid). */
 export const STATUS = {
-  good: { fg: '#1E7B45', bg: '#E3F4EA', solid: '#2E9E5B' },
-  warn: { fg: '#9A6200', bg: '#FFF1CC', solid: '#E0A100' },
-  bad: { fg: '#B42318', bg: '#FDE4E1', solid: '#D64545' },
-  neutral: { fg: '#45464D', bg: '#EEF0F2', solid: '#9AA0A6' },
+  good: { fg: '#187A52', bg: '#DDF6EA', solid: '#34C98F' },
+  warn: { fg: '#8A5A00', bg: '#FCEFD2', solid: '#E8A317' },
+  bad: { fg: '#C2412A', bg: '#FDE3DC', solid: '#F26B4F' },
+  neutral: { fg: '#6E6E73', bg: '#EDEDF0', solid: '#AEAEB2' },
 } as const
 export type StatusKey = keyof typeof STATUS
 
@@ -53,33 +58,40 @@ export type StatusKey = keyof typeof STATUS
 export const WORD = { bad: 'red', warn: 'amber', good: 'green' }
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-/** Colours for the four item groups (small multiples also carry the name). */
+/** Series colours in fixed order (style guide 8.1); a 7th series folds into "Other". */
+export const SERIES = ['#007AFF', '#32ADE6', '#34C98F', '#F26B4F', '#8E5BE8', '#E8A317']
+export const SERIES_OTHER = '#AEAEB2'
+
+/** Fixed colour per forecast model (the entity keeps its colour on every chart). Read at render time. */
+const MODEL_SLOT: Record<string, number> = { Lasso: 0, XGBoost: 1, Ridge: 2, Prophet: 3, 'Random Forest': 4, SARIMAX: 5 }
+export const MODEL_COLORS: Record<string, string> = new Proxy({} as Record<string, string>, {
+  get: (_, k) => (typeof k === 'string' && k in MODEL_SLOT ? SERIES[MODEL_SLOT[k]] : GREY.secondaryText),
+})
+
+/** Colours for the four item groups (validated: blue, amber, purple, cyan; charts also carry the name). */
 export const GROUP_COLOR: Record<string, string> = {
-  'energy and fuel': '#E8772E',
-  food: '#0B5D44',
-  'clothing and footwear': '#5B4B9A',
-  'household items': '#7FB8E6',
+  'energy and fuel': '#007AFF',
+  'clothing and footwear': '#E8A317',
+  'household items': '#8E5BE8',
+  food: '#32ADE6',
 }
 
-/**
- * Heatmap ramp, diverging around the national level: green = cheaper,
- * near-white = about the same, red = dearer. Darker = further from national.
- */
+/** Diverging ramp around the national level: green = cheaper, grey = about the same, coral = dearer. */
 export const HEAT_RAMP = [
-  '#1B7F4B', '#5DB37E', '#BFE3CB', '#F4F4F2', '#F7C3B8', '#E06B5A', '#A61B1B',
+  '#1F9D6B', '#6FD3A8', '#C9F0DE', '#EDEDF0', '#FBD0C4', '#F2856C', '#D2452B',
 ] as const
 
 /** Five tile classes for the city heatmap: much cheaper, cheaper, about the same, dearer, much dearer. */
-export const HEAT5 = ['#1E7B45', '#8FD1A8', '#D9DFDC', '#F2998D', '#C8302A']
+export const HEAT5 = ['#1F9D6B', '#A8E8CB', '#E3E3E8', '#F9B8A8', '#E0533A']
 
 /**
- * Bar gradients: each bar fades from a lighter tint (at zero) to its full colour (at the bar end).
- * Rises stay dark red, falls stay light green, so they still differ in greyscale.
+ * Bar fills. The style guide allows no gradients, so both stops are the same colour
+ * (flat fill); rises are a strong coral, falls a light green, so they differ in greyscale.
  */
 export const BAR_GRADIENT = {
-  rise: ['#F4A094', '#C8302A'],
-  fall: ['#E3F4EA', '#9AD5B1'],
-  neutral: ['#7FD0AC', '#0B5D44'],
+  rise: ['#F26B4F', '#F26B4F'],
+  fall: ['#BDEFD8', '#BDEFD8'],
+  neutral: ['#007AFF', '#007AFF'],
 } as const
 
 /** Mix two hex colours: t = 0 gives a, t = 1 gives b. */
@@ -142,19 +154,21 @@ export function axisLabel(value: string, position: 'insideBottom' | 'insideLeft'
   }
 }
 
-/** Tooltip style: white box, black outline, no colour. */
+/** Tooltip (style guide 8.4): surface-2 box, 13px radius, no border, no shadow. */
 export const tooltipProps = {
   contentStyle: {
-    background: GREY.white,
-    border: `1px solid ${GREY.border}`,
-    borderRadius: 10,
-    boxShadow: '0 8px 24px rgba(11, 61, 46, 0.14)',
-    fontSize: FONT.tick,
+    background: GREY.tip,
+    border: 'none',
+    borderRadius: 13,
+    boxShadow: 'none',
+    padding: '10px 12px',
+    fontSize: 13,
+    fontWeight: 500,
     color: GREY.ink,
   },
   itemStyle: { color: GREY.ink },
   labelStyle: { color: GREY.ink, fontWeight: 600 },
-  cursor: { fill: 'rgba(11,93,68,0.06)' },
+  cursor: { fill: 'rgba(0,122,255,0.08)' },
   // tooltip follows the mouse at once (chart marks animate, the tooltip does not)
   isAnimationActive: false,
 } as const

@@ -124,11 +124,11 @@ export default function EDAPanel({ data }: Props) {
     <div className="flex flex-col gap-5">
       <PageHero
         eyebrow={`Data overview · ${edaSummary?.n_weeks ?? 56} weeks · ${edaSummary?.n_commodities ?? 51} items · ${edaSummary?.n_cities ?? 17} cities`}
-        title={<>The average {selectedCommodityCode === 0 ? 'essential item' : (commodities.find(c => c.code === selectedCommodityCode)?.name ?? 'item')} costs <span className="text-[#9A6200]"><CountUp value={meanPrice} format={v => `Rs ${Math.round(v).toLocaleString('en-US')}`} /></span>{topBand.count && selectedCommodityCode === 0 ? <>; most prices are {topBand.label}</> : null}</>}
+        title={<>The average {selectedCommodityCode === 0 ? 'essential item' : (commodities.find(c => c.code === selectedCommodityCode)?.name ?? 'item')} costs <span className="text-warn"><CountUp value={meanPrice} format={v => `Rs ${Math.round(v).toLocaleString('en-US')}`} /></span>{topBand.count && selectedCommodityCode === 0 ? <>; most prices are {topBand.label}</> : null}</>}
         subtitle={`${selectedCity === 'All Cities' ? 'National average' : selectedCity}, over the 8 test weeks. Pick an item or a city to focus every chart below.`}
         right={
           <div className="flex flex-col gap-2">
-            <span className="text-[12px] font-semibold uppercase tracking-wide text-[#6B7A73]">Focus on</span>
+            <span className="text-[12px] font-semibold uppercase tracking-wide text-ink-2">Focus on</span>
           {/* Commodity filter */}
           <select
             value={selectedCommodityCode}
@@ -165,7 +165,7 @@ export default function EDAPanel({ data }: Props) {
         <div className="lg:col-span-8 glass-card p-5 flex flex-col">
           <div className="flex justify-between items-center mb-4">
             <div>
-              <h3 className="text-headline-sm text-primary">SPI Price Trajectory — Test Period</h3>
+              <h3 className="text-headline-sm text-ink">SPI Price Trajectory — Test Period</h3>
               <p className="text-[13px] text-on-surface-variant">Average price per test week, PKR; a price holds until the next release, so each week is a step; axis zoomed to the data range</p>
             </div>
             <span className="text-label-sm text-on-surface-variant bg-surface-container px-2 py-1 rounded">
@@ -183,7 +183,7 @@ export default function EDAPanel({ data }: Props) {
 
         {/* Distribution — 4 cols */}
         <div className="lg:col-span-4 glass-card p-5 flex flex-col">
-          <h3 className="text-headline-sm text-primary">Price Distribution</h3>
+          <h3 className="text-headline-sm text-ink">Price Distribution</h3>
           <p className="text-[13px] text-on-surface-variant mb-3">
             How many test prices fall in each price range{topBand.count ? ` — most are Rs ${topBand.label}` : ''}
           </p>
@@ -202,7 +202,7 @@ export default function EDAPanel({ data }: Props) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-4">
         {/* Dataset facts */}
         <div className="glass-card p-5">
-          <h3 className="text-headline-sm text-primary mb-4">Dataset Facts</h3>
+          <h3 className="text-headline-sm text-ink mb-4">Dataset Facts</h3>
           <div className="grid grid-cols-2 gap-4">
             {[
               { label: 'Master Rows', value: edaSummary?.master_rows ?? 0 },
@@ -212,7 +212,7 @@ export default function EDAPanel({ data }: Props) {
             ].map(({ label, value }) => (
               <div key={label} className="bg-surface-container-low rounded-lg p-4">
                 <p className="text-label-sm text-on-surface-variant uppercase tracking-wider">{label}</p>
-                <p className="text-headline-md font-semibold text-primary mt-1 data-mono">{value.toLocaleString()}</p>
+                <p className="text-headline-md font-semibold text-ink mt-1 data-mono">{value.toLocaleString()}</p>
               </div>
             ))}
           </div>
@@ -220,7 +220,7 @@ export default function EDAPanel({ data }: Props) {
 
         {/* City heatmap — real data */}
         <div className="glass-card p-5 flex flex-col">
-          <h3 className="text-headline-sm text-primary">City-wise Price Intensity</h3>
+          <h3 className="text-headline-sm text-ink">City-wise Price Intensity</h3>
           <p className="text-[13px] text-on-surface-variant mb-3">How far each city's price is above (▲) or below (▼) the average city</p>
           <Lollipop
             rows={pricedCities.map(d => ({ name: d.city, value: cityAvg > 0 ? (d.price / cityAvg - 1) * 100 : 0, detail: `Rs ${d.price.toFixed(0)}` }))}

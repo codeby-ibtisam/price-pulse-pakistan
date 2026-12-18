@@ -78,8 +78,8 @@ export default function StripPlot({ rows }: { rows: StripRow[] }) {
         })}
       </svg>
       {h && (
-        <div className="absolute pointer-events-none rounded-lg px-3 py-2 text-[12px] shadow-lg whitespace-nowrap z-10"
-          style={{ left: Math.min(width - 190, Math.max(0, x(h.move.pct) - 90)), top: TOP + hover!.r * ROW_H - 34, background: GREY.white, border: `1px solid ${GREY.border}`, color: GREY.ink }}>
+        <div className="absolute pointer-events-none bg-surface-2 text-ink rounded-[13px] px-3 py-2.5 text-[13px] font-medium whitespace-nowrap z-10"
+          style={{ left: Math.min(width - 190, Math.max(0, x(h.move.pct) - 90)), top: TOP + hover!.r * ROW_H - 34, color: GREY.ink }}>
           <b>{h.row.name}</b> · {fmtDate(h.move.week)}: {signed(h.move.pct)}
         </div>
       )}

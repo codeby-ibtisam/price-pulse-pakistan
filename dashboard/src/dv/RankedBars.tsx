@@ -80,13 +80,13 @@ export default function RankedBars(props: RankedBarsProps) {
       <Bars {...props} rows={shown} />
       {long && (
         <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
-          <p className="text-[12px] text-[#6B7A73]">
+          <p className="text-[12px] text-ink-2">
             {all ? `Showing all ${rows.length}` : diverging && rows.some(r => r.value < 0)
               ? `Biggest rises and falls: ${shown.length} of ${rows.length}`
               : `Top ${shown.length} of ${rows.length}`}
           </p>
           <button type="button" onClick={() => setAll(a => !a)}
-            className="inline-flex items-center gap-1 rounded-full bg-[#EEF3F0] hover:bg-[#0B3D2E] hover:text-white text-[#0B3D2E] text-[12px] font-semibold px-3 py-1.5 transition-colors">
+            className="inline-flex items-center gap-1 rounded-full bg-surface-2 hover:bg-accent hover:text-white text-ink text-[12px] font-semibold px-3 py-1.5 transition-colors">
             {all ? 'Show fewer' : `Show all ${rows.length}`}
             <span className="material-symbols-outlined text-[16px]">{all ? 'expand_less' : 'expand_more'}</span>
           </button>
@@ -155,7 +155,7 @@ function Bars({
                 <div style={tooltipProps.contentStyle} className="px-3 py-2">
                   <div className="font-semibold">{row.name}</div>
                   <div>{formatValue(row.value)}</div>
-                  {row.details?.map(d => <div key={d} className="text-[#444444]">{d}</div>)}
+                  {row.details?.map(d => <div key={d} className="text-ink-2">{d}</div>)}
                 </div>
               )
             }}

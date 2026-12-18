@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { fmtDate } from './chartStyle'
 import { GAP_DAYS } from './fillGaps'
@@ -21,7 +21,7 @@ function Column({ icon, title, children }: { icon: string; title: string; childr
   return (
     <div className="min-w-0">
       <h3 className="flex items-center gap-2 text-[14px] font-semibold text-on-surface mb-2">
-        <span className="material-symbols-outlined text-[18px] text-primary">{icon}</span>
+        <span className="material-symbols-outlined text-[18px] text-accent">{icon}</span>
         {title}
       </h3>
       <ul className="flex flex-col gap-1.5 text-[13px] leading-5 text-on-surface-variant">{children}</ul>
@@ -66,14 +66,21 @@ function AboutDialog({ dv, onClose }: { dv: DvData; onClose: () => void }) {
     (sum, it) => sum + it.prices.reduce((s, wk) => s + wk.filter(p => p === null).length, 0),
     0,
   )
+  // Focus moves into the window on open and back to the link on close (style guide 7)
+  const boxRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null
+    boxRef.current?.querySelector<HTMLElement>('button')?.focus()
+    return () => prev?.focus()
+  }, [])
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="about-title"
-        className="glass-card page-enter w-full max-w-3xl max-h-[85vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
+    <div className="scrim p-4" onClick={onClose}>
+      <div ref={boxRef} role="dialog" aria-modal="true" aria-labelledby="about-title"
+        className="dialog w-full max-w-3xl max-h-[85vh] overflow-y-auto !p-6" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-5">
           <h2 id="about-title" className="text-[18px] font-semibold text-on-surface">About the data</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-on-surface-variant hover:text-on-surface">
-            <span className="material-symbols-outlined">close</span>
+          <button type="button" onClick={onClose} aria-label="Close" className="w-8 h-8 rounded-full bg-surface-2 hover:bg-surface-3 flex items-center justify-center text-ink">
+            <span className="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

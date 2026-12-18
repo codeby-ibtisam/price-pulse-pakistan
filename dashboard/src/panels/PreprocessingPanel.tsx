@@ -81,7 +81,7 @@ export default function PreprocessingPanel({ data }: Props) {
     <div className="flex flex-col gap-5">
       <PageHero
         eyebrow={`Preprocessing · master file · ${fmtDate(p.first_week)} – ${fmtDate(p.last_week)}`}
-        title={<>The data needed almost no repair: <span className="text-[#1E7B45]">{p.null_cells} empty cells</span>, every real price kept</>}
+        title={<>The data needed almost no repair: <span className="text-good">{p.null_cells} empty cells</span>, every real price kept</>}
         subtitle="Each cleaning step below states what we did and why. Missing weeks are filled by interpolation and marked as estimated; zero prices are kept as “not sold”."
         facts={[
           { icon: 'check_circle', value: p.final_records, label: 'final records, all kept', tone: 'good' },
@@ -125,7 +125,7 @@ export default function PreprocessingPanel({ data }: Props) {
 
       <div className="glass-card p-6">
         <div className="flex items-center gap-2 mb-6">
-          <span className="material-symbols-outlined text-primary">psychology</span>
+          <span className="material-symbols-outlined text-ink">psychology</span>
           <h3 className="text-headline-sm text-on-surface">Preprocessing logic and justification</h3>
         </div>
         <div className="divide-y divide-outline-variant border-t border-outline-variant">

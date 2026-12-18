@@ -7,7 +7,7 @@ import { DashboardData } from '../types'
 import DataTable, { TableButton } from '../dv/DataTable'
 import { PageHero } from '../dv/hero'
 import StatusPill, { statusOf } from '../dv/StatusPill'
-import { STATUS, WORD, cap } from '../dv/chartStyle'
+import { COLOR, GREY, MODEL_COLORS, STATUS, WORD, cap, tooltipProps } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
 
@@ -26,15 +26,6 @@ const BUMP_LABEL: Record<(typeof SCORE_METRICS)[number]['key'], string> = {
 /** Item shown first in the trajectory chart: wheat flour, the most-watched staple. */
 const DEFAULT_ITEM = 1
 
-const MODEL_COLORS: Record<string, string> = {
-  'Random Forest': '#7B5CC4',
-  'XGBoost': '#0F9D8A',
-  'Ridge': '#E8772E',
-  'Lasso': '#0B5D44',
-  'SARIMAX': '#2F6DB5',
-  'Prophet': '#C2417A',
-  'Actual': '#9AA8A2',
-}
 
 const MODEL_KEYS = ['Random Forest', 'XGBoost', 'Lasso', 'Ridge', 'SARIMAX', 'Prophet'] as const
 type ModelKey = typeof MODEL_KEYS[number]
@@ -136,7 +127,7 @@ export default function ModelComparisonPanel({ data }: Props) {
         return (
           <PageHero
             eyebrow="Model comparison · 6 classical models · same 8 unseen test weeks"
-            title={<><span className="text-[#9A6200]">{winner}</span> wins: its forecasts are off by about {w.MAPE.toFixed(1)}% of the price, the smallest error of all 6 models</>}
+            title={<><span className="text-warn">{winner}</span> wins: its forecasts are off by about {w.MAPE.toFixed(1)}% of the price, the smallest error of all 6 models</>}
             subtitle={runner ? <>Runner-up: <b className="text-white">{runner}</b> (average miss Rs {mc[runner].MAE.toFixed(2)} vs Rs {w.MAE.toFixed(2)}). Click a card below to show or hide that model in the chart.</> : undefined}
             facts={[
               { icon: 'workspace_premium', value: winner, label: 'best model (lowest test MAE)', tone: 'good' },
@@ -156,10 +147,10 @@ export default function ModelComparisonPanel({ data }: Props) {
           return (
             <div
               key={name}
-              className={`rounded-xl p-5 flex flex-col gap-3 relative overflow-hidden transition-shadow cursor-pointer
+              className={`rounded-xl p-5 flex flex-col gap-3 relative overflow-hidden transition- cursor-pointer
                 ${isWinner
-                  ? 'bg-surface-container-lowest border-2 border-secondary shadow-md'
-                  : 'glass-card hover:shadow-md'}`}
+                  ? 'bg-surface-container-lowest border-2 border-secondary '
+                  : 'glass-card hover:'}`}
               onClick={() => toggleModel(name)}
             >
               {isWinner && (
@@ -188,7 +179,7 @@ export default function ModelComparisonPanel({ data }: Props) {
                   <div key={label}>
                     <p className="text-label-sm text-on-surface-variant mb-0.5">{label}</p>
                     <p className={`text-data-mono font-semibold data-mono
-                      ${label === 'R²' && isWinner ? 'text-secondary' : 'text-primary'}`}>{val}</p>
+                      ${label === 'R²' && isWinner ? 'text-good' : 'text-ink'}`}>{val}</p>
                   </div>
                 ))}
               </div>
@@ -214,7 +205,7 @@ export default function ModelComparisonPanel({ data }: Props) {
                 value={itemCode}
                 onChange={e => setItemCode(Number(e.target.value))}
                 aria-label="Item"
-                className="mt-2 border border-[#9DBFAF] rounded-lg bg-[#F7FBF9] text-[14px] px-3 py-1.5 max-w-[320px]"
+                className="mt-2 border border-line rounded-lg bg-surface-2 text-[14px] px-3 py-1.5 max-w-[320px]"
               >
                 {itemOptions.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
               </select>
@@ -228,7 +219,7 @@ export default function ModelComparisonPanel({ data }: Props) {
                     ${visibleModels.has(name) ? 'opacity-100' : 'opacity-40'}`}
                   style={{
                     borderColor: MODEL_COLORS[name],
-                    backgroundColor: visibleModels.has(name) ? MODEL_COLORS[name] + '15' : 'transparent',
+                    backgroundColor: visibleModels.has(name) ? GREY.land : 'transparent',
                   }}
                 >
                   <div className="w-2 h-2 rounded-full" style={{ background: MODEL_COLORS[name] }} />
@@ -239,18 +230,18 @@ export default function ModelComparisonPanel({ data }: Props) {
           </div>
           <ResponsiveContainer width="100%" height={340}>
             <LineChart data={chartData} margin={{ top: 5, right: 16, left: 4, bottom: 18 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" />
-              <XAxis dataKey="idx" tick={{ fontSize: 12, fill: '#55635D' }}
-                label={{ value: 'Test week (2026)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#55635D' }} />
-              <YAxis tick={{ fontSize: 12, fill: '#55635D' }} width={80} domain={['auto', 'auto']}
+              <CartesianGrid vertical={false} stroke={GREY.grid} />
+              <XAxis dataKey="idx" tick={{ fontSize: 12, fill: GREY.secondaryText }} stroke={GREY.axis}
+                label={{ value: 'Test week (2026)', position: 'insideBottom', offset: -12, fontSize: 12, fill: GREY.secondaryText }} />
+              <YAxis tick={{ fontSize: 12, fill: GREY.secondaryText }} axisLine={false} tickLine={false} width={80} domain={['auto', 'auto']}
                 tickFormatter={v => `Rs ${Number(v).toLocaleString('en-PK', { maximumFractionDigits: 0 })}`} />
               <Tooltip
-                contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
+                contentStyle={tooltipProps.contentStyle}
                 formatter={(v: number, name: string) => [`Rs ${v.toFixed(2)}`, name]}
               />
               {visibleModels.has('Actual') && (
-                <Line type="linear" dataKey="actual" stroke="#9a9aa2" strokeWidth={4}
-                  dot={{ r: 4, fill: '#9a9aa2' }} name="Actual" animationDuration={900} animationEasing="ease-out" />
+                <Line type="linear" dataKey="actual" stroke={GREY.secondaryText} strokeWidth={4}
+                  dot={{ r: 4, fill: GREY.secondaryText }} name="Actual" animationDuration={900} animationEasing="ease-out" />
               )}
               {MODEL_KEYS.map(name => visibleModels.has(name) && (
                 <Line key={name} type="linear" dataKey={name}
@@ -296,7 +287,7 @@ export default function ModelComparisonPanel({ data }: Props) {
           />
           )}
           <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-            <p className="text-[12px] text-[#55635D] flex-1 min-w-[220px]">
+            <p className="text-[12px] text-ink-2 flex-1 min-w-[220px]">
               MAE = average miss in rupees; RMSE also punishes big misses; MAPE = average miss as % of the price. Train/test near 1× = the model did not just memorise the past.
             </p>
             <TableButton on={scoreAsTable} onClick={() => setScoreAsTable(t => !t)} />
@@ -331,7 +322,7 @@ export default function ModelComparisonPanel({ data }: Props) {
                   <tr key={name} className={`hover:bg-surface-container-low transition-colors ${isWinner ? 'font-semibold' : ''}`}>
                     <td className="py-3 px-5 flex items-center gap-2">
                       {isWinner && <span className="material-symbols-outlined text-secondary text-[16px] icon-fill">workspace_premium</span>}
-                      <span style={{ color: MODEL_COLORS[name] }}>{name}</span>
+                      <span className="inline-flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: MODEL_COLORS[name] }} />{name}</span>
                     </td>
                     <td className="py-3 px-5 text-right data-mono">{m.MAE.toFixed(2)}</td>
                     <td className="py-3 px-5 text-right data-mono">{m.RMSE.toFixed(2)}</td>

@@ -92,7 +92,7 @@ export default function DotPlot({
             onMouseLeave={() => setHover(null)}
             style={{ cursor: 'default' }}
           >
-            <rect x={0} y={y(i) - rowHeight / 2} width={width} height={rowHeight} fill={hover === i ? 'rgba(0,0,0,0.05)' : 'transparent'} />
+            <rect x={0} y={y(i) - rowHeight / 2} width={width} height={rowHeight} fill={hover === i ? GREY.land : 'transparent'} />
             <text x={labelWidth - 10} y={y(i) + 4} fontSize={FONT.tick} textAnchor="end" fill={GREY.ink}>{r.name}</text>
             {r.value === null ? (
               <text x={labelWidth + 6} y={y(i) + 4} fontSize={FONT.tick} fill={GREY.secondaryText} fontStyle="italic">
@@ -123,7 +123,7 @@ export default function DotPlot({
       </svg>
 
       {reference && (
-        <p className="flex flex-wrap items-center gap-4 text-[12px] text-[#444444] mt-1" style={{ paddingLeft: labelWidth }}>
+        <p className="flex flex-wrap items-center gap-4 text-[12px] text-ink-2 mt-1" style={{ paddingLeft: labelWidth }}>
           <span className="flex items-center gap-1">
             <span className="inline-block w-3 h-3 rounded-full" style={{ background: COLOR.rise }} /> right of the dashed line: dearer
           </span>
@@ -135,12 +135,12 @@ export default function DotPlot({
 
       {hover !== null && (
         <div
-          className="absolute pointer-events-none bg-white rounded-lg border border-[#D5E0DA] shadow-lg px-3 py-2 text-[12px] text-black"
+          className="absolute pointer-events-none bg-surface-2 text-ink rounded-[13px] px-3 py-2.5 text-[13px] font-medium text-ink"
           style={{ left: Math.min(width - 230, labelWidth + 16), top: y(hover) + 14 }}
         >
           <div className="font-semibold">{rows[hover].name}</div>
           <div>{rows[hover].value === null ? NOT_AVAILABLE : formatValue(rows[hover].value!)}</div>
-          {rows[hover].details?.map(d => <div key={d} className="text-[#444444]">{d}</div>)}
+          {rows[hover].details?.map(d => <div key={d} className="text-ink-2">{d}</div>)}
         </div>
       )}
     </div>

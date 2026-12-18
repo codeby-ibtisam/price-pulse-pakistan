@@ -26,11 +26,11 @@ interface ChartFrameProps {
 export default function ChartFrame({ title, subtitle, controls, note, table, children, height }: ChartFrameProps) {
   const [asTable, setAsTable] = useState(false)
   return (
-    <figure className="dv-chart chart-card bg-white rounded-2xl p-5 m-0 break-inside-avoid min-w-0">
+    <figure className="dv-chart chart-card bg-surface rounded-2xl p-5 m-0 break-inside-avoid min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <figcaption className="flex-1 min-w-[260px]">
-          <h3 className="text-[16px] leading-6 font-semibold text-[#10241C]">{title}</h3>
-          <p className="text-[13px] leading-5 text-[#6B7A73] mt-0.5">{subtitle}</p>
+          <h3 className="text-[16px] leading-6 font-semibold text-ink">{title}</h3>
+          <p className="text-[13px] leading-5 text-ink-2 mt-0.5">{subtitle}</p>
         </figcaption>
         {controls && <div className="flex flex-wrap items-end gap-3 max-w-full min-w-0 dv-controls">{controls}</div>}
       </div>
@@ -39,8 +39,8 @@ export default function ChartFrame({ title, subtitle, controls, note, table, chi
       </div>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="flex-1 min-w-[220px]">
-          {note && <p className="text-[12px] leading-5 text-[#55635D]">{note}</p>}
-          <p className="text-[11px] text-[#8A9A93] flex items-center gap-1 mt-1">
+          {note && <p className="text-[12px] leading-5 text-ink-2">{note}</p>}
+          <p className="text-[11px] text-ink-3 flex items-center gap-1 mt-1">
             <span className="material-symbols-outlined text-[13px]">database</span>
             {SOURCE_TEXT}
           </p>
@@ -61,11 +61,11 @@ interface SelectProps<T extends string | number> {
 /** Black-and-white labelled <select> for chart filters. */
 export function DvSelect<T extends string | number>({ label, value, options, onChange }: SelectProps<T>) {
   return (
-    <label className="flex flex-col gap-1 text-[11px] text-[#6B7A73] min-w-0 max-w-full">
+    <label className="flex flex-col gap-1 text-[11px] text-ink-2 min-w-0 max-w-full">
       <span className="font-semibold uppercase tracking-wide">{label}</span>
       <select
-        className="border border-[#DCE5E0] rounded-full bg-[#F3F6F4] text-[#10241C] text-[13px] font-medium px-3.5 py-1.5 min-w-[150px] max-w-full
-          hover:border-[#0B5D44] focus:outline-none focus:ring-2 focus:ring-[#F2A93B]"
+        className="border border-line rounded-full bg-bg text-ink text-[13px] font-medium px-3.5 py-1.5 min-w-[150px] max-w-full
+          hover:border-accent focus:outline-none focus:ring-2 focus:ring-accent"
         value={value}
         onChange={e => {
           const raw = e.target.value

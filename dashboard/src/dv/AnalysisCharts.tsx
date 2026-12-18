@@ -10,8 +10,8 @@ import { useWidth } from './useWidth'
 function Tip({ x, y, width, children }: { x: number; y: number; width: number; children: ReactNode }) {
   const right = x > width / 2
   return (
-    <div className="absolute pointer-events-none rounded-lg px-3 py-2 text-[12px] shadow-lg whitespace-nowrap z-10"
-      style={{ left: right ? x - 10 : x + 10, top: y, transform: right ? 'translateX(-100%)' : undefined, background: GREY.white, border: `1px solid ${GREY.border}`, color: GREY.ink }}>
+    <div className="absolute pointer-events-none bg-surface-2 text-ink rounded-[13px] px-3 py-2.5 text-[13px] font-medium whitespace-nowrap z-10"
+      style={{ left: right ? x - 10 : x + 10, top: y, transform: right ? 'translateX(-100%)' : undefined, color: GREY.ink }}>
       {children}
     </div>
   )

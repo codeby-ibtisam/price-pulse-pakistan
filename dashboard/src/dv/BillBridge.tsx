@@ -107,8 +107,8 @@ export default function BillBridge({ steps, fromLabel, toLabel }: { steps: Bridg
         })()}
       </svg>
       {hover !== null && (
-        <div className="absolute pointer-events-none rounded-lg px-3 py-2 text-[12px] shadow-lg z-10 max-w-[280px]"
-          style={{ left: LABEL_W, top: rowY(hover + 1) + ROW_H, background: GREY.white, border: `1px solid ${GREY.border}`, color: GREY.ink }}>
+        <div className="absolute pointer-events-none bg-surface-2 text-ink rounded-[13px] px-3 py-2.5 text-[13px] font-medium z-10 max-w-[280px]"
+          style={{ left: LABEL_W, top: rowY(hover + 1) + ROW_H, color: GREY.ink }}>
           <div className="font-semibold">{bars[hover].name}: {rs(bars[hover].value)} a month</div>
           {bars[hover].detail && <div>{bars[hover].detail}</div>}
           <div>Running total: {rs(bars[hover].to)}</div>

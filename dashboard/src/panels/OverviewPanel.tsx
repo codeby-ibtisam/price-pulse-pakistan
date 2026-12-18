@@ -1,7 +1,7 @@
 import { ReactNode, useMemo, useState } from 'react'
 import ChartFrame from '../dv/ChartFrame'
 import { MonthColumns, monthEnds } from '../dv/MonthCharts'
-import { COLOR, STATUS, WORD, fmtDate, fmtPct, fmtPkr, indexToChange, pctChange, perUnit } from '../dv/chartStyle'
+import { COLOR, GREY, STATUS, WORD, fmtDate, fmtPct, fmtPkr, indexToChange, pctChange, perUnit } from '../dv/chartStyle'
 import { DvData, Num, itemMap } from '../dv/loadDv'
 import { BASKET_RS, absPct, fmtRs, indexToRs } from '../dv/plain'
 import { ModelMetrics, PanelId } from '../types'
@@ -44,10 +44,10 @@ function MiniBar({ label, value, max, color, text, delay = 0 }: {
 }) {
   return (
     <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto] items-center gap-2 text-[13px]">
-      <span className="truncate text-[#1F2D27]" title={label}>{label}</span>
-      <span className="h-2.5 rounded-full bg-[#EEF3F0] overflow-hidden">
+      <span className="truncate text-ink" title={label}>{label}</span>
+      <span className="h-2.5 rounded-full bg-surface-2 overflow-hidden">
         <span className="block h-full rounded-full bar-grow"
-          style={{ width: `${Math.max(3, (Math.abs(value) / max) * 100)}%`, background: `linear-gradient(90deg, ${color}66, ${color})`, animationDelay: `${delay}ms` }} />
+          style={{ width: `${Math.max(3, (Math.abs(value) / max) * 100)}%`, background: color, animationDelay: `${delay}ms` }} />
       </span>
       <span className="font-semibold tabular-nums" style={{ color }}>{text}</span>
     </div>
@@ -61,7 +61,7 @@ function GlanceCard({ icon, title, children, link, onClick, accent = COLOR.prima
   return (
     <section className={`glass-card p-5 flex flex-col gap-3 min-w-0 ${className}`}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-[15px] font-semibold text-[#10241C] min-w-0">
+        <h3 className="flex items-center gap-2 text-[15px] font-semibold text-ink min-w-0">
           <span className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: `${accent}1A`, color: accent }}>
             <span className="material-symbols-outlined text-[18px]">{icon}</span>
           </span>
@@ -69,7 +69,7 @@ function GlanceCard({ icon, title, children, link, onClick, accent = COLOR.prima
         </h3>
         {link && onClick && (
           <button onClick={onClick} title={link} aria-label={link}
-            className="w-8 h-8 shrink-0 rounded-full border border-[#E1E8E4] flex items-center justify-center text-[#10241C] hover:bg-[#0B3D2E] hover:text-white transition-colors">
+            className="w-8 h-8 shrink-0 rounded-full border border-line flex items-center justify-center text-ink hover:bg-accent hover:text-white transition-colors">
             <span className="material-symbols-outlined text-[17px]">arrow_outward</span>
           </button>
         )}
@@ -157,7 +157,7 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
       {/* The one-sentence answer + place picker */}
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[19px] leading-8 font-semibold text-[#10241C]">
+          <h2 className="text-[19px] leading-8 font-semibold text-ink">
             Everyday essentials in {place} are{' '}
             <span className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-white align-middle"
               style={{ background: up ? STATUS.bad.solid : STATUS.good.solid }}>
@@ -166,39 +166,39 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
             </span>{' '}
             {up ? 'dearer' : 'cheaper'} than on {fmtDate(meta.weeks[first])}
           </h2>
-          <p className="text-[14px] text-[#55635D]">
-            A {fmtRs(BASKET_RS)} basket now costs <b className="text-[#10241C]"><CountUp value={basketNow} format={v => fmtRs(v)} /></b>
+          <p className="text-[14px] text-ink-2">
+            A {fmtRs(BASKET_RS)} basket now costs <b className="text-ink"><CountUp value={basketNow} format={v => fmtRs(v)} /></b>
             {' '}· {meta.weeks.length} weekly releases · {meta.items.length} items · {meta.cities.length} cities · {nPrices.toLocaleString('en-US')} prices
           </p>
         </div>
-        <label className="dv-controls flex flex-col gap-1 text-[11px] text-[#6B7A73] shrink-0">
+        <label className="dv-controls flex flex-col gap-1 text-[11px] text-ink-2 shrink-0">
           <span className="font-semibold uppercase tracking-wide">Show for</span>
           <select id="ov-city" value={city} onChange={e => setCity(e.target.value)}
-            className="rounded-full border border-[#DCE5E0] bg-white text-[#10241C] text-[13px] font-semibold px-3.5 py-2 min-w-[220px] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#F2A93B]">
+            className="rounded-full border border-line bg-surface text-ink text-[13px] font-semibold px-3.5 py-2 min-w-[220px]  focus:outline-none focus:ring-2 focus:ring-accent">
             {cityOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </label>
       </section>
 
       {/* KPI row */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" aria-label="Summary">
+      <section className="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4" aria-label="Summary">
         <KpiTile dark icon="monitoring" label={`Overall price level · ${place}`} tone={up ? 'bad' : 'good'} value={fmtPct(overall)}>
           <div className="mt-3 flex items-end justify-between gap-2">
-            <p className="text-[12px] text-[#B9D8CB]">
-              <b className="text-[#FFB4A9]">▲ {dearer}</b> dearer · <b className="text-[#9BE7B4]">▼ {movers.length - dearer}</b> cheaper
+            <p className="text-[12px] text-white/75">
+              <b className="text-white">▲ {dearer}</b> dearer · <b className="text-white">▼ {movers.length - dearer}</b> cheaper
             </p>
-            <Sparkline values={index} color="#F2C46B" width={90} height={30} />
+             <Sparkline values={index} color={COLOR.primary} width={90} height={30} />
           </div>
         </KpiTile>
         <KpiTile icon={weekChange > 0 ? 'arrow_upward' : weekChange < 0 ? 'arrow_downward' : 'remove'}
           label="Latest week" tone={weekChange > 0 ? 'bad' : weekChange < 0 ? 'good' : undefined} value={fmtPct(weekChange, 1)} delay={0.06}>
-          <p className="mt-3 text-[12px] text-[#6B7A73]">{pair ? `${fmtDate(meta.weeks[pair[1]])} vs ${fmtDate(meta.weeks[pair[0]])}` : ''}</p>
+          <p className="mt-3 text-[12px] text-ink-2">{pair ? `${fmtDate(meta.weeks[pair[1]])} vs ${fmtDate(meta.weeks[pair[0]])}` : ''}</p>
         </KpiTile>
         <KpiTile icon="trending_up" label="Biggest riser" tone="bad" value={`${riser.name} ${fmtPct(riser.pct, 0)}`} delay={0.12}>
-          <p className="mt-3 text-[12px] text-[#6B7A73] truncate">{fmtPkr(riser.from)} → {fmtPkr(riser.to)} {perUnit(riser.unit)}</p>
+          <p className="mt-3 text-[12px] text-ink-2 truncate">{fmtPkr(riser.from)} → {fmtPkr(riser.to)} {perUnit(riser.unit)}</p>
         </KpiTile>
         <KpiTile icon="trending_down" label="Biggest faller" tone="good" value={`${faller.name} ${fmtPct(faller.pct, 0)}`} delay={0.18}>
-          <p className="mt-3 text-[12px] text-[#6B7A73] truncate">{fmtPkr(faller.from)} → {fmtPkr(faller.to)} {perUnit(faller.unit)}</p>
+          <p className="mt-3 text-[12px] text-ink-2 truncate">{fmtPkr(faller.from)} → {fmtPkr(faller.to)} {perUnit(faller.unit)}</p>
         </KpiTile>
       </section>
 
@@ -230,11 +230,11 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
             <MiniBar key={m.sl} label={m.name} value={m.pct} max={moverMax} color={STATUS.bad.solid}
               text={`▲ ${absPct(m.pct, 0)}`} delay={i * 60} />
           ))}
-          <p className="mt-2 text-[12px] font-semibold uppercase tracking-wide text-[#6B7A73]">Got cheaper most</p>
+          <p className="mt-2 text-[12px] font-semibold uppercase tracking-wide text-ink-2">Got cheaper most</p>
           {fallers.length ? fallers.slice(0, 3).map((m, i) => (
             <MiniBar key={m.sl} label={m.name} value={m.pct} max={moverMax} color={STATUS.good.solid}
               text={`▼ ${absPct(m.pct, 0)}`} delay={(i + TOP_N) * 60} />
-          )) : <p className="text-[13px] text-[#444444]">No item got cheaper.</p>}
+          )) : <p className="text-[13px] text-ink-2">No item got cheaper.</p>}
         </GlanceCard>
       </div>
 
@@ -242,7 +242,7 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         <GlanceCard icon="location_city" title="Dearest and cheapest cities" accent={COLOR.compare}
           link="Compare cities" onClick={onOpen && (() => onOpen('cities'))}>
-          <p className="text-[12px] text-[#6B7A73]">Against the national average, {fmtDate(meta.weeks[last])}</p>
+          <p className="text-[12px] text-ink-2">Against the national average, {fmtDate(meta.weeks[last])}</p>
           {[...cityGaps.slice(0, CITY_N), ...cityGaps.slice(-CITY_N)].map((c, i) => (
             <MiniBar key={c.city} label={c.city} value={c.gap} max={cityMax}
               color={c.gap > 0 ? STATUS.bad.solid : STATUS.good.solid}
@@ -257,8 +257,8 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
             return (
               <div key={g.group} className="flex items-center gap-3">
                 <div className="flex-1 min-w-0">
-                  <p className="text-[13px] font-semibold text-[#1F2D27]">{g.group.charAt(0).toUpperCase() + g.group.slice(1)}</p>
-                  <p className="text-[12px] text-[#6B7A73]">{g.n_items} items</p>
+                  <p className="text-[13px] font-semibold text-ink">{g.group.charAt(0).toUpperCase() + g.group.slice(1)}</p>
+                  <p className="text-[12px] text-ink-2">{g.n_items} items</p>
                 </div>
                 <Sparkline values={g.index} color={color} width={90} />
                 <span className="w-16 text-right text-[14px] font-semibold tabular-nums" style={{ color }}>
@@ -275,7 +275,7 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
             <div className="flex items-center gap-4">
               <div className="relative w-24 h-24 shrink-0" aria-hidden="true">
                 <svg viewBox="0 0 36 36" className="w-24 h-24 -rotate-90">
-                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#EEF0F2" strokeWidth="3.5" />
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke={GREY.land} strokeWidth="3.5" />
                   <circle cx="18" cy="18" r="15.9" fill="none" stroke={STATUS.good.solid} strokeWidth="3.5"
                     strokeLinecap="round" pathLength={100} strokeDasharray={`${accuracy} 100`} className="ring-draw" />
                 </svg>
@@ -284,23 +284,23 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
                 </span>
               </div>
               <div>
-                <p className="text-[18px] font-semibold text-[#1F2D27]">{model.name}</p>
-                <p className="text-[13px] text-[#55635D]">
+                <p className="text-[18px] font-semibold text-ink">{model.name}</p>
+                <p className="text-[13px] text-ink-2">
                   Best of 6 models. Next-week prices are off by about <b>{model.metrics.MAPE.toFixed(1)}%</b>.
                 </p>
               </div>
             </div>
-          ) : <p className="text-[13px] text-[#444444]">Loading model results…</p>}
+          ) : <p className="text-[13px] text-ink-2">Loading model results…</p>}
           <div className="mt-auto grid grid-cols-2 gap-2">
             <div className="rounded-xl p-3" style={{ background: STATUS.warn.bg }}>
               <p className="text-[11px] uppercase tracking-wide font-semibold" style={{ color: STATUS.warn.fg }}>Jumps most</p>
-              <p className="text-[14px] font-semibold text-[#1F2D27] truncate">{jumpyName}</p>
-              <p className="text-[12px] text-[#55635D]">±{jumpy.mean_abs_weekly_pct.toFixed(1)}% a week</p>
+              <p className="text-[14px] font-semibold text-ink truncate">{jumpyName}</p>
+              <p className="text-[12px] text-ink-2">±{jumpy.mean_abs_weekly_pct.toFixed(1)}% a week</p>
             </div>
             <div className="rounded-xl p-3" style={{ background: STATUS.bad.bg }}>
               <p className="text-[11px] uppercase tracking-wide font-semibold" style={{ color: STATUS.bad.fg }}>Biggest city gap</p>
-              <p className="text-[14px] font-semibold text-[#1F2D27] truncate">{gapName}</p>
-              <p className="text-[12px] text-[#55635D]">{(gap.dearest_price / gap.cheapest_price).toFixed(1)}× in {gap.dearest_city}</p>
+              <p className="text-[14px] font-semibold text-ink truncate">{gapName}</p>
+              <p className="text-[12px] text-ink-2">{(gap.dearest_price / gap.cheapest_price).toFixed(1)}× in {gap.dearest_city}</p>
             </div>
           </div>
         </GlanceCard>
@@ -310,12 +310,12 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
       {onOpen && (
         <button onClick={() => onOpen('my-bill')}
           className="group rounded-2xl kpi-dark text-white p-5 flex items-center gap-4 text-left">
-          <span className="w-11 h-11 rounded-full bg-[#F2C46B] text-[#0B3D2E] flex items-center justify-center shrink-0">
+          <span className="w-11 h-11 rounded-full bg-accent-soft text-ink flex items-center justify-center shrink-0">
             <span className="material-symbols-outlined text-[24px]">calculate</span>
           </span>
           <span className="flex-1">
             <span className="block text-[16px] font-semibold">How much more does your own monthly shopping cost?</span>
-            <span className="block text-[13px] text-[#B9D8CB]">Enter what you buy and see the difference in rupees.</span>
+            <span className="block text-[13px] text-white/75">Enter what you buy and see the difference in rupees.</span>
           </span>
           <span className="material-symbols-outlined text-[26px] transition-transform group-hover:translate-x-1">arrow_forward</span>
         </button>

@@ -16,7 +16,7 @@ import MyBillPanel from './panels/MyBillPanel'
 import { useDvData, useNewRelease } from './dv/loadDv'
 import { NewReleaseToast } from './dv/NewReleaseToast'
 import { Sparkline } from './dv/hero'
-import { STATUS, StatusKey, fmtDate, fmtDateTick, toMs } from './dv/chartStyle'
+import { COLOR, STATUS, StatusKey, fmtDate, fmtDateTick, toMs } from './dv/chartStyle'
 import { ThemeChoice, applyTheme, loadTheme, saveTheme } from './dv/theme'
 
 const NAV_ITEMS: NavItem[] = [
@@ -44,7 +44,7 @@ function ColourGuide() {
     { status: 'good', text: 'Down', title: 'Price went down, or good' },
   ]
   return (
-    <div className="hidden lg:flex items-center gap-3 text-[12px] text-[#55635D]" aria-label="Colour guide">
+    <div className="hidden xl:flex items-center gap-3 text-[13px] text-ink-2" aria-label="Colour guide">
       {items.map(i => (
         <span key={i.status} className="inline-flex items-center gap-1.5" title={i.title}>
           <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: STATUS[i.status].solid }} />
@@ -55,24 +55,26 @@ function ColourGuide() {
   )
 }
 
-/** Light/dark and colour-blind switches for the header. */
+/** Light/dark and colour-blind switches: pill chips, pressed = on (style guide 6). */
 function ThemeControls({ theme, onChange }: { theme: ThemeChoice; onChange: (t: ThemeChoice) => void }) {
-  const btn = 'inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-[12px] font-semibold border transition-colors'
   return (
     <div className="flex items-center gap-2" role="group" aria-label="Display settings">
-      <button type="button" className={`${btn} theme-btn`} onClick={() => onChange({ ...theme, dark: !theme.dark })}
-        aria-pressed={theme.dark} title={theme.dark ? 'Switch to light mode' : 'Switch to dark mode'}>
-        <span className="material-symbols-outlined text-[18px]">{theme.dark ? 'light_mode' : 'dark_mode'}</span>
-        <span className="hidden xl:inline">{theme.dark ? 'Light' : 'Dark'}</span>
+      <button type="button" className="chip !h-10 text-[14px]" onClick={() => onChange({ ...theme, dark: !theme.dark })}
+        aria-pressed={theme.dark} aria-label="Dark mode" title={theme.dark ? 'Switch to light mode' : 'Switch to dark mode'}>
+        <span className="material-symbols-outlined text-[20px]">{theme.dark ? 'dark_mode' : 'light_mode'}</span>
+        <span className="hidden lg:inline">{theme.dark ? 'Dark' : 'Light'}</span>
       </button>
-      <button type="button" className={`${btn} theme-btn ${theme.cb ? 'theme-btn-on' : ''}`} onClick={() => onChange({ ...theme, cb: !theme.cb })}
-        aria-pressed={theme.cb} title="Colour-blind safe colours: blue = cheaper, orange = dearer">
-        <span className="material-symbols-outlined text-[18px]">visibility</span>
-        <span className="hidden xl:inline">Colour-blind safe</span>
+      <button type="button" className="chip !h-10 text-[14px]" onClick={() => onChange({ ...theme, cb: !theme.cb })}
+        aria-pressed={theme.cb} aria-label="Colour-blind safe" title="Colour-blind safe colours: bluish green = cheaper, vermillion = dearer">
+        <span className="material-symbols-outlined text-[20px]">visibility</span>
+        <span className="hidden lg:inline">Colour-blind safe</span>
       </button>
     </div>
   )
 }
+
+/** Pages in the phone tab bar; the rest open from "More". */
+const TAB_BAR: PanelId[] = ['overview', 'my-bill', 'items', 'cities']
 
 const NO_CACHE: RequestInit = { cache: 'no-cache' }
 const DAY_MS = 86_400_000
@@ -107,7 +109,7 @@ export default function App() {
   }
   const themeKey = `${theme.dark ? 'd' : 'l'}${theme.cb ? 'c' : ''}`
   const { data: dv, error: dvError } = useDvData()
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
   // Desktop: the sidebar rests as an icon rail and slides open while the cursor is on it,
   // closing a few seconds after it leaves. Pinned = always open (remembered).
   const [pinned, setPinned] = useState(() => localStorage.getItem(SIDEBAR_KEY) === '1')
@@ -159,52 +161,46 @@ export default function App() {
   useScrollReveal(activePanel)
   const newRelease = useNewRelease(dv ? dv.meta.weeks[dv.meta.weeks.length - 1] : null)
 
-  return (
-    <div key={themeKey} className="flex min-h-screen bg-[#F3F6F4] text-on-surface font-sans">
-      {/* Mobile overlay */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-black/40 md:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
+  const lastIso = dv ? dv.meta.weeks[dv.meta.weeks.length - 1] : null
+  const go = (id: PanelId) => { setActivePanel(id); setMoreOpen(false); window.scrollTo({ top: 0 }) }
 
-      {/* Sidebar */}
+  return (
+    <div key={themeKey} className="flex min-h-screen bg-bg text-ink font-sans">
+      {/* Sidebar (desktop): surface panel, 44px pill items, blue active pill (style guide 9.2) */}
       <aside
         onMouseEnter={rail ? peekOpen : undefined}
         onMouseLeave={rail ? peekClose : undefined}
         onFocus={rail ? () => { clearTimers(); setPeek(true) } : undefined}
         onBlur={rail ? e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) peekClose() } : undefined}
-        className={`fixed left-0 top-0 h-screen z-40 flex flex-col py-4 side-bg text-white
-          transition-[width,padding,transform,box-shadow] duration-300 ease-out
-          ${mini ? 'w-[76px] px-2' : 'w-[280px] px-4'} ${rail && !mini ? 'shadow-2xl' : ''}
-          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+        className={`hidden md:flex fixed left-0 top-0 h-screen z-40 flex-col py-5 side-bg text-ink
+          transition-[width,padding] duration-300 ease-out
+          ${mini ? 'w-[76px] px-3' : 'w-[260px] px-4'} ${rail && !mini ? 'border-r border-line' : ''}`}
       >
-        {/* Collapse / expand (desktop) */}
+        {/* Keep open / auto-hide */}
         <button
           type="button"
           onClick={togglePin}
           aria-label={pinned ? 'Auto-hide sidebar' : 'Keep sidebar open'}
           title={pinned ? 'Auto-hide sidebar (opens when the cursor is on it)' : 'Keep sidebar open'}
           aria-pressed={pinned}
-          className="hidden md:flex absolute -right-3.5 top-[30px] z-10 w-7 h-7 rounded-full items-center justify-center
-            bg-[#F6C063] text-[#0B3D2E] shadow-lg ring-2 ring-[#06261C] hover:scale-110 transition-transform"
+          className="absolute -right-4 top-[26px] z-10 w-8 h-8 rounded-full flex items-center justify-center
+            bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink transition-colors"
         >
           <span className="material-symbols-outlined text-[18px]">{pinned ? 'chevron_left' : mini ? 'chevron_right' : 'push_pin'}</span>
         </button>
-        {/* Logo */}
-        <div className={`flex items-center gap-3 mb-5 ${mini ? 'justify-center' : 'px-2'}`}>
-          <div className="relative w-11 h-11 rounded-xl bg-gradient-to-br from-[#F6C063] to-[#E8772E] flex items-center justify-center shadow-lg ring-2 ring-white/10">
-            <span className="material-symbols-outlined text-[#0B3D2E] text-[24px] icon-fill">monitoring</span>
-            <span className="pulse-dot absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#9BE7B4] border-2 border-[#0B3D2E]" aria-hidden />
+
+        {/* Logo: 40px round mark + product name */}
+        <div className={`flex items-center gap-3 mb-6 ${mini ? 'justify-center' : 'px-1'}`}>
+          <div className="w-10 h-10 shrink-0 rounded-full bg-accent text-on-accent flex items-center justify-center">
+            <span className="material-symbols-outlined text-[22px] icon-fill">monitoring</span>
           </div>
           <div className={`min-w-0 ${mini ? 'hidden' : ''}`}>
-            <h1 className="text-headline-sm font-bold text-white leading-tight">Price Pulse <span className="text-[#F2C46B]">Pakistan</span></h1>
-            <p className="text-[12px] text-[#B9D8CB]">PBS weekly SPI, made readable</p>
+            <h1 className="text-[18px] font-bold leading-[1.1] tracking-[-0.01em]">Price Pulse Pakistan</h1>
+            <p className="text-[12px] text-ink-2 mt-0.5">PBS weekly SPI, made readable</p>
           </div>
         </div>
 
-        {/* Latest release mini card */}
+        {/* Latest release */}
         {dv && !mini && (() => {
           const nat = dv.v5.national
           const nums = nat.filter((v): v is number => v !== null)
@@ -212,105 +208,86 @@ export default function App() {
           const prev = nums[nums.length - 2]
           const sinceStart = ((last / nums[0]) - 1) * 100
           const week = ((last / prev) - 1) * 100
-          const tone = (v: number) => (v > 0 ? '#FFB4A9' : '#9BE7B4')
+          const tone = (v: number) => (v > 0 ? STATUS.bad.fg : STATUS.good.fg)
           const arrow = (v: number) => (v > 0 ? '▲' : '▼')
-          const lastIso = dv.meta.weeks[dv.meta.weeks.length - 1]
           const nextRelease = new Date(Date.parse(`${lastIso}T00:00:00Z`) + RELEASE_GAP_DAYS * DAY_MS).toISOString().slice(0, 10)
           return (
-            <div className="side-card mx-1 mb-5 rounded-xl p-3 bg-white/[0.07] border border-white/10">
+            <div className="mb-6 rounded-[20px] p-4 bg-surface-2">
               <div className="flex items-center justify-between">
-                <p className="text-[11px] uppercase tracking-wider text-[#8FC3AE] font-semibold">Latest PBS release</p>
-                <span className="text-[11px] text-[#DCEDE5]">{fmtDate(dv.meta.weeks[dv.meta.weeks.length - 1])}</span>
+                <p className="side-label whitespace-nowrap">Latest release</p>
+                <span className="text-[12px] text-ink-2 whitespace-nowrap">{fmtDate(lastIso!, false)}</span>
               </div>
-              <div className="flex items-end justify-between gap-2 mt-1.5">
+              <div className="flex items-end justify-between gap-2 mt-2">
                 <div>
-                  <p className="text-[20px] font-black leading-none" style={{ color: tone(sinceStart) }}>
+                  <p className="text-[28px] font-bold leading-none tracking-[-0.03em] num" style={{ color: tone(sinceStart) }}>
                     {arrow(sinceStart)} {Math.abs(sinceStart).toFixed(1)}%
                   </p>
-                  <p className="text-[11px] text-[#B9D8CB] mt-1">since {fmtDate(dv.meta.weeks[0])}</p>
-                  <p className="text-[11px] mt-0.5" style={{ color: tone(week) }}>
-                    {arrow(week)} {Math.abs(week).toFixed(2)}% <span className="text-[#B9D8CB]">this week</span>
+                  <p className="text-[12px] text-ink-2 mt-1.5">since {fmtDate(dv.meta.weeks[0])}</p>
+                  <p className="text-[12px] mt-0.5 num" style={{ color: tone(week) }}>
+                    {arrow(week)} {Math.abs(week).toFixed(2)}% <span className="text-ink-2">week</span>
                   </p>
                 </div>
-                <Sparkline values={nat} color="#F2C46B" width={96} height={40} />
+                <Sparkline values={nat} color={COLOR.primary} width={84} height={36} />
               </div>
-              <div className="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-white/10 text-[11px] text-[#B9D8CB]">
-                <span className="pulse-dot relative inline-block w-1.5 h-1.5 rounded-full bg-[#4ADE80]" aria-hidden />
-                <span>
-                  Auto-updates · next release ≈ <span className="text-[#DCEDE5] font-semibold">{fmtDate(nextRelease, false)}</span>
-                </span>
-              </div>
+              <p className="mt-3 pt-3 border-t border-line text-[12px] text-ink-2">
+                Updates by itself · next ≈ <span className="text-ink font-semibold">{fmtDate(nextRelease, false)}</span>
+              </p>
             </div>
           )
         })()}
 
-        {/* Nav links */}
-        <nav className="side-nav flex flex-col gap-1 flex-1 overflow-y-auto pr-1 -mr-1">
+        {/* Nav */}
+        <nav className="side-nav flex flex-col gap-1 flex-1 overflow-y-auto -mx-1 px-1">
           {SECTIONS.map(section => {
             const collapsible = section === COLLAPSIBLE_SECTION
             const items = NAV_ITEMS.filter(item => item.section === section)
             const holdsActive = items.some(item => item.id === activePanel)
             const open = !collapsible || analysisOpen
             return (
-            <div key={section} className="flex flex-col gap-1 mb-3">
-              {collapsible ? (
+            <div key={section} className="flex flex-col gap-1 mb-4">
+              {mini ? (
+                <span className="mx-3 mb-2 h-px bg-line" aria-hidden />
+              ) : (
+                <p className="side-label px-3 mb-2">{section === 'Price Pulse' ? 'Menu' : 'Analysis'}</p>
+              )}
+              {collapsible && (
                 <button
                   onClick={() => setAnalysisOpen(o => !o)}
                   aria-expanded={open}
                   aria-controls="nav-analysis"
                   title={mini ? section : undefined}
                   aria-label={mini ? section : undefined}
-                  className={`side-item group flex items-center gap-3 py-2.5 rounded-xl text-left w-full text-label-md font-semibold
-                    ${mini ? 'justify-center px-0' : 'px-3'}
-                    ${holdsActive && !open ? 'bg-white/15 text-white' : 'text-[#DCEDE5] hover:bg-white/10'}`}
+                  className={`side-item flex items-center gap-3 text-left w-full text-[15px] font-medium
+                    ${mini ? 'justify-center px-0' : 'px-3'} ${holdsActive && !open ? 'bg-accent-soft text-accent' : 'text-ink'}`}
                 >
-                  <span className="side-icon w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[18px]">insights</span>
-                  </span>
+                  <span className="material-symbols-outlined text-[20px]">insights</span>
                   {!mini && (
                     <>
-                      <span className="flex-1">{section}</span>
-                      <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-white/10 text-[#B9D8CB]">{items.length}</span>
-                      <span className={`material-symbols-outlined text-[20px] chevron ${open ? 'is-open' : ''}`}>expand_more</span>
+                      <span className="flex-1">Analysis</span>
+                      <span className="text-[12px] font-semibold px-2 h-6 inline-flex items-center rounded-full bg-surface-2 text-ink-2 num">{items.length}</span>
+                      <span className={`material-symbols-outlined text-[20px] text-ink-2 chevron ${open ? 'is-open' : ''}`}>expand_more</span>
                     </>
                   )}
                 </button>
-              ) : mini ? (
-                <span className="mx-3 mb-1 h-px bg-white/15" aria-hidden />
-              ) : (
-                <div className="flex items-center gap-2 px-3 pb-1">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8FC3AE]">{section}</p>
-                  <span className="flex-1 h-px bg-gradient-to-r from-white/20 to-transparent" />
-                </div>
               )}
               <div className={collapsible ? `nav-collapse ${open ? 'is-open' : ''}` : ''}>
-              <div id={collapsible ? 'nav-analysis' : undefined} aria-hidden={!open} className={`flex flex-col gap-1 ${collapsible ? (mini ? 'mt-1 pt-1 border-t border-white/10' : 'pl-3 border-l border-white/15 ml-7 mt-1') : ''}`}>
+              <div id={collapsible ? 'nav-analysis' : undefined} aria-hidden={!open} className={`flex flex-col gap-1 ${collapsible ? 'mt-1' : ''}`}>
           {items.map(item => {
             const isActive = item.id === activePanel
             return (
               <button
                 key={item.id}
-                onClick={() => { setActivePanel(item.id); setSidebarOpen(false) }}
+                onClick={() => go(item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 title={mini ? item.label : undefined}
                 aria-label={mini ? item.label : undefined}
-                className={`side-item group relative flex items-center gap-3 py-2 rounded-xl text-left w-full text-label-md
-                  ${mini ? 'justify-center px-0' : 'px-3'}
-                  ${isActive
-                    ? 'is-active bg-gradient-to-r from-[#F6C063] to-[#F2A93B] text-[#0B3D2E] font-bold shadow-lg'
-                    : 'text-[#DCEDE5] hover:bg-white/10 hover:text-white'
-                  }`}
+                className={`side-item flex items-center gap-3 text-left w-full text-[15px] font-medium
+                  ${mini ? 'justify-center px-0' : collapsible ? 'pl-6 pr-3' : 'px-3'} ${isActive ? 'is-active' : 'text-ink'}`}
               >
-                {isActive && !mini && <span className="absolute -left-4 top-2 bottom-2 w-1 rounded-r-full bg-[#F6C063]" aria-hidden />}
-                <span className={`side-icon w-8 h-8 shrink-0 rounded-lg flex items-center justify-center
-                  ${isActive ? 'bg-[#0B3D2E]/15' : 'bg-white/[0.06] group-hover:bg-white/15'}`}>
-                  <span className={`material-symbols-outlined text-[18px] ${isActive ? 'icon-fill' : ''}`}>
-                    {item.icon}
-                  </span>
-                </span>
+                <span className={`material-symbols-outlined text-[20px] ${isActive ? 'icon-fill' : 'text-ink-2'}`}>{item.icon}</span>
                 {!mini && <span className="flex-1">{item.label}</span>}
                 {item.id === 'my-bill' && !isActive && !mini && (
-                  <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[#F2A93B] text-[#0B3D2E]">Try</span>
+                  <span className="text-[11px] font-semibold px-2 h-6 inline-flex items-center rounded-full bg-accent-soft text-accent">Try it</span>
                 )}
                 {isActive && !mini && <span className="material-symbols-outlined text-[18px]">chevron_right</span>}
               </button>
@@ -323,66 +300,62 @@ export default function App() {
           })}
         </nav>
 
-        {/* Team footer */}
-        <div className={`mt-3 rounded-xl bg-black/20 border border-white/10 ${mini ? 'p-2' : 'p-3'}`} title={mini ? 'Ali, Ibtisam, Manaal · Air University, Islamabad' : undefined}>
-          <div className={`flex items-center gap-3 ${mini ? 'justify-center' : ''}`}>
-            <div className={`flex ${mini ? 'flex-col -space-y-2' : '-space-x-2'}`} aria-hidden>
-              {['A', 'I', 'M'].map((l, i) => (
-                <span key={l} className="w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold ring-2 ring-[#06261C]"
-                  style={{ background: ['#F2A93B', '#9BE7B4', '#8FC3F0'][i], color: '#0B3D2E' }}>{l}</span>
-              ))}
-            </div>
-            <div className={`min-w-0 ${mini ? 'hidden' : ''}`}>
-              <p className="text-[13px] text-white font-semibold truncate">Ali, Ibtisam, Manaal</p>
-              <p className="text-[11px] text-[#B9D8CB] truncate">Air University, Islamabad</p>
-            </div>
-          </div>
+        {/* Team card: filled with the accent (style guide 9.2) */}
+        <div className={`mt-3 rounded-[20px] bg-accent text-on-accent ${mini ? 'p-2 flex justify-center' : 'p-4'}`}
+          title={mini ? 'Ali Asghar, Ibtisam Imtiaz, Manaal Jawwad · Air University, Islamabad' : undefined}>
+          {mini ? (
+            <span className="material-symbols-outlined text-[22px]">groups</span>
+          ) : (
+            <>
+              <p className="text-[12px] opacity-75">Air University, Islamabad</p>
+              <p className="text-[16px] font-bold leading-tight mt-1">Ali, Ibtisam, Manaal</p>
+              <p className="text-[13px] opacity-75 mt-0.5">Data visualization project</p>
+            </>
+          )}
         </div>
       </aside>
 
-      {/* Main area */}
-      <div className={`flex-1 min-w-0 ml-0 ${rail ? 'md:ml-[76px]' : 'md:ml-[280px]'} transition-[margin] duration-300 ease-out flex flex-col min-h-screen`}>
-        {/* Top nav */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 h-[76px] px-6 md:px-8
-          bg-[#F3F6F4]/90 backdrop-blur">
+      {/* Main column */}
+      <div className={`flex-1 min-w-0 ml-0 ${rail ? 'md:ml-[76px]' : 'md:ml-[260px]'} transition-[margin] duration-300 ease-out flex flex-col min-h-screen pb-[76px] md:pb-0`}>
+        {/* Top bar: 72px, one line under it (style guide 9.3) */}
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 h-[72px] px-4 md:px-6 bg-bg border-b border-line">
           <div className="flex items-center gap-3 min-w-0">
-            <button
-              className="md:hidden p-2 text-on-surface-variant"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open menu"
-            >
-              <span className="material-symbols-outlined">menu</span>
-            </button>
-            <div key={activePanel} className="header-swap min-w-0">
-              <h1 className="text-[24px] leading-8 font-bold text-[#10241C] truncate">{activeNav.label}</h1>
-              <p className="text-[13px] text-[#6B7A73] truncate">{activeNav.desc}</p>
+            <div className="md:hidden w-10 h-10 shrink-0 rounded-full bg-accent text-on-accent flex items-center justify-center" aria-hidden>
+              <span className="material-symbols-outlined text-[22px] icon-fill">monitoring</span>
             </div>
+            <span className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-surface-2 text-[14px] font-semibold text-ink min-w-0">
+              <span className="material-symbols-outlined text-[20px] text-ink-2">event_available</span>
+              <span className="truncate">
+                {dv
+                  ? <><span className="num">{dv.meta.weeks.length}</span> releases<span className="hidden sm:inline"> · {fmtDateTick(toMs(dv.meta.weeks[0]))} – {fmtDateTick(toMs(lastIso!))}</span></>
+                  : 'PBS SPI'}
+              </span>
+            </span>
           </div>
           <div className="flex items-center gap-4 shrink-0">
             <ColourGuide key={themeKey} />
             <ThemeControls theme={theme} onChange={setTheme} />
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0B3D2E] bg-white px-3 py-2 rounded-full shadow-sm">
-              <span className="material-symbols-outlined text-[16px] text-[#13795A]">event_available</span>
-              {dv
-                ? `${dv.meta.weeks.length} releases · ${fmtDateTick(toMs(dv.meta.weeks[0]))} – ${fmtDateTick(toMs(dv.meta.weeks[dv.meta.weeks.length - 1]))}`
-                : 'PBS SPI'}
-            </span>
           </div>
         </header>
 
-        {/* Panel content */}
-        <main className="flex-1 min-w-0 px-6 md:px-8 pt-2 pb-8 max-w-[1440px] mx-auto w-full">
+        {/* Page content */}
+        <main className="flex-1 min-w-0 px-4 md:px-6 pt-6 pb-8 max-w-[1440px] mx-auto w-full">
+          {/* Page header (style guide 9.4) */}
+          <div key={activePanel} className="header-swap mb-6">
+            <h2 className="text-[28px] md:text-[40px] font-bold leading-[1.05] tracking-[-0.03em]">{activeNav.label}</h2>
+            <p className="text-[14px] text-ink-2 mt-2">{activeNav.desc}</p>
+          </div>
           <div key={`${activePanel}-${themeKey}`} className="page-enter">
 
           {DV_PANELS.includes(activePanel) && !dv && (
-            <p className="text-body-md text-on-surface-variant">
-              {dvError ? `Chart data could not be loaded: ${dvError}` : 'Loading chart data…'}
+            <p className="text-[15px] text-ink-2">
+              {dvError ? 'The chart data could not be loaded. Please reload the page.' : 'Loading chart data…'}
             </p>
           )}
           {dv && activePanel === 'overview' && (
             <OverviewPanel
               dv={dv}
-              onOpen={setActivePanel}
+              onOpen={go}
               model={data.edaSummary && data.modelComparison
                 ? { name: data.edaSummary.winner, metrics: (data.modelComparison as unknown as Record<string, ModelMetrics>)[data.edaSummary.winner] }
                 : null}
@@ -403,6 +376,63 @@ export default function App() {
           <DataFooter dv={dv} />
         </main>
         {newRelease && <NewReleaseToast date={newRelease} />}
+      </div>
+
+      {/* Phone: bottom tab bar with the 4 main pages + More (style guide 9.2) */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 h-[68px] bg-surface border-t border-line flex items-stretch justify-around px-1" aria-label="Pages">
+        {TAB_BAR.map(id => {
+          const item = NAV_ITEMS.find(n => n.id === id)!
+          const on = id === activePanel
+          return (
+            <button key={id} onClick={() => go(id)} aria-current={on ? 'page' : undefined}
+              className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${on ? 'text-accent' : 'text-ink-2'}`}>
+              <span className={`material-symbols-outlined text-[22px] ${on ? 'icon-fill' : ''}`}>{item.icon}</span>
+              {item.label.replace('My monthly bill', 'My bill')}
+            </button>
+          )
+        })}
+        <button onClick={() => setMoreOpen(true)} aria-haspopup="dialog"
+          className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${TAB_BAR.includes(activePanel) ? 'text-ink-2' : 'text-accent'}`}>
+          <span className="material-symbols-outlined text-[22px]">more_horiz</span>
+          More
+        </button>
+      </nav>
+      {moreOpen && (
+        <MoreDialog current={activePanel} onPick={go} onClose={() => setMoreOpen(false)} />
+      )}
+    </div>
+  )
+}
+
+/** "More" pages on a phone: a pop-up on a blurred page (style guide 7). */
+function MoreDialog({ current, onPick, onClose }: { current: PanelId; onPick: (id: PanelId) => void; onClose: () => void }) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null
+    boxRef.current?.querySelector<HTMLElement>('button')?.focus()
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('keydown', onKey); prev?.focus() }
+  }, [onClose])
+  return (
+    <div className="scrim" onClick={onClose}>
+      <div ref={boxRef} role="dialog" aria-modal="true" aria-labelledby="more-title" className="dialog w-[min(420px,calc(100vw-32px))]"
+        onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-3.5">
+          <h2 id="more-title" className="text-[18px] font-semibold">More pages</h2>
+          <button onClick={onClose} aria-label="Close" className="w-8 h-8 rounded-full bg-surface-2 flex items-center justify-center">
+            <span className="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+        {NAV_ITEMS.filter(n => !TAB_BAR.includes(n.id)).map(n => (
+          <button key={n.id} onClick={() => onPick(n.id)} aria-current={n.id === current ? 'page' : undefined}
+            className={`w-full h-12 px-4 rounded-[13px] flex items-center gap-2.5 text-[15px] font-medium mt-1.5 first-of-type:mt-0
+              ${n.id === current ? 'bg-accent text-on-accent' : 'bg-surface-2 hover:bg-surface-3'}`}>
+            <span className="material-symbols-outlined text-[20px]">{n.icon}</span>
+            {n.label}
+            <span className={`ml-auto text-[13px] ${n.id === current ? 'opacity-75' : 'text-ink-2'}`}>{n.section === 'Analysis' ? 'Model analysis' : ''}</span>
+          </button>
+        ))}
       </div>
     </div>
   )

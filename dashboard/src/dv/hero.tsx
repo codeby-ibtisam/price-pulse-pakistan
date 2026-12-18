@@ -26,8 +26,9 @@ export function useCountUp(target: number, ms = COUNT_MS): number {
   return v
 }
 
+/** Shows the final number at once: the style guide never animates numbers counting up. */
 export function CountUp({ value, format }: { value: number; format: (v: number) => string }) {
-  return <>{format(useCountUp(value))}</>
+  return <>{format(value)}</>
 }
 
 /** Tiny line chart without axes; nulls break the line. Drawn with a short "draw" animation. */
@@ -59,8 +60,8 @@ export function DeltaPill({ value, digits = 1, suffix = '%', invert = false }: {
   const up = value > 0
   const bad = invert ? !up : up
   return (
-    <span className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 whitespace-nowrap text-white align-middle"
-      style={{ background: bad ? STATUS.bad.solid : STATUS.good.solid }}>
+    <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 whitespace-nowrap align-middle"
+      style={{ background: bad ? STATUS.bad.bg : STATUS.good.bg, color: bad ? STATUS.bad.fg : STATUS.good.fg }}>
       <span className="material-symbols-outlined text-[0.9em]">{up ? 'trending_up' : 'trending_down'}</span>
       <CountUp value={Math.abs(value)} format={v => `${v.toFixed(digits)}${suffix}`} />
     </span>
@@ -77,10 +78,6 @@ export interface HeroFact {
   tone?: 'bad' | 'good' | 'warn'
 }
 
-/** Lighter tone colours for text on the dark green highlight card. */
-/** Tone colours on the dark green tile: light tints of the current palette (so colour-blind mode applies too). */
-const toneOnDark = (tone: StatusKey) => mixHex(STATUS[tone].solid, '#FFFFFF', 0.55)
-
 /**
  * One KPI card: label, round icon, big value and an optional footer.
  * `dark` gives the single dark-green highlight card of a row.
@@ -94,21 +91,20 @@ export function KpiTile({ icon, label, value, tone, dark = false, delay = 0, chi
   delay?: number
   children?: ReactNode
 }) {
-  const valueColor = tone ? (dark ? toneOnDark(tone) : STATUS[tone].fg) : dark ? '#FFFFFF' : GREY.ink
+  // On the one filled (accent) card every text is white; the ▲/▼ in the value carries the direction
+  const valueColor = dark ? undefined : tone ? STATUS[tone].fg : GREY.ink
   const long = typeof value === 'string' && value.length > 14
   return (
     <div style={{ animationDelay: `${delay}s` }}
-      className={`hero-fact kpi-card rounded-2xl p-4 flex flex-col min-w-0 ${dark ? 'kpi-dark text-white' : 'bg-white'}`}>
+      className={`hero-fact kpi-card !rounded-[26px] pt-[18px] pr-[18px] pb-5 pl-5 flex flex-col min-w-0 ${dark ? 'kpi-dark text-on-accent' : 'bg-surface'}`}>
       <div className="flex items-start justify-between gap-2">
-        <p className={`text-[13px] leading-5 font-medium line-clamp-2 ${dark ? 'text-[#B9D8CB]' : 'text-[#6B7A73]'}`}>{label}</p>
-        <span className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-          style={dark
-            ? { background: 'rgba(255,255,255,.12)', color: '#F2C46B' }
-            : { background: tone ? STATUS[tone].bg : GREY.land, color: tone ? STATUS[tone].fg : COLOR.primary }}>
-          <span className="material-symbols-outlined text-[19px]">{icon}</span>
+        <p className={`text-[13px] leading-[1.3] font-medium line-clamp-2 ${dark ? 'text-white/75' : 'text-ink-2'}`}>{label}</p>
+        <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${dark ? 'bg-white/15 text-on-accent' : ''}`}
+          style={dark ? undefined : { background: tone ? STATUS[tone].bg : GREY.land, color: tone ? STATUS[tone].fg : COLOR.primary }}>
+          <span className="material-symbols-outlined text-[20px]">{icon}</span>
         </span>
       </div>
-      <p className={`mt-1 font-bold tabular-nums line-clamp-2 break-words ${long ? 'text-[20px] leading-7' : 'text-[26px] leading-8'}`}
+      <p className={`mt-2 font-bold num tracking-[-0.03em] line-clamp-2 break-words ${long ? 'text-[17px] md:text-[24px] leading-[1.15]' : 'text-[28px] md:text-[36px] leading-none'}`}
         style={{ color: valueColor }}>
         {value}
       </p>
@@ -133,9 +129,9 @@ export function PageHero({ title, subtitle, facts = [], right }: {
     <section className="flex flex-col gap-4">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
         <div className="min-w-0 max-w-[900px]">
-          <h2 className="text-[19px] leading-8 font-semibold text-[#10241C]">{title}</h2>
+          <h2 className="text-[20px] leading-[1.25] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
           {subtitle && (
-            <p className="mt-0.5 text-[14px] leading-6 text-[#55635D] line-clamp-2 [&_.text-white]:text-[color:var(--ink)]">{subtitle}</p>
+            <p className="mt-0.5 text-[14px] leading-6 text-ink-2 line-clamp-2 [&_.text-white]:text-[color:var(--ink)]">{subtitle}</p>
           )}
         </div>
         {right && <div className="dv-controls flex flex-wrap items-end gap-3 max-w-full min-w-0">{right}</div>}

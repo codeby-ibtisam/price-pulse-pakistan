@@ -25,19 +25,19 @@ export function NewReleaseToast({ date }: { date: string }) {
   return (
     <div
       role="status"
-      className="fixed bottom-5 right-5 z-50 max-w-[340px] rounded-xl bg-[#0B3D2E] text-white shadow-2xl border border-white/10 p-4 side-card"
+      className="fixed bottom-[84px] md:bottom-5 right-5 z-50 max-w-[340px] rounded-[22px] bg-accent text-on-accent p-4 page-enter"
     >
       <div className="flex items-start gap-3">
-        <span className="material-symbols-outlined text-[#F2C46B]" aria-hidden>update</span>
+        <span className="material-symbols-outlined text-white" aria-hidden>update</span>
         <div className="flex-1">
           <p className="text-[14px] font-bold">New PBS release added: {fmtDate(date)}</p>
-          <p className="text-[12px] text-[#B9D8CB] mt-0.5">
+          <p className="text-[12px] text-white/75 mt-0.5">
             Loading the new week in {Math.max(left, 0)} s…
           </p>
         </div>
         <button
           onClick={() => window.location.reload()}
-          className="text-[12px] font-semibold rounded-md px-2.5 py-1 bg-[#F2C46B] text-[#0B3D2E] hover:brightness-105"
+          className="text-[13px] font-semibold rounded-full px-3 h-8 bg-white text-accent hover:opacity-90"
         >
           Load now
         </button>

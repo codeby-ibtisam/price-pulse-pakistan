@@ -3,7 +3,7 @@ import { Bullets, Dumbbell, Ecdf, ShareArea } from '../dv/AnalysisCharts'
 import { DashboardData } from '../types'
 import DataTable, { TableButton } from '../dv/DataTable'
 import { PageHero } from '../dv/hero'
-import { STATUS, StatusKey, WORD, cap } from '../dv/chartStyle'
+import { MODEL_COLORS, STATUS, StatusKey, WORD, cap } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
 
@@ -18,14 +18,6 @@ const RES_KEY: Record<ModelKey, string> = {
   'Prophet': 'prophet_residual',
 }
 
-const MODEL_COLORS: Record<ModelKey, string> = {
-  'Random Forest': '#7B5CC4',
-  'XGBoost': '#0F9D8A',
-  'Ridge': '#E8772E',
-  'Lasso': '#0B5D44',
-  'SARIMAX': '#2F6DB5',
-  'Prophet': '#C2417A',
-}
 
 /** Test MAE / train MAE: how much worse a model does on weeks it has not seen. */
 // Same bands as the notebook (Phase 10a): <1.2 none, <1.6 low, <2 mild, else high.
@@ -151,15 +143,15 @@ export default function ErrorAnalysisPanel({ data }: Props) {
     <div className="flex flex-col gap-5">
       <PageHero
         eyebrow={`Error analysis · ${residuals.length} test forecasts · 51 items × ${nWeeks} weeks`}
-        title={<><span className="text-[#9A6200]">{sharePct}%</span> of {selectedModel}'s forecasts land within ±{CLOSE_PCT}% of the real price</>}
+        title={<><span className="text-warn">{sharePct}%</span> of {selectedModel}'s forecasts land within ±{CLOSE_PCT}% of the real price</>}
         subtitle={hardItems.length >= 2
           ? <>The big misses come from items whose prices jump suddenly: <b className="text-white">{hardItems[0].item}</b> and <b className="text-white">{hardItems[1].item}</b>. Pick another model to compare.</>
           : 'Pick another model to compare.'}
         right={
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-semibold uppercase tracking-wide text-[#6B7A73]">Model</span>
+            <span className="text-[12px] font-semibold uppercase tracking-wide text-ink-2">Model</span>
             <select value={selectedModel} onChange={e => setSelectedModel(e.target.value as ModelKey)}
-              className="rounded-lg px-3 py-2 text-[14px] min-w-[200px] focus:outline-none focus:ring-2 focus:ring-[#F2A93B]">
+              className="rounded-lg px-3 py-2 text-[14px] min-w-[200px] focus:outline-none focus:ring-2 focus:ring-accent">
               {ALL_MODELS.map(m => <option key={m}>{m}</option>)}
             </select>
           </label>
@@ -228,7 +220,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
             </h3>
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <h4 className="text-label-md text-primary font-semibold border-b border-outline-variant pb-1 mb-2">
+                <h4 className="text-label-md text-ink font-semibold border-b border-outline-variant pb-1 mb-2">
                   High Bias (Underfitting)
                 </h4>
                 <p className="text-body-sm text-on-surface-variant leading-relaxed">
@@ -253,13 +245,13 @@ export default function ErrorAnalysisPanel({ data }: Props) {
       {/* Residual scatter + histogram */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
         <div className="md:col-span-8 glass-card p-5 flex flex-col">
-          <h3 className="text-[16px] font-semibold text-[#10241C]">
+          <h3 className="text-[16px] font-semibold text-ink">
             Every test week, most of {selectedModel}'s {weekBands[0]?.n ?? 51} forecasts are good ({WORD.good})
           </h3>
-          <p className="text-[13px] text-[#6B7A73] mt-0.5 mb-3">
+          <p className="text-[13px] text-ink-2 mt-0.5 mb-3">
             Share of item forecasts in each test week that were good, fair or poor (how far off, % of the real price); the layers always add up to 100%
           </p>
-          <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-[#55635D] mb-2">
+          <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-ink-2 mb-2">
             <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: STATUS.good.solid }} />Good: off by ≤ {CLOSE_PCT}%</span>
             <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: STATUS.warn.solid }} />Fair: {CLOSE_PCT}–{WARN_PCT}%</span>
             <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: STATUS.bad.solid }} />Poor: more than {WARN_PCT}%</span>
@@ -272,7 +264,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           ) : (
           <ShareArea weeks={weekBands} />
           )}
-          <p className="text-[12px] text-[#6B7A73] mt-2">
+          <p className="text-[12px] text-ink-2 mt-2">
             The {WORD.good} part stays large in every week, so the forecasts do not get worse over time.
             {worstWeek && ` Weakest week: ${worstWeek.week} (${worstWeek.good} of ${worstWeek.n} good).`} Source: PBS weekly SPI, our models.
           </p>

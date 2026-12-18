@@ -110,7 +110,7 @@ export default function CityMap({ cities }: { cities: MapCity[] }) {
               {'callout' in c.place ? (
                 <>
                   <polyline points={`${c.x + DOT_R},${c.y} ${CALLOUT_X - 8},${c.place.callout} ${CALLOUT_X - 4},${c.place.callout}`}
-                    fill="none" stroke="#9FB0A7" strokeWidth={1} />
+                    fill="none" stroke={GREY.landStroke} strokeWidth={1} />
                   <text x={CALLOUT_X} y={c.place.callout} dy={6} fontSize={FONT_SIZE}>{label}</text>
                 </>
               ) : (
@@ -124,7 +124,7 @@ export default function CityMap({ cities }: { cities: MapCity[] }) {
           )
         })}
       </svg>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#45464D] mt-1">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-2 mt-1">
         <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full" style={{ background: STATUS.bad.fg }} />▲ dearer than national</span>
         <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full" style={{ background: STATUS.good.fg }} />▼ cheaper than national</span>
         <span>Stronger colour = bigger gap</span>

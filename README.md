@@ -32,6 +32,7 @@ questions: what got more expensive, where, and when.
 | [`docs/DV_PROPOSAL.md`](docs/DV_PROPOSAL.md) | Full project proposal |
 | [`docs/DV_PLAN.md`](docs/DV_PLAN.md) | The 8 planned visualizations, dashboard pages and task list |
 | [`docs/DV_DESIGN_GUIDE.md`](docs/DV_DESIGN_GUIDE.md) | Black-and-white chart rules |
+| [`docs/DV_STYLE_GUIDE.md`](docs/DV_STYLE_GUIDE.md) | Font, colour tokens, cards and layout of the dashboard |
 | [`docs/DV_REPORT.md`](docs/DV_REPORT.md) | Project report draft: the 8 charts with written observations |
 | [`docs/BW_CHECK.md`](docs/BW_CHECK.md) | Black-and-white check of every chart |
 | [`docs/USER_TEST.md`](docs/USER_TEST.md) | User test sheet (3 participants) |

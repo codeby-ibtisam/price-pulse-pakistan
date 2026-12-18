@@ -81,7 +81,7 @@ export default function TileHeatmap({ rows: rawRows, weeks: rawWeeks }: { rows: 
   const hv = hover && rows[hover.r].values[hover.w]
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mb-3 text-[13px] text-[#33413B]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mb-3 text-[13px] text-ink">
         {CLASSES.map(c => (
           <span key={c.key} className="inline-flex items-center gap-1.5" title={c.range}>
             <span className="w-3.5 h-3.5 rounded-[4px]" style={{ background: HEAT5[c.i] }} />{c.label}
@@ -95,17 +95,17 @@ export default function TileHeatmap({ rows: rawRows, weeks: rawWeeks }: { rows: 
         <svg width={svgW} height={gridH + AXIS_H} role="img" aria-label="Each city's price level against the national average, every release">
           <defs>
             <pattern id="tile-hatch" width={5} height={5} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line x1={0} y1={0} x2={0} y2={5} stroke="#FFFFFF" strokeWidth={2.2} strokeOpacity={0.9} />
+              <line x1={0} y1={0} x2={0} y2={5} stroke={GREY.white} strokeWidth={2.2} strokeOpacity={0.9} />
             </pattern>
           </defs>
           {rows.map((r, ri) => (
             <g key={r.name}>
               {(ri === 0 || rows[ri - 1].group !== r.group) && (
-                <text x={0} y={ys[ri] + ROW_H / 2 + 4} fontSize={11} fontWeight={600} fill="#8A9A93" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <text x={0} y={ys[ri] + ROW_H / 2 + 4} fontSize={11} fontWeight={600} fill={GREY.secondaryText} style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   {r.group === 'Khyber Pakhtunkhwa' ? 'KP' : r.group}
                 </text>
               )}
-              <text x={LABEL_W - 10} y={ys[ri] + ROW_H / 2 + 5} fontSize={14} fontWeight={600} textAnchor="end" fill="#10241C">{r.name}</text>
+              <text x={LABEL_W - 10} y={ys[ri] + ROW_H / 2 + 5} fontSize={14} fontWeight={600} textAnchor="end" fill={GREY.ink}>{r.name}</text>
               {r.values.map((v, wi) => {
                 const x = LABEL_W + wi * step
                 const on = hover?.r === ri && hover?.w === wi
@@ -127,17 +127,17 @@ export default function TileHeatmap({ rows: rawRows, weeks: rawWeeks }: { rows: 
           ))}
           {monthTicks.map((t, k) => (everyOther && k % 2 === 1 ? null : (
             <g key={t.i}>
-              <text x={LABEL_W + t.i * step} y={gridH + 18} fontSize={12} fill="#33413B">{MONTHS[t.m]}</text>
-              {(t.m === 0 || t.first) && <text x={LABEL_W + t.i * step} y={gridH + 33} fontSize={12} fontWeight={600} fill="#6B7A73">{t.y}</text>}
+              <text x={LABEL_W + t.i * step} y={gridH + 18} fontSize={12} fill={GREY.ink}>{MONTHS[t.m]}</text>
+              {(t.m === 0 || t.first) && <text x={LABEL_W + t.i * step} y={gridH + 33} fontSize={12} fontWeight={600} fill={GREY.secondaryText}>{t.y}</text>}
             </g>
           )))}
         </svg>
         {hover && (
-          <div className="absolute pointer-events-none bg-white rounded-lg border border-[#D5E0DA] shadow-lg px-3 py-2 text-[12px] text-black z-10"
+          <div className="absolute pointer-events-none bg-surface-2 text-ink rounded-[13px] px-3 py-2.5 text-[13px] font-medium z-10"
             style={{ left: Math.min(Math.max(0, width - 230), LABEL_W + hover.w * step + 8), top: ys[hover.r] + ROW_H + 4 }}>
-            <div className="font-semibold">{rows[hover.r].name} · {fmtDate(weeks[hover.w])}{est[hover.w] && <span className="font-normal text-[#9A6200]"> · estimated</span>}</div>
+            <div className="font-semibold">{rows[hover.r].name} · {fmtDate(weeks[hover.w])}{est[hover.w] && <span className="font-normal text-warn"> · estimated</span>}</div>
             <div>{hv === null || hv === undefined ? 'not available' : pctText(hv)}</div>
-            {est[hover.w] && <div className="text-[11px] text-[#6B7A73]">PBS published no data; filled between the weeks before and after</div>}
+            {est[hover.w] && <div className="text-[11px] text-ink-2">PBS published no data; filled between the weeks before and after</div>}
           </div>
         )}
       </div>

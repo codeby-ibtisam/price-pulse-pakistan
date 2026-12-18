@@ -165,11 +165,11 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
 
       {/* Basket table */}
       <section className="glass-card p-6 min-w-0">
-        <h3 className="text-[18px] leading-6 font-semibold text-[#0B3D2E]">My shopping list (one month)</h3>
+        <h3 className="text-[18px] leading-6 font-semibold text-ink">My shopping list (one month)</h3>
         <div className="relative overflow-x-auto mt-3">
           <table className="w-full text-[14px] border-collapse">
             <thead>
-              <tr className="text-left text-[#0B5D44] border-b border-[#9DBFAF]">
+              <tr className="text-left text-accent border-b border-line">
                 <th className="py-2 pr-3 font-semibold">Item</th>
                 <th className="py-2 pr-3 font-semibold">Quantity</th>
                 <th className="py-2 pr-3 font-semibold">Price before</th>
@@ -184,7 +184,7 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
                 const ok = l.from !== null && l.to !== null
                 const d = ok ? l.qty * (l.to! - l.from!) : 0
                 return (
-                  <tr key={l.sl} className="border-b border-[#E3E8E5]">
+                  <tr key={l.sl} className="border-b border-line">
                     <td className="py-1 pr-3">{it.short_name}</td>
                     <td className="py-1 pr-3 whitespace-nowrap">
                       <input
@@ -195,7 +195,7 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
                         aria-label={`Quantity of ${it.short_name}`}
                         value={l.qty}
                         onChange={e => setQty(l.sl, parseFloat(e.target.value))}
-                        className="w-20 border border-[#9DBFAF] rounded-md px-2 py-1 bg-[#F7FBF9] text-black"
+                        className="w-20 border border-line rounded-md px-2 py-1 bg-surface-2 text-ink"
                       />{' '}
                       {COUNT_UNIT[it.unit.trim()] ?? it.unit}
                     </td>
@@ -207,7 +207,7 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
                     <td className="py-1">
                       <button
                         onClick={() => remove(l.sl)}
-                        className="text-[#444444] hover:text-[#9A3F0A]"
+                        className="text-ink-2 hover:text-warn"
                         title="Remove"
                         aria-label={`Remove ${it.short_name}`}
                       >
@@ -224,7 +224,7 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
           <DvSelect label="Add item" value={0} options={addOptions} onChange={sl => sl && setQty(sl, 1)} />
           <button
             onClick={() => setBasket(new Map(DEFAULT_BASKET))}
-            className="border border-[#9DBFAF] rounded-lg px-4 py-2 text-[14px] hover:border-[#0B5D44]"
+            className="border border-line rounded-lg px-4 py-2 text-[14px] hover:border-accent"
           >
             Reset to the example list
           </button>

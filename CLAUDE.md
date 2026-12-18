@@ -25,6 +25,7 @@ Group: Ali Asghar (242861), Ibtisam Imtiaz (242868), Manaal Jawwad (242849) — 
 | `docs/DV_PROPOSAL.md` | Full proposal: domain, dataset, motivation, questions, tech stack, references |
 | `docs/DV_PLAN.md` | The 8 planned visualizations, their data, dashboard pages, and status |
 | `docs/DV_DESIGN_GUIDE.md` | Black-and-white chart rules every visual must follow |
+| `docs/DV_STYLE_GUIDE.md` | Look of every screen: Google Sans Flex (ROND 100), colour tokens, radii, cards, pop-ups, dashboard layout |
 | `docs/PHASE_*.md` | Step-by-step workflow notes for the analysis phases |
 
 ## Directory Structure
@@ -65,7 +66,7 @@ project-root/
 ## DV Rules (NON-NEGOTIABLE)
 
 - Colour is an extra channel only: every chart must still read in greyscale (lightness, dashed/solid lines, labels); see `docs/DV_DESIGN_GUIDE.md`
-- Light/dark mode and a colour-blind-safe palette (vermillion/blue, Okabe-Ito) are switched in `dashboard/src/dv/theme.ts`; chart colours must come from `chartStyle` (never hard-coded), and after adding a hard-coded class colour run `python dashboard/scripts/gen_theme_css.py`
+- Look follows `docs/DV_STYLE_GUIDE.md`: Google Sans Flex, one blue accent, flat 26px cards with no border or shadow, blurred pop-ups. Colours are CSS tokens in `dashboard/src/index.css` (light `:root`, dark `html.dark`, colour-blind `html.cb` = vermillion/bluish green); chart colours come from `chartStyle` / `theme.ts`, never hard-coded. Run `python dashboard/scripts/gen_theme_css.py` after editing components: it fails if a raw colour slipped in
 - One question per chart; the chart title states the finding as a sentence
 - Honest scales: bars start at zero; time axes use real dates so missing weeks show as gaps
 - Compare items through % change or price relative to the national average, never raw rupees across units

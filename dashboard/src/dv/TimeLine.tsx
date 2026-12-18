@@ -303,15 +303,15 @@ export default function TimeLine({
 
       {hover !== null && (
         <div
-          className="absolute pointer-events-none bg-white rounded-lg border border-[#D5E0DA] shadow-lg px-3 py-2 text-[12px] text-black whitespace-nowrap"
+          className="absolute pointer-events-none bg-surface-2 text-ink rounded-[13px] px-3 py-2.5 text-[13px] font-medium whitespace-nowrap"
           style={{
             left: x(ms[hover]) > width / 2 ? x(ms[hover]) - 12 : x(ms[hover]) + 12,
             top: margin.top,
             transform: x(ms[hover]) > width / 2 ? 'translateX(-100%)' : undefined,
           }}
         >
-          <div className="font-semibold">{fmtDate(weeks[hover])}{est[hover] && <span className="font-normal text-[#9A6200]"> · estimated</span>}</div>
-          {est[hover] && <div className="text-[11px] text-[#6B7A73] mb-0.5">PBS published no data; filled between the weeks before and after</div>}
+          <div className="font-semibold">{fmtDate(weeks[hover])}{est[hover] && <span className="font-normal text-warn"> · estimated</span>}</div>
+          {est[hover] && <div className="text-[11px] text-ink-2 mb-0.5">PBS published no data; filled between the weeks before and after</div>}
           {series.map(s => (
             <div key={s.name}>
               {s.name}: {s.values[hover] === null ? 'not available' : formatValue(s.values[hover]!)}
@@ -321,7 +321,7 @@ export default function TimeLine({
       )}
 
       {notes.length > 0 && (
-        <ol className="mt-2 flex flex-col gap-1 text-[13px] text-black">
+        <ol className="mt-2 flex flex-col gap-1 text-[13px] text-ink">
           {notes.map((n, i) => (
             <li key={n.week} className="flex gap-2">
               <span className="inline-flex items-center justify-center w-5 h-5 shrink-0 rounded-full border border-black text-[12px] font-semibold">

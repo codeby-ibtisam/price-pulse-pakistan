@@ -6,7 +6,7 @@ import { Stems } from '../dv/AnalysisCharts'
 import { DashboardData } from '../types'
 import StatusPill from '../dv/StatusPill'
 import { PageHero } from '../dv/hero'
-import { StatusKey } from '../dv/chartStyle'
+import { COLOR, GREY, StatusKey, tooltipProps } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
 
@@ -44,7 +44,7 @@ function TestCard({
       </div>
       <div className="mb-3"><StatusPill status={status}>{verdict}</StatusPill></div>
       <div className="flex items-baseline gap-2 mb-3">
-        <span className="text-headline-md font-semibold data-mono text-primary">{fmtP(pValue)}</span>
+        <span className="text-headline-md font-semibold data-mono text-ink">{fmtP(pValue)}</span>
         <span className="text-label-sm text-on-surface-variant">p-value</span>
       </div>
       <p className="text-body-sm text-on-surface-variant mb-2">
@@ -220,18 +220,18 @@ export default function StatisticalTestsPanel({ data }: Props) {
           </p>
           <ResponsiveContainer width="100%" height={260}>
             <ScatterChart margin={{ top: 10, right: 16, left: 4, bottom: 22 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" />
+              <CartesianGrid vertical={false} stroke={GREY.grid} />
               <XAxis type="number" dataKey="theoretical" domain={[Math.floor(lo), Math.ceil(hi)]} ticks={qqTicks}
-                tick={{ fontSize: 12, fill: '#55635D' }}
-                label={{ value: 'Expected if normal (theoretical quantiles)', position: 'insideBottom', offset: -14, fontSize: 12, fill: '#55635D' }} />
+                tick={{ fontSize: 12, fill: GREY.secondaryText }}
+                label={{ value: 'Expected if normal (theoretical quantiles)', position: 'insideBottom', offset: -14, fontSize: 12, fill: GREY.secondaryText }} />
               <YAxis type="number" dataKey="sample" domain={[Math.floor(lo), Math.ceil(hi)]} ticks={qqTicks}
-                tick={{ fontSize: 12, fill: '#55635D' }} width={44}
-                label={{ value: 'Observed quantiles', angle: -90, position: 'insideLeft', offset: 10, fontSize: 12, fill: '#55635D', style: { textAnchor: 'middle' } }} />
-              <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
+                tick={{ fontSize: 12, fill: GREY.secondaryText }} width={44}
+                label={{ value: 'Observed quantiles', angle: -90, position: 'insideLeft', offset: 10, fontSize: 12, fill: GREY.secondaryText, style: { textAnchor: 'middle' } }} />
+              <Tooltip contentStyle={tooltipProps.contentStyle}
                 formatter={(v: number) => v.toFixed(2)} />
               <ReferenceLine segment={[{ x: Math.floor(lo), y: Math.floor(lo) }, { x: Math.ceil(hi), y: Math.ceil(hi) }]}
-                stroke="#ba1a1a" strokeDasharray="4 3" ifOverflow="hidden" />
-              <Scatter data={s.qq} fill="#13795A" fillOpacity={0.85} animationDuration={900} animationEasing="ease-out" />
+                stroke={GREY.secondaryText} strokeDasharray="4 3" ifOverflow="hidden" />
+              <Scatter data={s.qq} fill={COLOR.primary} fillOpacity={0.85} animationDuration={900} animationEasing="ease-out" />
             </ScatterChart>
           </ResponsiveContainer>
           <p className="text-label-sm text-on-surface-variant mt-2 text-center">

@@ -7,37 +7,47 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,100..1000,0..100&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
     <style>
       /* Opening splash: shown at once, before the app's JavaScript arrives; App.tsx fades it out */
+      /* Flat page with the round blue mark (docs/DV_STYLE_GUIDE.md); light or dark like the saved theme */
       #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center;
-        background: radial-gradient(60% 55% at 50% 45%, #12744F 0%, #0B4A35 55%, #062A1E 100%);
-        color: #fff; font-family: Geist, system-ui, sans-serif; transition: opacity .6s ease, transform .6s ease; }
-      #splash.splash-out { opacity: 0; transform: scale(1.04); pointer-events: none; }
-      #splash .sp-logo { width: 76px; height: 76px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
-        background: linear-gradient(135deg, #F6E3A1, #E9C66B); box-shadow: 0 12px 40px rgba(0,0,0,.35);
-        animation: sp-pop .7s cubic-bezier(.2,1.4,.4,1) both; }
-      #splash .sp-logo path, #splash .sp-logo rect { stroke-dasharray: 60; stroke-dashoffset: 60; animation: sp-draw .9s ease-out .45s forwards; }
-      #splash .sp-logo rect { animation-delay: .3s; }
-      #splash h1 { margin: 26px 0 0; font-size: 38px; font-weight: 700; letter-spacing: -.5px; animation: sp-up .7s ease-out .25s both; }
-      #splash p { margin: 14px 0 0; font-size: 15px; color: #DCEDE5; animation: sp-up .7s ease-out .45s both; }
-      #splash .sp-bar { margin-top: 22px; width: 150px; height: 3px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden;
-        animation: sp-up .7s ease-out .6s both; }
-      #splash .sp-bar span { display: block; height: 100%; width: 85%; border-radius: 3px; background: #F6E3A1;
-        transform-origin: left; animation: sp-load 1.6s cubic-bezier(.3,.7,.4,1) .7s both; transition: width .35s ease; }
+        background: #F5F5F7; color: #1D1D1F; font-family: 'Google Sans Flex', system-ui, sans-serif; font-variation-settings: 'ROND' 100;
+        transition: opacity .32s cubic-bezier(.2,.8,.2,1); }
+      html.dark #splash { background: #0B0B0D; color: #F5F5F7; }
+      #splash.splash-out { opacity: 0; pointer-events: none; }
+      #splash .sp-logo { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        background: #007AFF; animation: sp-up .4s cubic-bezier(.2,.8,.2,1) both; }
+      html.dark #splash .sp-logo { background: #0A84FF; }
+      #splash .sp-logo path, #splash .sp-logo rect { stroke-dasharray: 60; stroke-dashoffset: 60; animation: sp-draw .6s cubic-bezier(.2,.8,.2,1) .3s forwards; }
+      #splash h1 { margin: 24px 0 0; font-size: 40px; font-weight: 700; letter-spacing: -.03em; animation: sp-up .4s cubic-bezier(.2,.8,.2,1) .15s both; }
+      #splash p { margin: 10px 0 0; font-size: 15px; font-weight: 500; color: #6E6E73; animation: sp-up .4s cubic-bezier(.2,.8,.2,1) .25s both; }
+      html.dark #splash p { color: #A1A1A6; }
+      #splash .sp-bar { margin-top: 24px; width: 150px; height: 4px; border-radius: 4px; background: #E3E3E8; overflow: hidden; }
+      html.dark #splash .sp-bar { background: #3A3A3C; }
+      #splash .sp-bar span { display: block; height: 100%; width: 85%; border-radius: 4px; background: #007AFF;
+        transform-origin: left; animation: sp-load 1.6s cubic-bezier(.2,.8,.2,1) .4s both; transition: width .32s ease; }
       #splash.splash-done .sp-bar span { width: 100%; }
-      @keyframes sp-pop { from { opacity: 0; transform: scale(.6) rotate(-8deg); } to { opacity: 1; transform: none; } }
       @keyframes sp-draw { to { stroke-dashoffset: 0; } }
-      @keyframes sp-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+      @keyframes sp-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
       @keyframes sp-load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
       @media (prefers-reduced-motion: reduce) { #splash, #splash * { animation: none !important; transition: none !important; stroke-dashoffset: 0 !important; } }
     </style>
+    <script>
+      // Apply the saved theme before anything paints (no flash of the wrong theme)
+      try {
+        var t = JSON.parse(localStorage.getItem('pricepulse-theme') || 'null')
+        var dark = t ? t.dark : matchMedia('(prefers-color-scheme: dark)').matches
+        if (dark) document.documentElement.classList.add('dark')
+        if (t && t.cb) document.documentElement.classList.add('cb')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="splash" role="status" aria-label="Loading Price Pulse Pakistan">
       <div class="sp-logo">
-        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#0B3D2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 13l5-5 4 4 8-8" />
           <path d="M16 4h4v4" />
           <rect x="5" y="16" width="2" height="5" rx=".5" />

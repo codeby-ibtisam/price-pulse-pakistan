@@ -85,7 +85,7 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
       <PageHero
         eyebrow={`Big picture · ${firstWeek} – ${lastWeek} · ${meta.weeks.length} PBS releases`}
         title={<>Prices are <DeltaPill value={overall} /> since {firstWeek}, pushed up most by {ranked[0].group} <DeltaPill value={last(ranked[0].index) - BASE} /></>}
-        subtitle={<>A <b className="text-white">{fmtRs(BASKET_RS)}</b> basket now costs <b className="text-[#9A6200]">{fmtRs(indexToRs(last(national)))}</b>. Prices first dipped, then climbed from early 2026.</>}
+        subtitle={<>A <b className="text-white">{fmtRs(BASKET_RS)}</b> basket now costs <b className="text-warn">{fmtRs(indexToRs(last(national)))}</b>. Prices first dipped, then climbed from early 2026.</>}
         facts={[
           { icon: 'south', value: national[lowIdx] ?? BASE, format: fmtLevel, label: `lowest point, ${fmtDate(meta.weeks[lowIdx])}`, tone: 'good' },
           { icon: 'north', value: national[peakIdx] ?? BASE, format: fmtLevel, label: `highest point, ${fmtDate(meta.weeks[peakIdx])}`, tone: 'bad' },
