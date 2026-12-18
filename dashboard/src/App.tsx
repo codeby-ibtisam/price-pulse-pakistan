@@ -167,7 +167,7 @@ export default function App() {
       >
         {/* Logo: 40px round mark + product name */}
         <div className={`flex items-center gap-3 mb-6 ${mini ? 'justify-center' : 'px-1'}`}>
-          <div className="w-10 h-10 shrink-0 rounded-full bg-accent-grad flex items-center justify-center">
+          <div className="w-10 h-10 shrink-0 rounded-full bg-lime flex items-center justify-center">
             <span className="material-symbols-outlined text-[22px] icon-fill">monitoring</span>
           </div>
           <div className={`min-w-0 ${mini ? 'hidden' : ''}`}>
@@ -241,7 +241,7 @@ export default function App() {
         </nav>
 
         {/* Team card: filled with the accent (style guide 9.2) */}
-        <div className={`mt-3 rounded-[20px] bg-accent-grad ${mini ? 'p-2 flex justify-center' : 'p-4'}`}
+        <div className={`mt-3 rounded-[20px] bg-lime ${mini ? 'p-2 flex justify-center' : 'p-4'}`}
           title={mini ? 'Ali Asghar, Ibtisam Imtiaz, Manaal Jawwad · Air University, Islamabad' : undefined}>
           {mini ? (
             <span className="material-symbols-outlined text-[22px]">groups</span>

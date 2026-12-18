@@ -10,17 +10,17 @@
  * The same values are the CSS tokens in index.css; charts are SVG, so they read hex here.
  */
 export const GREY = {
-  ink: '#1E1B3A', // --text: labels and values
-  main: '#3A3658',
-  secondaryText: '#6B6789', // --text-2: axis text, sub-lines
-  context: '#D3D0E3', // context series and "other" marks
-  grid: '#ECEAF5', // horizontal gridlines (--line on the card)
-  axis: '#C9C5DC', // axis base line
+  ink: '#14261C', // --text: labels and values
+  main: '#2E4337',
+  secondaryText: '#5F6F65', // --text-2: axis text, sub-lines
+  context: '#CBD5CE', // context series and "other" marks
+  grid: '#E7ECE8', // horizontal gridlines (--line on the card)
+  axis: '#C2CDC5', // axis base line
   white: '#FFFFFF', // --surface: the card; hollow dots, rings, gaps between fills
-  land: '#EFEDF8', // --surface-2: map land, inner rows
-  landStroke: '#C9C5DC',
-  border: '#E4E1F0', // --surface-3
-  tip: '#EFEDF8', // --surface-2: tooltip box
+  land: '#EEF2EF', // --surface-2: map land, inner rows
+  landStroke: '#C2CDC5',
+  border: '#E3E9E4', // --surface-3
+  tip: '#EEF2EF', // --surface-2: tooltip box
 } as const
 
 /**
@@ -33,24 +33,24 @@ export const GREY = {
  * Every pair also carries ▲/▼, a label or a texture, so charts still read in greyscale.
  */
 export const COLOR = {
-  primary: '#5B4CF0', // --accent / --series-1
-  primaryFill: '#5B4CF0',
-  rise: '#E8486E', // --avoid
-  riseDark: '#B8244A', // --avoid-fg (text)
-  fallFill: '#C3EEE8', // light good fill: differs from rise in lightness too
-  fall: '#0B7A6F', // --good-fg (text, outlines)
-  warn: '#D98A00',
-  warnDark: '#8A5300',
-  compare: '#B04FD6', // --series-5: a second series that is neither good nor bad
-  accent: '#5B4CF0',
+  primary: '#1F5136', // --accent / --series-1
+  primaryFill: '#1F5136',
+  rise: '#E8613C', // --avoid
+  riseDark: '#B4421F', // --avoid-fg (text)
+  fallFill: '#CDEBD7', // light good fill: differs from rise in lightness too
+  fall: '#1E6B41', // --good-fg (text, outlines)
+  warn: '#E0A21B',
+  warnDark: '#8A5A00',
+  compare: '#93BE2F', // --series-5: a second series that is neither good nor bad
+  accent: '#1F5136',
 } as const
 
 /** Status colours: text (fg), soft tag background (bg) and solid mark (solid). */
 export const STATUS = {
-  good: { fg: '#0B7A6F', bg: '#D3F4EF', solid: '#0FA898' },
-  warn: { fg: '#8A5300', bg: '#FCEED0', solid: '#D98A00' },
-  bad: { fg: '#B8244A', bg: '#FDE0E7', solid: '#E8486E' },
-  neutral: { fg: '#6B6789', bg: '#EFEDF8', solid: '#A9A5C2' },
+  good: { fg: '#1E6B41', bg: '#DDF3E4', solid: '#2F9E62' },
+  warn: { fg: '#8A5A00', bg: '#FBEFCF', solid: '#E0A21B' },
+  bad: { fg: '#B4421F', bg: '#FCE3D9', solid: '#E8613C' },
+  neutral: { fg: '#5F6F65', bg: '#EEF2EF', solid: '#A3B0A7' },
 } as const
 export type StatusKey = keyof typeof STATUS
 
@@ -59,8 +59,8 @@ export const WORD = { bad: 'red', warn: 'amber', good: 'green' }
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** Series colours in fixed order (style guide 8.1); a 7th series folds into "Other". */
-export const SERIES = ['#5B4CF0', '#0FA898', '#D98A00', '#1E8FD8', '#E8486E', '#B04FD6']
-export const SERIES_OTHER = '#A9A5C2'
+export const SERIES = ['#2F7D4F', '#E0A21B', '#2B8CBE', '#E8613C', '#8C6BD1', '#93BE2F']
+export const SERIES_OTHER = '#A3B0A7'
 
 /** Fixed colour per forecast model (the entity keeps its colour on every chart). Read at render time. */
 const MODEL_SLOT: Record<string, number> = { Lasso: 0, XGBoost: 1, Ridge: 2, Prophet: 3, 'Random Forest': 4, SARIMAX: 5 }
@@ -70,28 +70,28 @@ export const MODEL_COLORS: Record<string, string> = new Proxy({} as Record<strin
 
 /** Colours for the four item groups (validated: blue, amber, purple, cyan; charts also carry the name). */
 export const GROUP_COLOR: Record<string, string> = {
-  'energy and fuel': '#5B4CF0',
-  'clothing and footwear': '#D98A00',
-  'household items': '#E8486E',
-  food: '#1E8FD8',
+  'energy and fuel': '#2F7D4F',
+  'clothing and footwear': '#E0A21B',
+  'household items': '#C2417E',
+  food: '#2B8CBE',
 }
 
 /** Diverging ramp around the national level: green = cheaper, grey = about the same, coral = dearer. */
 export const HEAT_RAMP = [
-  '#0B8A7D', '#4CC7B8', '#C6EFE9', '#EFEDF8', '#FBC9D5', '#EF7A97', '#C42D55',
+  '#1E7A47', '#5DB884', '#CBEBD6', '#EEF2EF', '#FBCDBD', '#EF8A66', '#C9461F',
 ] as const
 
 /** Five tile classes for the city heatmap: much cheaper, cheaper, about the same, dearer, much dearer. */
-export const HEAT5 = ['#0B8A7D', '#A3E3DA', '#E4E1F0', '#F6AFC1', '#D93A62']
+export const HEAT5 = ['#1E7A47', '#A5DDB9', '#E3E9E4', '#F7B9A3', '#DC5530']
 
 /**
  * Bar fills. The style guide allows no gradients, so both stops are the same colour
  * (flat fill); rises are a strong coral, falls a light green, so they differ in greyscale.
  */
 export const BAR_GRADIENT = {
-  rise: ['#E8486E', '#E8486E'],
-  fall: ['#C3EEE8', '#C3EEE8'],
-  neutral: ['#5B4CF0', '#5B4CF0'],
+  rise: ['#E8613C', '#E8613C'],
+  fall: ['#CDEBD7', '#CDEBD7'],
+  neutral: ['#1F5136', '#1F5136'],
 } as const
 
 /** Mix two hex colours: t = 0 gives a, t = 1 gives b. */

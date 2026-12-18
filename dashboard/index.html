@@ -13,20 +13,20 @@
       /* Opening splash: shown at once, before the app's JavaScript arrives; App.tsx fades it out */
       /* Flat page with the round blue mark (docs/DV_STYLE_GUIDE.md); light or dark like the saved theme */
       #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center;
-        background: #F4F2FB; color: #1E1B3A; font-family: 'Google Sans Flex', system-ui, sans-serif; font-variation-settings: 'ROND' 100;
+        background: #183626; color: #E9F1EB; font-family: 'Google Sans Flex', system-ui, sans-serif; font-variation-settings: 'ROND' 100;
         transition: opacity .32s cubic-bezier(.2,.8,.2,1); }
-      html.dark #splash { background: #0E0C1A; color: #F2F0FF; }
+      html.dark #splash { background: #0B1510; color: #EEF5EF; }
       #splash.splash-out { opacity: 0; pointer-events: none; }
       #splash .sp-logo { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-        background: linear-gradient(135deg, #5B4CF0, #B04FD6); animation: sp-up .4s cubic-bezier(.2,.8,.2,1) both; }
-      html.dark #splash .sp-logo { background: linear-gradient(135deg, #6C5CFF, #B266E0); }
+        background: #D4F06B; animation: sp-up .4s cubic-bezier(.2,.8,.2,1) both; }
+      html.dark #splash .sp-logo { background: #C9EC5A; }
       #splash .sp-logo path, #splash .sp-logo rect { stroke-dasharray: 60; stroke-dashoffset: 60; animation: sp-draw .6s cubic-bezier(.2,.8,.2,1) .3s forwards; }
       #splash h1 { margin: 24px 0 0; font-size: 40px; font-weight: 700; letter-spacing: -.03em; animation: sp-up .4s cubic-bezier(.2,.8,.2,1) .15s both; }
-      #splash p { margin: 10px 0 0; font-size: 15px; font-weight: 500; color: #6B6789; animation: sp-up .4s cubic-bezier(.2,.8,.2,1) .25s both; }
-      html.dark #splash p { color: #A7A3C7; }
-      #splash .sp-bar { margin-top: 24px; width: 150px; height: 4px; border-radius: 4px; background: #E4E1F0; overflow: hidden; }
-      html.dark #splash .sp-bar { background: #322D55; }
-      #splash .sp-bar span { display: block; height: 100%; width: 85%; border-radius: 4px; background: linear-gradient(90deg, #5B4CF0, #0FA898);
+      #splash p { margin: 10px 0 0; font-size: 15px; font-weight: 500; color: rgba(233, 241, 235, 0.7); animation: sp-up .4s cubic-bezier(.2,.8,.2,1) .25s both; }
+      html.dark #splash p { color: #A4B8AA; }
+      #splash .sp-bar { margin-top: 24px; width: 150px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+      html.dark #splash .sp-bar { background: #26402F; }
+      #splash .sp-bar span { display: block; height: 100%; width: 85%; border-radius: 4px; background: #D4F06B;
         transform-origin: left; animation: sp-load 1.6s cubic-bezier(.2,.8,.2,1) .4s both; transition: width .32s ease; }
       #splash.splash-done .sp-bar span { width: 100%; }
       @keyframes sp-draw { to { stroke-dashoffset: 0; } }
@@ -47,7 +47,7 @@
   <body>
     <div id="splash" role="status" aria-label="Loading Price Pulse Pakistan">
       <div class="sp-logo">
-        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#14261C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 13l5-5 4 4 8-8" />
           <path d="M16 4h4v4" />
           <rect x="5" y="16" width="2" height="5" rx=".5" />

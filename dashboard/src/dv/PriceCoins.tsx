@@ -74,7 +74,7 @@ export default function PriceCoins({ rows }: { rows: CoinRow[] }) {
         <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
           <p className="text-[12px]" style={{ color: GREY.secondaryText }}>{all ? `Showing all ${rows.length}` : `Biggest gaps: ${shown.length} of ${rows.length}`}</p>
           <button type="button" onClick={() => setAll(a => !a)}
-            className="inline-flex items-center gap-1 rounded-full bg-surface-2 hover:bg-accent hover:text-white text-ink text-[12px] font-semibold px-3 py-1.5 transition-colors">
+            className="inline-flex items-center gap-1 rounded-full bg-surface-2 hover:bg-accent hover:text-on-accent text-ink text-[12px] font-semibold px-3 py-1.5 transition-colors">
             {all ? 'Show fewer' : `Show all ${rows.length}`}
             <span className="material-symbols-outlined text-[16px]">{all ? 'expand_less' : 'expand_more'}</span>
           </button>

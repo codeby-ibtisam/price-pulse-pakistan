@@ -69,7 +69,7 @@ function GlanceCard({ icon, title, children, link, onClick, accent = COLOR.prima
         </h3>
         {link && onClick && (
           <button onClick={onClick} title={link} aria-label={link}
-            className="w-8 h-8 shrink-0 rounded-full border border-line flex items-center justify-center text-ink hover:bg-accent hover:text-white transition-colors">
+            className="w-8 h-8 shrink-0 rounded-full border border-line flex items-center justify-center text-ink hover:bg-accent hover:text-on-accent transition-colors">
             <span className="material-symbols-outlined text-[17px]">arrow_outward</span>
           </button>
         )}

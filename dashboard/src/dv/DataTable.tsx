@@ -46,7 +46,7 @@ export default function DataTable({ table }: { table: TableData }) {
 export function TableButton({ on, onClick }: { on: boolean; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={on}
-      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-1.5 text-[13px] font-semibold text-accent hover:bg-accent hover:text-white hover:border-accent transition-colors">
+      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-1.5 text-[13px] font-semibold text-accent hover:bg-accent hover:text-on-accent hover:border-accent transition-colors">
       <span className="material-symbols-outlined text-[17px]">{on ? 'bar_chart' : 'table_rows'}</span>
       {on ? 'Show as chart' : 'Show as table'}
     </button>
