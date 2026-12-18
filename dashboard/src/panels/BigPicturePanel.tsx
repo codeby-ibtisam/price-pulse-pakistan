@@ -1,15 +1,12 @@
 import ChartFrame from '../dv/ChartFrame'
-import { timeTable } from '../dv/DataTable'
 import { MonthStack, StackPart, monthEnds } from '../dv/MonthCharts'
-import TimeLine, { TimeSeries } from '../dv/TimeLine'
-import { COLOR, GREY, GROUP_COLOR, STATUS, WORD, fmtDate, fmtPct, indexToChange, tickPct } from '../dv/chartStyle'
+import GroupArrows, { ArrowRow } from '../dv/GroupArrows'
+import { COLOR, GREY, GROUP_COLOR, STATUS, WORD, fmtDate, fmtPct, indexToChange } from '../dv/chartStyle'
 import { DvData, Num } from '../dv/loadDv'
 import { BASKET_RS, fmtRs, indexToRs } from '../dv/plain'
 import { DeltaPill, PageHero } from '../dv/hero'
 
 const BASE = 100
-/** Y-axis step of the group small multiples, % points. */
-const SM_STEP = 10
 /** Textures that tell the stacked group parts apart without colour. */
 const TEXTURES: StackPart['texture'][] = ['none', 'diagonal', 'dots', 'cross']
 
@@ -57,27 +54,28 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
   }
 
   // ---------------------------------------------------------------- V6
-  const v6Series: TimeSeries[] = dv.v6.groups.map(g => ({
-    name: cap(g.group),
-    values: indexToChange(g.index),
-    color: GROUP_COLOR[g.group] ?? COLOR.primary,
-  }))
   const ranked = [...dv.v6.groups].sort((a, b) => last(b.index) - last(a.index))
-  // small multiples: one panel per group (largest rise first), all on one y scale
-  const v6All = v6Series.flatMap(s => s.values.filter((v): v is number => v !== null))
-  const v6Domain: [number, number] = [
-    Math.floor(Math.min(0, ...v6All) / SM_STEP) * SM_STEP,
-    Math.ceil(Math.max(0, ...v6All) / SM_STEP) * SM_STEP,
-  ]
-  const v6Panels = ranked.map(g => {
-    const own = v6Series.find(s => s.name === cap(g.group))!
+  // arrow chart: what a Rs 1,000 basket of each group costs now, with its cheapest and dearest point
+  const toRs = (v: number) => (v / BASE) * 1000
+  const v6Arrows: ArrowRow[] = ranked.map(g => {
+    let lo = -1, hi = -1
+    g.index.forEach((v, w) => {
+      if (v === null) return
+      if (lo < 0 || v < g.index[lo]!) lo = w
+      if (hi < 0 || v > g.index[hi]!) hi = w
+    })
     return {
-      name: own.name,
-      change: last(g.index) - BASE,
-      series: [...v6Series.filter(s => s !== own).map(s => ({ ...s, muted: true })), own],
+      name: cap(g.group), nItems: g.n_items, now: toRs(last(g.index)),
+      low: toRs(g.index[lo] ?? BASE), lowWeek: meta.weeks[Math.max(0, lo)],
+      high: toRs(g.index[hi] ?? BASE), highWeek: meta.weeks[Math.max(0, hi)],
     }
   })
-  const v6Title = `${cap(ranked[0].group)} drive the rise (${fmtPct(last(ranked[0].index) - BASE)}), while ${ranked[ranked.length - 1].group} prices ${last(ranked[ranked.length - 1].index) >= BASE ? 'rose only' : 'fell'} ${fmtPct(Math.abs(last(ranked[ranked.length - 1].index) - BASE), 1, false)}`
+  const v6Table = {
+    columns: ['Group', 'Items', `Rs 1,000 on ${firstWeek} now costs`, 'Change', 'Cheapest it got', 'Dearest it got'],
+    rows: v6Arrows.map(r => [r.name, String(r.nItems), fmtRs(r.now), fmtPct(r.now / 10 - BASE), `${fmtRs(r.low)} (${fmtDate(r.lowWeek)})`, `${fmtRs(r.high)} (${fmtDate(r.highWeek)})`]),
+    numeric: [1, 2, 3],
+  }
+  const v6Title = `Rs 1,000 of ${ranked[0].group} on ${firstWeek} now costs ${fmtRs(v6Arrows[0].now)}; the same Rs 1,000 of ${ranked[ranked.length - 1].group} costs ${fmtRs(v6Arrows[v6Arrows.length - 1].now)}`
 
   const fmtLevel = (v: number) => fmtPct(v - BASE)
   return (
@@ -111,35 +109,11 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
 
       <ChartFrame
         title={v6Title}
-        subtitle={`Change since ${firstWeek} for each item group, %, items in a group weighted equally; one small chart per group, biggest rise first`}
-        note="All four charts use the same scale, so a taller line rose more. Grey lines = the other groups, for comparison. Hollow points = estimated weeks."
-        table={timeTable(meta.weeks, v6Series, v => fmtPct(v), fmtDate)}
+        subtitle={`What a Rs 1,000 basket of each item group, bought on ${firstWeek}, costs on ${fmtDate(meta.weeks[meta.weeks.length - 1])}, PKR; items in a group weighted equally, biggest rise first`}
+        note="Each arrow starts at Rs 1,000 (dashed line) and ends at today's cost. The pale band = the cheapest and the dearest the basket got on the way. Missing PBS weeks are left out."
+        table={v6Table}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
-          {v6Panels.map(p => (
-            <div key={p.name} className="min-w-0">
-              <div className="flex items-baseline justify-between gap-2 pl-2 pr-3">
-                <span className="text-[14px] font-semibold" style={{ color: GREY.ink }}>{p.name}</span>
-                <span className="text-[18px] font-bold" style={{ color: p.change >= 0 ? STATUS.bad.fg : STATUS.good.fg }}>
-                  {p.change >= 0 ? '▲' : '▼'} {fmtPct(Math.abs(p.change), 1, false)}
-                </span>
-              </div>
-              <TimeLine
-                series={p.series}
-                weeks={meta.weeks}
-                yLabel="Change (%)"
-                formatValue={v => fmtPct(v)}
-                tickFormat={tickPct}
-                yDomain={v6Domain}
-                reference={{ value: 0, label: `${firstWeek} prices` }}
-                endLabels={false}
-                dots={false}
-                height={200}
-                compact
-              />
-            </div>
-          ))}
-        </div>
+        <GroupArrows rows={v6Arrows} startWeek={meta.weeks[0]} />
       </ChartFrame>
     </div>
   )
