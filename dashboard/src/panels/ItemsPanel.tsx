@@ -1,15 +1,15 @@
 import { useMemo, useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import RankedBars, { RankedRow } from '../dv/RankedBars'
-import StripPlot, { StripRow } from '../dv/StripPlot'
-import CitySpreadBars, { SpreadRow } from '../dv/CitySpreadBars'
+import PriceSwing, { SwingRow } from '../dv/PriceSwing'
+import PriceCoins, { CoinRow } from '../dv/PriceCoins'
 import { fmtDate, fmtPct, fmtPkr, pctChange, perUnit, WORD, cap } from '../dv/chartStyle'
 import { DvData, itemMap } from '../dv/loadDv'
 import { DeltaPill, PageHero } from '../dv/hero'
 
 const ALL = 'all'
-const N_JUMPY = 6 // jumpiest items shown as price lines
-const N_STEADY = 2 // steadiest items shown next to them for contrast
+const N_JUMPY = 6 // items with the widest price swing
+const N_STEADY = 2 // steadiest items shown under them for contrast
 
 function groupLabel(g: string): string {
   return g === ALL ? 'All groups' : g.charAt(0).toUpperCase() + g.slice(1)
@@ -70,34 +70,33 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
   const steadyCount = v4Rows.filter(r => r.value < 1).length
   const v4Items = dv.v4.items.filter(i => inGroup(i.sl_no))
   const priceOf = (sl: number) => dv.v1.items.find(i => i.sl_no === sl)?.national_avg ?? []
-  // each move = change from one real PBS release to the next (missing weeks are not estimated here)
-  const movesOf = (sl: number) => {
+  // price swing: lowest and highest real PBS price of each item (missing weeks are not estimated here)
+  const swingOf = (sl: number, kind: SwingRow['kind']): SwingRow | null => {
     const prices = priceOf(sl)
-    const out: StripRow['moves'] = []
-    let prev: number | null = null
+    let lo = -1, hi = -1, last = -1
     prices.forEach((p, w) => {
-      if (p === null) return
-      if (prev !== null && prev > 0) out.push({ week: meta.weeks[w], pct: ((p - prev) / prev) * 100 })
-      prev = p
+      if (p === null || p <= 0) return
+      if (lo < 0 || p < prices[lo]!) lo = w
+      if (hi < 0 || p > prices[hi]!) hi = w
+      last = w
     })
-    return out
+    if (lo < 0) return null
+    const it = items.get(sl)!
+    return { name: it.short_name, unit: it.unit, low: prices[lo]!, lowWeek: meta.weeks[lo], high: prices[hi]!, highWeek: meta.weeks[hi], now: prices[last]!, kind }
   }
-  const toStrip = (i: (typeof v4Items)[number], kind: StripRow['kind']): StripRow => ({
-    name: items.get(i.sl_no)!.short_name,
-    moves: movesOf(i.sl_no),
-    meanAbs: i.mean_abs_weekly_pct,
-    kind,
-  })
-  const v4Strip: StripRow[] = [
-    ...v4Items.slice(0, N_JUMPY).map(i => toStrip(i, 'jumpy')),
-    ...v4Items.slice(Math.max(N_JUMPY, v4Items.length - N_STEADY)).map(i => toStrip(i, 'steady')),
+  const swings = v4Items.map(i => swingOf(i.sl_no, 'jumpy')).filter((r): r is SwingRow => r !== null)
+    .sort((x, y) => y.high / y.low - x.high / x.low)
+  const v4Swing: SwingRow[] = [
+    ...swings.slice(0, N_JUMPY),
+    ...swings.slice(Math.max(N_JUMPY, swings.length - N_STEADY)).reverse().map(r => ({ ...r, kind: 'steady' as const })),
   ]
-  const v4Title = v4Rows.length
-    ? `${v4Rows[0].name} prices jump the most, by ${fmtPct(v4Rows[0].value, 1, false)} a week on average; ${steadyCount} of ${v4Rows.length} items move less than 1%`
+  const nSteadyPrice = swings.filter(r => r.high - r.low < 0.005 * r.high).length
+  const v4Title = swings.length
+    ? `${swings[0].name} cost anywhere from ${fmtPkr(swings[0].low)} to ${fmtPkr(swings[0].high)}, a ${(swings[0].high / swings[0].low).toFixed(1)}× swing; ${nSteadyPrice} item${nSteadyPrice === 1 ? '' : 's'} never changed price`
     : ''
 
   // ---------------------------------------------------------------- V8
-  const v8Gaps: SpreadRow[] = dv.v8.items
+  const v8Gaps: CoinRow[] = dv.v8.items
     .filter(i => inGroup(i.sl_no) && i.cheapest_price > 0)
     .map(i => ({
       name: items.get(i.sl_no)!.short_name,
@@ -108,7 +107,7 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
     .sort((x, y) => y.dearPrice / y.cheapPrice - x.dearPrice / x.cheapPrice)
   const v8Top = dv.v8.items.find(i => inGroup(i.sl_no))
   const v8Title = v8Top
-    ? `${items.get(v8Top.sl_no)!.short_name} worth Rs 100 in ${v8Top.cheapest_city} costs Rs ${Math.round((100 * v8Top.dearest_price) / v8Top.cheapest_price)} in ${v8Top.dearest_city}`
+    ? `${items.get(v8Top.sl_no)!.short_name} costs ${(v8Top.dearest_price / v8Top.cheapest_price).toFixed(1)} times as much in ${v8Top.dearest_city} as in ${v8Top.cheapest_city}`
     : ''
 
   // ---------------------------------------------------------------- tables
@@ -117,8 +116,9 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
     rows: v1Rows.map(r => [r.name, r.details?.[0] ?? '', fmtPct(r.value)]),
   }
   const v4Table = {
-    columns: ['Item', 'Average weekly move', 'Largest single-week move'],
-    rows: v4Items.map(i => [items.get(i.sl_no)!.short_name, `±${fmtPct(i.mean_abs_weekly_pct, 1, false)}`, fmtPct(i.max_abs_weekly_pct, 1, false)]),
+    columns: ['Item', 'Lowest price', 'Highest price', 'Now', 'Swing (highest ÷ lowest)'],
+    rows: swings.map(r => [r.name, `${fmtPkr(r.low, 2)} (${fmtDate(r.lowWeek)})`, `${fmtPkr(r.high, 2)} (${fmtDate(r.highWeek)})`, fmtPkr(r.now, 2), `${(r.high / r.low).toFixed(2)}×`]),
+    numeric: [3, 4],
   }
   const v8Table = {
     columns: ['Item', 'Cheapest city', 'Cheapest price', 'Dearest city', 'Dearest price', 'Dearest ÷ cheapest'],
@@ -170,22 +170,22 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
 
       <ChartFrame
         title={v4Title}
-        subtitle={`Change in the national average price from each release to the next: the ${N_JUMPY} jumpiest items (amber, top) and the ${N_STEADY} steadiest (grey, bottom), ${groupText}`}
+        subtitle={`Lowest and highest national average price of each item, PKR, 23 Oct 2025 – ${fmtDate(meta.weeks[meta.weeks.length - 1])}: the ${N_JUMPY} widest swings and the ${N_STEADY} steadiest, ${groupText}`}
         controls={groupControl}
         table={v4Table}
-        note="Each dot = one week's price change. Dots spread wide = the price jumps around; dots bunched at 0% = steady. ‹ › = a move beyond the edge of the scale."
+        note="Each bar starts at Rs 0. The coloured part = every price the item had; × swing = highest ÷ lowest, so items in different units compare fairly. The table lists all items."
       >
-        <StripPlot rows={v4Strip} />
+        <PriceSwing rows={v4Swing} />
       </ChartFrame>
 
       <ChartFrame
         title={v8Title}
-        subtitle={`What Rs 100 of each item in its cheapest city costs in its dearest city, week ending ${fmtDate(dv.v8.week)}, ${groupText}`}
+        subtitle={`How many times its cheapest-city price each item costs in its dearest city, week ending ${fmtDate(dv.v8.week)}, ${groupText}`}
         controls={groupControl}
         table={v8Table}
-        note="Each item is scaled so its cheapest city = Rs 100, so items sold by the kg, metre or dozen share one scale. Cities where the item is not sold are left out."
+        note="Each row counts in its own coins (1 coin = the cheapest city's price), so items sold by the kg, metre or dozen compare fairly. Cities where the item is not sold are left out."
       >
-        <CitySpreadBars rows={v8Gaps} />
+        <PriceCoins rows={v8Gaps} />
       </ChartFrame>
       </div>
     </div>
