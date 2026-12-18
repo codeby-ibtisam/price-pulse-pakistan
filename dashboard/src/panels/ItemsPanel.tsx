@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
 import RankedBars, { RankedRow } from '../dv/RankedBars'
-import PriceLines, { PriceLineCard } from '../dv/PriceLines'
+import StripPlot, { StripRow } from '../dv/StripPlot'
 import CitySpreadBars, { SpreadRow } from '../dv/CitySpreadBars'
 import { fmtDate, fmtPct, fmtPkr, pctChange, perUnit, WORD, cap } from '../dv/chartStyle'
 import { DvData, itemMap } from '../dv/loadDv'
@@ -70,19 +70,27 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
   const steadyCount = v4Rows.filter(r => r.value < 1).length
   const v4Items = dv.v4.items.filter(i => inGroup(i.sl_no))
   const priceOf = (sl: number) => dv.v1.items.find(i => i.sl_no === sl)?.national_avg ?? []
-  const toCard = (i: (typeof v4Items)[number], kind: PriceLineCard['kind']): PriceLineCard => {
-    const it = items.get(i.sl_no)!
-    return {
-      name: it.short_name,
-      prices: priceOf(i.sl_no),
-      note: `moves ±${fmtPct(i.mean_abs_weekly_pct, 1, false)} a week on average`,
-      unit: perUnit(it.unit),
-      kind,
-    }
+  // each move = change from one real PBS release to the next (missing weeks are not estimated here)
+  const movesOf = (sl: number) => {
+    const prices = priceOf(sl)
+    const out: StripRow['moves'] = []
+    let prev: number | null = null
+    prices.forEach((p, w) => {
+      if (p === null) return
+      if (prev !== null && prev > 0) out.push({ week: meta.weeks[w], pct: ((p - prev) / prev) * 100 })
+      prev = p
+    })
+    return out
   }
-  const v4Cards: PriceLineCard[] = [
-    ...v4Items.slice(0, N_JUMPY).map(i => toCard(i, 'jumpy')),
-    ...v4Items.slice(Math.max(N_JUMPY, v4Items.length - N_STEADY)).map(i => toCard(i, 'steady')),
+  const toStrip = (i: (typeof v4Items)[number], kind: StripRow['kind']): StripRow => ({
+    name: items.get(i.sl_no)!.short_name,
+    moves: movesOf(i.sl_no),
+    meanAbs: i.mean_abs_weekly_pct,
+    kind,
+  })
+  const v4Strip: StripRow[] = [
+    ...v4Items.slice(0, N_JUMPY).map(i => toStrip(i, 'jumpy')),
+    ...v4Items.slice(Math.max(N_JUMPY, v4Items.length - N_STEADY)).map(i => toStrip(i, 'steady')),
   ]
   const v4Title = v4Rows.length
     ? `${v4Rows[0].name} prices jump the most, by ${fmtPct(v4Rows[0].value, 1, false)} a week on average; ${steadyCount} of ${v4Rows.length} items move less than 1%`
@@ -162,12 +170,12 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
 
       <ChartFrame
         title={v4Title}
-        subtitle={`National average price at each of the ${meta.weeks.length} releases: the ${N_JUMPY} jumpiest items (amber) and the ${N_STEADY} steadiest (grey), ${groupText}`}
+        subtitle={`Change in the national average price from each release to the next: the ${N_JUMPY} jumpiest items (amber, top) and the ${N_STEADY} steadiest (grey, bottom), ${groupText}`}
         controls={groupControl}
         table={v4Table}
-        note="Each card has its own rupee scale (low and high price written under it). The ± figure is the average weekly move, up or down."
+        note="Each dot = one week's price change. Dots spread wide = the price jumps around; dots bunched at 0% = steady. ‹ › = a move beyond the edge of the scale."
       >
-        <PriceLines cards={v4Cards} />
+        <StripPlot rows={v4Strip} />
       </ChartFrame>
 
       <ChartFrame

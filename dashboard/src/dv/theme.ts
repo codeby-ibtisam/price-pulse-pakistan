@@ -51,7 +51,7 @@ const DARK: Palette = {
     neutral: { fg: '#B8C2BE', bg: '#26332D', solid: '#7D8A85' },
   },
   GROUP_COLOR: {
-    'energy and fuel': '#F08A44', food: '#4CC38A', 'clothing and footwear': '#9B8AE0', 'household items': '#3FB8AC',
+    'energy and fuel': '#F08A44', food: '#4CC38A', 'clothing and footwear': '#9B8AE0', 'household items': '#A9D4F5',
   },
   HEAT_RAMP: ['#3FBF74', '#2B8A53', '#1E5537', '#2A3631', '#6B2D27', '#B23A30', '#F0605A'],
   HEAT5: ['#3FBF74', '#24613E', '#36443E', '#7A322B', '#F0605A'],

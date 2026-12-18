@@ -1,10 +1,11 @@
 import { useState, useMemo } from 'react'
 import {
   ComposedChart, Line, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, Cell, Legend, ReferenceLine,
+  Legend, ReferenceLine,
 } from 'recharts'
 import { DashboardData, ModelComparison, PredictionRow } from '../types'
 import { PageHero } from '../dv/hero'
+import { Treemap } from '../dv/AnalysisCharts'
 import { STATUS, StatusKey } from '../dv/chartStyle'
 import { fmtDate } from '../dv/chartStyle'
 
@@ -304,7 +305,7 @@ export default function FinalModelPanel({ data }: Props) {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
           <div>
             <h3 className="text-headline-sm text-on-surface">Feature Importance</h3>
-            <p className="text-body-sm text-on-surface-variant">Top 10 features by impurity-based importance; the top 3 are in green</p>
+            <p className="text-body-sm text-on-surface-variant">Top 10 inputs by impurity-based importance: the bigger and darker the box, the more the model leans on that input (box area = its share)</p>
           </div>
           <div className="flex gap-2">
             {(['Random_Forest', 'XGBoost'] as const).map(m => (
@@ -321,24 +322,10 @@ export default function FinalModelPanel({ data }: Props) {
             ))}
           </div>
         </div>
-        <ResponsiveContainer width="100%" height={300}>
-          <BarChart data={featureData} layout="vertical" margin={{ top: 5, right: 30, left: 10, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" horizontal={false} />
-            <XAxis type="number" tickFormatter={v => `${(v * 100).toFixed(1)}%`}
-              tick={{ fontSize: 11, fill: '#55635D' }} />
-            <YAxis type="category" dataKey="feature" width={150}
-              tick={{ fontSize: 12, fill: '#1F2D27' }} />
-            <Tooltip
-              contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
-              formatter={(v: number) => [`${(v * 100).toFixed(2)}%`, 'Importance']}
-            />
-            <Bar dataKey="importance" radius={[0, 2, 2, 0]}>
-              {featureData.map((_, i) => (
-                <Cell key={i} fill={i <= 2 ? '#13795A' : '#9aa0a6'} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+        <Treemap
+          items={featureData.map(d => ({ name: d.feature, value: d.importance }))}
+          fmt={v => `${(v * 100).toFixed(1)}% importance`}
+        />
       </div>
 
       {/* Conclusion paragraph */}

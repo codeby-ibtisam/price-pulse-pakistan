@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import ChartFrame from '../dv/ChartFrame'
-import RankedBars from '../dv/RankedBars'
+import { UnitRows } from '../dv/AnalysisCharts'
 import RangeBox from '../dv/RangeBox'
 import { DashboardData } from '../types'
 import { PageHero } from '../dv/hero'
@@ -35,13 +35,6 @@ export default function PreprocessingPanel({ data }: Props) {
       reason: REASON[o.classification] ?? o.classification.replace(/_/g, ' '),
     }))
     .sort((x, y) => y.count - x.count)
-  // "Firewood: price revision; Tomatoes: seasonal spike; the other 5: price shock"
-  const common = Object.entries(outliers.reduce<Record<string, number>>((m, o) => ({ ...m, [o.reason]: (m[o.reason] ?? 0) + 1 }), {}))
-    .sort((x, y) => y[1] - x[1])[0]?.[0]
-  const reasonSummary = [
-    ...outliers.filter(o => o.reason !== common).map(o => `${o.name}: ${o.reason}`),
-    `the other ${outliers.filter(o => o.reason === common).length}: ${common}`,
-  ].join('; ')
 
   const steps = [
     {
@@ -102,20 +95,14 @@ export default function PreprocessingPanel({ data }: Props) {
         <div className="lg:col-span-2 min-w-0">
           <ChartFrame
             title={`${nFlagged} unusual item-weeks in ${outliers.length} items were all real price moves, so all ${kept} were kept`}
-            subtitle="Weeks flagged by the IQR rule for each item, with the reason found when we checked it; no price was removed or changed"
-            note={`Reason found: ${reasonSummary}. ${p.outliers_any_method} item-weeks were flagged by at least one of the three methods (IQR, Z-score, modified Z), ${p.outliers_all_methods} by all three. The ${p.missing_weeks} weeks PBS did not publish are filled by interpolation and marked as estimated in every chart.`}
+            subtitle="Each square = one week flagged by the IQR rule, in a row per item, with the reason found when we checked it; no price was removed or changed"
+            note={`${p.outliers_any_method} item-weeks were flagged by at least one of the three methods (IQR, Z-score, modified Z), ${p.outliers_all_methods} by all three. The ${p.missing_weeks} weeks PBS did not publish are filled by interpolation and marked as estimated in every chart.`}
             table={{
               columns: ['Item', 'Weeks flagged (IQR)', 'Reason', 'Treatment'],
               rows: outliers.map(o => [o.name, String(o.count), o.reason, 'kept']),
             }}
           >
-            <RankedBars
-              rows={outliers.map(o => ({ name: o.name, value: o.count, details: [`Reason: ${o.reason}`, 'Treatment: kept unchanged'] }))}
-              xLabel="Weeks flagged as unusual (count)"
-              formatValue={v => `${v} week${v === 1 ? '' : 's'}`}
-              labelWidth={130}
-              labelRoom={1.3}
-            />
+            <UnitRows rows={outliers.map(o => ({ name: o.name, count: o.count, note: o.reason }))} />
           </ChartFrame>
         </div>
         <div className="min-w-0">

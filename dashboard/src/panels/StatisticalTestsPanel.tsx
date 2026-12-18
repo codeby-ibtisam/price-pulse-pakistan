@@ -1,7 +1,8 @@
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  ReferenceLine, Cell, ScatterChart, Scatter,
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  ReferenceLine, ScatterChart, Scatter,
 } from 'recharts'
+import { Stems } from '../dv/AnalysisCharts'
 import { DashboardData } from '../types'
 import StatusPill from '../dv/StatusPill'
 import { PageHero } from '../dv/hero'
@@ -59,34 +60,13 @@ function TestCard({
 function CorrelogramCard({ title, subtitle, values, ci }: {
   title: string; subtitle: string; values: number[]; ci: number
 }) {
-  const rows = values.map((value, i) => ({ lag: `L${i + 1}`, value }))
-  const lo = Math.floor((Math.min(-ci, ...values) - 0.05) * 5) / 5
-  const yTicks: number[] = []
-  for (let t = lo; t <= 1.0001; t += 0.2) yTicks.push(Math.round(t * 10) / 10)
   return (
     <div className="glass-card p-5">
       <h3 className="text-headline-sm text-on-surface mb-1">{title}</h3>
       <p className="text-body-sm text-on-surface-variant mb-4">{subtitle}</p>
-      <ResponsiveContainer width="100%" height={220}>
-        <BarChart data={rows} margin={{ top: 10, right: 10, left: 0, bottom: 18 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" />
-          <XAxis dataKey="lag" tick={{ fontSize: 12, fill: '#55635D' }}
-            label={{ value: 'Lag (weeks back)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#55635D' }} />
-          <YAxis domain={[lo, 1]} ticks={yTicks} tick={{ fontSize: 12, fill: '#55635D' }} width={40}
-            tickFormatter={(v: number) => v.toFixed(1)} />
-          <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }} />
-          <ReferenceLine y={ci} stroke="#13795A" strokeDasharray="4 2" />
-          <ReferenceLine y={-ci} stroke="#13795A" strokeDasharray="4 2" />
-          <ReferenceLine y={0} stroke="#C3CFCA" />
-          <Bar dataKey="value" radius={[2, 2, 0, 0]}>
-            {rows.map((entry, i) => (
-              <Cell key={i} fill={Math.abs(entry.value) > ci ? '#13795A' : '#CFDAD5'} />
-            ))}
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
+      <Stems values={values} ci={ci} />
       <p className="text-label-sm text-on-surface-variant mt-2">
-        Dashed lines mark the 95% band (±{ci.toFixed(3)}). Black bars lie outside it (significant); grey bars are not significant.
+        Dashed lines mark the 95% band (±{ci.toFixed(3)}). Filled dots lie outside it (significant); hollow grey dots are not significant.
       </p>
     </div>
   )

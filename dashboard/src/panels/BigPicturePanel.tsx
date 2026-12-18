@@ -1,6 +1,6 @@
 import ChartFrame from '../dv/ChartFrame'
 import { timeTable } from '../dv/DataTable'
-import { MonthWaterfall, monthEnds } from '../dv/MonthCharts'
+import { MonthStack, StackPart, monthEnds } from '../dv/MonthCharts'
 import TimeLine, { TimeSeries } from '../dv/TimeLine'
 import { COLOR, GREY, GROUP_COLOR, STATUS, WORD, fmtDate, fmtPct, indexToChange, tickPct } from '../dv/chartStyle'
 import { DvData, Num } from '../dv/loadDv'
@@ -10,6 +10,8 @@ import { DeltaPill, PageHero } from '../dv/hero'
 const BASE = 100
 /** Y-axis step of the group small multiples, % points. */
 const SM_STEP = 10
+/** Textures that tell the stacked group parts apart without colour. */
+const TEXTURES: StackPart['texture'][] = ['none', 'diagonal', 'dots', 'cross']
 
 function cap(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1)
@@ -40,9 +42,18 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
   const upMost = v5Steps.indexOf(Math.max(...v5Steps))
   const downMost = v5Steps.indexOf(Math.min(...v5Steps))
   const bigWeek = [...dv.v5.notes].sort((x, y) => Math.abs(y.change_pct) - Math.abs(x.change_pct))[0]
+  // each group's share of the overall change: (items in group ÷ all items) × group's change
+  const nAll = dv.v6.groups.reduce((s, g) => s + g.n_items, 0)
+  const v5Parts: StackPart[] = [...dv.v6.groups].sort((a, b) => last(b.index) - last(a.index)).map((g, gi) => ({
+    name: `${cap(g.group)} (${g.n_items})`,
+    color: GROUP_COLOR[g.group] ?? COLOR.primary,
+    texture: TEXTURES[gi % TEXTURES.length],
+    values: v5Months.map(m => (g.n_items / nAll) * ((g.index[m.idx] ?? BASE) - BASE)),
+  }))
+  const lastShare = v5Parts.map(p => ({ name: p.name.replace(/ \(\d+\)$/, ''), v: p.values[p.values.length - 1] })).sort((a, b) => b.v - a.v)
   const v5Table = {
-    columns: ['Month', 'Last release', 'Change in the month (points)', 'Level at month end'],
-    rows: [...v5Months.map((m, i) => [m.label, fmtDate(m.week), fmtPct(v5Steps[i]), fmtPct(v5Levels[i])])].reverse(),
+    columns: ['Month', 'Last release', ...v5Parts.map(p => p.name), 'Total'],
+    rows: v5Months.map((m, i) => [m.label, fmtDate(m.week), ...v5Parts.map(p => fmtPct(p.values[i], 2)), fmtPct(v5Parts.reduce((s, p) => s + p.values[i], 0))]).reverse(),
   }
 
   // ---------------------------------------------------------------- V6
@@ -88,11 +99,11 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
       />
       <ChartFrame
         title={v5Title}
-        subtitle={`How much each month pushed the price level up (${WORD.bad}, ▲) or down (${WORD.good}, ▼), % points; the last bar (Now) is the total since ${firstWeek}. ${v5Months[upMost]?.label} added most (${fmtPct(v5Steps[upMost])}), ${v5Months[downMost]?.label} took off most (${fmtPct(v5Steps[downMost])})`}
-        note={`Each step = the change from the last PBS release of the previous month to the last release of this month; the steps add up to the total. Biggest single-week move: ${fmtDate(bigWeek.week)}, ${fmtPct(bigWeek.change_pct)} (${bigWeek.top_item_name} ${fmtPct(bigWeek.top_item_change_pct, 0)}).`}
+        subtitle={`Change since ${firstWeek} at the end of each month, split into the part each item group added, % points. Now: ${lastShare[0].name.toLowerCase()} ${fmtPct(lastShare[0].v)} of the ${fmtPct(overall)}. ${v5Months[upMost]?.label} added most in one month (${fmtPct(v5Steps[upMost])})`}
+        note={`Part of a group = (its items ÷ all ${nAll} items) × its own change, so the parts add up to the total (dark line). Parts below 0 pulled prices down. Biggest single-week move: ${fmtDate(bigWeek.week)}, ${fmtPct(bigWeek.change_pct)} (${bigWeek.top_item_name} ${fmtPct(bigWeek.top_item_change_pct, 0)}).`}
         table={v5Table}
       >
-        <MonthWaterfall months={v5Months} levels={v5Levels} totalLabel={`Now (${lastWeek})`} />
+        <MonthStack months={v5Months} parts={v5Parts} />
       </ChartFrame>
 
       <ChartFrame

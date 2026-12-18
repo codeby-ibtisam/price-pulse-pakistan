@@ -58,7 +58,7 @@ export const GROUP_COLOR: Record<string, string> = {
   'energy and fuel': '#E8772E',
   food: '#0B5D44',
   'clothing and footwear': '#5B4B9A',
-  'household items': '#0F766E',
+  'household items': '#7FB8E6',
 }
 
 /**

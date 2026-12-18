@@ -46,7 +46,6 @@ html.dark .border-\[\#C9D6CF\] { border-color: #2E3D36; }
 html.dark .border-\[\#D5E0DA\] { border-color: #2E3D36; }
 html.dark .border-\[\#DCE5E0\] { border-color: #2E3D36; }
 html.dark .border-\[\#E3EAE6\] { border-color: #2E3D36; }
-html.dark .border-\[\#E4EBE7\] { border-color: #2E3D36; }
 html.dark .text-\[\#0B3D2E\] { color: #E6EEEA; }
 html.dark .text-\[\#0B5D44\] { color: #4CC38A; }
 html.dark .text-\[\#10241C\] { color: #E6EEEA; }
@@ -74,7 +73,6 @@ html.dark .border-black { border-color: #AEBDB6; }
 html.dark .border-outline-variant { border-color: #2E3D36; }
 html.dark .border-outline-variant\/30 { border-color: rgba(46, 61, 54, 0.3); }
 html.dark .border-outline-variant\/50 { border-color: rgba(46, 61, 54, 0.5); }
-html.dark .border-outline-variant\/60 { border-color: rgba(46, 61, 54, 0.6); }
 html.dark .border-white\/10 { border-color: rgba(46, 61, 54, 0.1); }
 html.dark .border-white\/15 { border-color: rgba(46, 61, 54, 0.15); }
 html.dark .text-black { color: #E6EEEA; }
@@ -87,6 +85,7 @@ html.dark .text-primary { color: #E6EEEA; }
 html.dark .text-secondary { color: #3FB8AC; }
 html.dark .hover\:bg-surface-container-low:hover { background-color: #1C2B25; }
 html.dark .hover\:bg-white\/10:hover { background-color: rgba(22, 35, 30, 0.1); }
+html.dark .hover\:text-on-surface:hover { color: #E6EEEA; }
 html.dark .odd\:bg-white:nth-child(odd) { background-color: #16231E; }
 
 /* ---- dark mode: SVG attributes ---- */

@@ -15,8 +15,8 @@ Each chart gets one small pre-computed JSON file in `dashboard/public/data/dv/`,
 | V1 | Which essentials became more expensive or cheaper? | Diverging bar chart of % change between two chosen weeks, sorted | `national_avg` per item per week | Items | Done |
 | V2 | Is my city more expensive than others? | Map of Pakistan with a dot per city: red = dearer, green = cheaper than the national average, darker = bigger gap, every dot labelled with ▲/▼ % | City prices ÷ national average, mean over items | Cities | Done |
 | V3 | Where is a chosen item cheapest and dearest? | Sorted price bars (from zero) of one item across 17 cities, red above and green below the dashed national average, each labelled "PKR x ▲/▼ %" | City prices for one item, one week | Cities | Done |
-| V4 | Which prices jump around the most? | Small multiples of real price lines: the 6 jumpiest items (amber) next to the 2 steadiest (grey) | `weekly_pct_change` per item | Items | Done |
-| V5 | How has the overall price level moved? | Monthly waterfall: each month's step up (red ▲) or down (green ▼) from the last release of the previous month, ending in the total since the first release; Overview shows month-end levels as columns | Equal-weight index of `national_avg` price relatives (see `src/dv_data.py`) | Big picture | Done |
+| V4 | Which prices jump around the most? | Strip plot: one row per item, one dot per weekly % move (clipped at ±60% with ‹ ›), the jumpiest items on top, average move at the end of each row | `weekly_pct_change` per item | Items | Done |
+| V5 | How has the overall price level moved? | Stacked month columns: change since the first release at each month end, split into what each item group added (colour + texture per group), dark tick = total; Overview shows month-end levels as columns | Equal-weight index of `national_avg` price relatives (see `src/dv_data.py`) | Big picture | Done |
 | V6 | Which groups drive the rise? | Small multiples: one panel per item group (biggest rise first), all on one % scale, the other groups in grey behind | Item groups table + `national_avg` | Big picture | Done |
 | V7 | Do cities in a province move together? | Tile heatmap: cities (grouped by province) × releases, 5 classes (much cheaper … much dearer, ±2% = about national), striped tiles = estimated weeks; every chart has a "Show as table" view | City price relative to national, per week | Cities | Done |
 | V8 | How wide is the city price gap per item? | "Rs 100" bars per item: cheapest city scaled to Rs 100 (green), the extra paid in the dearest city (red), both cities named on the bar | City prices per item, latest week | Items | Done |
@@ -29,14 +29,17 @@ Two figures in the proposal already show what V3 and V5 will look like
 | Page | Charts | Filters | Who it is for |
 | --- | --- | --- | --- |
 | **Overview** (first screen) | Hero sentence with Rs 1,000 basket and dataset facts; 4 cards (overall change, latest week, biggest riser, biggest faller); mini V5; "Everything at a glance" grid (top risers/fallers, dearest/cheapest cities, item-group sparklines, swings and city gaps, forecast accuracy); link to My monthly bill | City | Everyone |
-| **My monthly bill** | Monthly bill line chart (PKR, real dates), per-item change bars | City, two weeks, editable shopping list | Everyone |
+| **My monthly bill** | Area chart of the bill vs the first week (red above 0, green below); bridge (horizontal waterfall) from 0 to the total change, one step per item | City, two weeks, editable shopping list | Everyone |
 | **Items** | V1, V4, V8 | Week range, item group | Everyday users |
 | **Cities** | V2, V3, V7 | Item, week | Everyday users, decision makers |
 | **Big picture** | V5, V6 | – | Decision makers |
 | **About the data (footer on every page)** | Short data notes, method, limits, sources | — | Everyone |
 
-Every DV chart also carries a "What does this mean?" box: plain-language sentences, index values turned into rupees
-("a Rs 1,000 basket now costs Rs X"), built by `dashboard/src/dv/plain.ts` and `PlainBox.tsx`.
+Every chart has its own form, so no two charts on the dashboard look alike. Analysis pages
+(`dashboard/src/dv/AnalysisCharts.tsx`): step chart and histogram (Data Overview), lollipop of city levels,
+correlogram stems (ACF/PACF), unit squares of outlier weeks and a log box plot (Preprocessing), bump chart of model
+ranks (Model Comparison), 100% stacked area, ECDF, bullet bars and dumbbell (Error Analysis), treemap of feature
+importance (Final Model). Every chart has a "Show as table" view and a one-line note under it.
 
 The existing dashboard shell (`dashboard/src/App.tsx`, sidebar navigation, Tailwind theme) is reused; the new pages
 are added as new panels in `dashboard/src/panels/`.

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import ChartFrame, { DvSelect } from '../dv/ChartFrame'
-import RankedBars, { RankedRow } from '../dv/RankedBars'
-import { MonthColumns, monthEnds } from '../dv/MonthCharts'
+import BillBridge from '../dv/BillBridge'
+import { MonthArea, monthEnds } from '../dv/MonthCharts'
 import { COLOR, fmtDate, perUnit, WORD, cap } from '../dv/chartStyle'
 import { DvData, Num, itemMap } from '../dv/loadDv'
 import { absPct, fmtRs } from '../dv/plain'
@@ -101,7 +101,7 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
     return priced.length ? Math.round(total) : null
   })
 
-  const contrib: RankedRow[] = priced
+  const contrib = priced
     .map(l => ({
       name: items.get(l.sl)!.short_name,
       value: Math.round(l.qty * (l.to! - l.from!)),
@@ -235,13 +235,13 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
       <ChartFrame
         title={`Your monthly bill was ${fmtRs(costFrom)} on ${dA} and is ${fmtRs(costTo)} on ${dB}`}
         subtitle={`How much more (${WORD.bad}, ▲) or less (${WORD.good}, ▼) the same list cost at the end of each month than on ${dA}, ${place}, PKR`}
-        note="Each column = the list priced at the last PBS release of that month (k = thousand rupees)."
+        note="Each point = the list priced at the last PBS release of that month (k = thousand rupees). Red area = you pay more than before; green area = less."
         table={{
           columns: ['Month', 'Last release', 'Monthly bill', `Compared with ${dA}`],
           rows: billMonths.map((m, i) => [m.label, fmtDate(m.week), fmtRs(monthly[m.idx]), rsSigned(billDiffs[i])]).reverse(),
         }}
       >
-        <MonthColumns
+        <MonthArea
           months={billMonths}
           values={billDiffs}
           valueName={`Compared with ${dA}`}
@@ -260,22 +260,16 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
               ? `${biggestUp.name} pushed your bill up the most (${fmtRs(biggestUp.value)} a month)`
               : 'No item in your list made the bill go up'
           }
-          subtitle={`Change in the monthly bill caused by each item, ${dA} to ${dB}, PKR`}
+          subtitle={`How your bill got from ${dA} to ${dB}: start at 0, each item adds (▲) or takes off (▼) rupees, the dark bar is the total, PKR`}
           note={missing.length
             ? `Not sold in ${city === NATIONAL ? 'Pakistan' : city} in these weeks, so left out of the total: ${missing.map(l => items.get(l.sl)!.short_name).join(', ')}.`
-            : `${cap(WORD.bad)} bar = this item made your bill go up; ${WORD.good} bar = it saved you money.`}
+            : `Each step starts where the one above ended. ${cap(WORD.bad)} = this item made your bill go up; light ${WORD.good} = it saved you money. The smallest items are joined into one step.`}
           table={{
             columns: ['Item', 'Change in monthly bill'],
             rows: contrib.map(r => [r.name, `${r.value > 0 ? '+' : r.value < 0 ? '−' : ''}${fmtRs(Math.abs(r.value))}`]),
           }}
         >
-          <RankedBars
-            rows={contrib}
-            xLabel="Change in monthly bill (PKR)"
-            formatValue={v => `${v > 0 ? '+' : ''}${v.toLocaleString('en-PK')}`}
-            diverging
-            labelRoom={1.4}
-          />
+          <BillBridge steps={priced.map(l => ({ name: items.get(l.sl)!.short_name, value: l.qty * (l.to! - l.from!), detail: `${fmtRs(l.from, 2)} → ${fmtRs(l.to, 2)} ${perUnit(items.get(l.sl)!.unit)}, quantity ${l.qty}` }))} fromLabel={`Bill on ${dA}`} toLabel={`Bill on ${dB}`} />
         </ChartFrame>
       )}
       </div>

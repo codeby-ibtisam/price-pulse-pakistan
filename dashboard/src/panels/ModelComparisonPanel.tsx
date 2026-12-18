@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react'
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, Cell, LabelList,
 } from 'recharts'
+import { Bump } from '../dv/AnalysisCharts'
 import { DashboardData } from '../types'
 import DataTable, { TableButton } from '../dv/DataTable'
 import { PageHero } from '../dv/hero'
@@ -19,6 +19,10 @@ const SCORE_METRICS: { key: 'MAE' | 'RMSE' | 'MAPE' | 'TrainTestRatio'; title: s
   { key: 'MAPE', title: 'Average miss in % (MAPE)', unit: '%', fmt: v => `${v.toFixed(1)}%` },
   { key: 'TrainTestRatio', title: 'Overfitting (test ÷ train MAE)', unit: '×', fmt: v => `${v.toFixed(2)}×` },
 ]
+/** Short column headings for the rank (bump) chart. */
+const BUMP_LABEL: Record<(typeof SCORE_METRICS)[number]['key'], string> = {
+  MAE: 'MAE (Rs)', RMSE: 'RMSE (Rs)', MAPE: 'MAPE (%)', TrainTestRatio: 'Test ÷ train',
+}
 /** Item shown first in the trajectory chart: wheat flour, the most-watched staple. */
 const DEFAULT_ITEM = 1
 
@@ -270,7 +274,7 @@ export default function ModelComparisonPanel({ data }: Props) {
               : `${winner} is best on ${winsAll} of ${scorecard.length} measures`}
           </h3>
           <p className="text-body-sm text-on-surface-variant mb-4">
-            Each panel ranks the 6 models on one measure, best at the top. Shorter bar = better. {cap(WORD.good)} = best, {WORD.bad} = worst.
+            Each column ranks the 6 models on one measure, best (#1) at the top; a line follows each model across the measures. The number in each circle is the model's score (lower is better). Point at a line to highlight that model.
           </p>
           {scoreAsTable ? (
             <DataTable table={{
@@ -281,27 +285,15 @@ export default function ModelComparisonPanel({ data }: Props) {
               })]),
             }} />
           ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-            {scorecard.map(m => (
-              <div key={m.key} className="rounded-lg border border-outline-variant/60 p-3">
-                <p className="text-label-md font-semibold text-on-surface">{m.title}</p>
-                <p className="text-[12px] text-on-surface-variant mb-1">Unit: {m.unit} · lower is better</p>
-                <ResponsiveContainer width="100%" height={200}>
-                  <BarChart data={m.rows} layout="vertical" margin={{ top: 4, right: 40, left: 0, bottom: 0 }}>
-                    <XAxis type="number" hide domain={[0, 'dataMax']} />
-                    <YAxis type="category" dataKey="model" width={90} tick={{ fontSize: 12, fill: '#1F2D27' }} axisLine={false} tickLine={false} />
-                    <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
-                      formatter={(v: number) => [m.fmt(v), m.title]} />
-                    <Bar dataKey="value" radius={[0, 3, 3, 0]} animationDuration={900} animationEasing="ease-out" barSize={18}>
-                      {m.rows.map((r, i) => <Cell key={r.model} fill={i === 0 ? STATUS.good.solid : i === m.rows.length - 1 ? STATUS.bad.solid : STATUS.neutral.solid} />)}
-                      <LabelList dataKey="value" position="right" fontSize={12} fill="#1F2D27"
-                        formatter={(v: number) => (m.key === 'TrainTestRatio' ? `${v.toFixed(2)}×` : v.toFixed(1))} />
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            ))}
-          </div>
+          <Bump
+            metrics={scorecard.map(m => ({
+              label: BUMP_LABEL[m.key],
+              rows: m.rows,
+              fmt: (v: number) => (m.key === 'TrainTestRatio' ? v.toFixed(2) : v.toFixed(1)),
+            }))}
+            colors={MODEL_COLORS}
+            highlight={winner}
+          />
           )}
           <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
             <p className="text-[12px] text-[#55635D] flex-1 min-w-[220px]">

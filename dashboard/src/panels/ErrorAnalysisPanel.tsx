@@ -1,8 +1,5 @@
 import { useState, useMemo } from 'react'
-import {
-  LabelList, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, Cell,
-} from 'recharts'
+import { Bullets, Dumbbell, Ecdf, ShareArea } from '../dv/AnalysisCharts'
 import { DashboardData } from '../types'
 import DataTable, { TableButton } from '../dv/DataTable'
 import { PageHero } from '../dv/hero'
@@ -48,17 +45,6 @@ const CLOSE_PCT = 1          // "close enough" band shaded on the chart
 const JITTER = 0.32          // horizontal spread of dots inside one week
 const TOP_HARD = 10          // items in the "hardest to forecast" chart
 const DAY_MS = 86_400_000
-/** Error buckets for the distribution chart (% of real price). */
-const BUCKETS: { label: string; lo: number; hi: number }[] = [
-  { label: 'below −5%', lo: -Infinity, hi: -5 },
-  { label: '−5 to −3%', lo: -5, hi: -3 },
-  { label: '−3 to −1%', lo: -3, hi: -1 },
-  { label: 'within ±1%', lo: -1, hi: 1 },
-  { label: '+1 to +3%', lo: 1, hi: 3 },
-  { label: '+3 to +5%', lo: 3, hi: 5 },
-  { label: 'above +5%', lo: 5, hi: Infinity },
-]
-const CENTER_BUCKET = 3
 /** Miss size -> status colour: within ±1% good, up to ±5% moderate, more is bad. */
 const WARN_PCT = 5
 const HARD_BAD_PCT = 10
@@ -136,13 +122,6 @@ export default function ErrorAnalysisPanel({ data }: Props) {
   const nClose = errDots.filter(d => Math.abs(d.pct) <= CLOSE_PCT).length
   const shareClose = errDots.length ? nClose / errDots.length : 0
 
-  // Count of test rows per error bucket
-  const histData = useMemo(() => BUCKETS.map((b, i) => ({
-    label: b.label,
-    center: i === CENTER_BUCKET,
-    status: (i === CENTER_BUCKET ? 'good' : Math.abs(i - CENTER_BUCKET) <= 2 ? 'warn' : 'bad') as StatusKey,
-    count: errDots.filter(d => d.pct >= b.lo && d.pct < b.hi).length,
-  })), [errDots])
 
   // Items with the largest average % miss
   const hardItems = useMemo(() => {
@@ -278,7 +257,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
             Every test week, most of {selectedModel}'s {weekBands[0]?.n ?? 51} forecasts are good ({WORD.good})
           </h3>
           <p className="text-[13px] text-[#6B7A73] mt-0.5 mb-3">
-            Number of item forecasts in each test week, split by how far off they were (% of the real price)
+            Share of item forecasts in each test week that were good, fair or poor (how far off, % of the real price); the layers always add up to 100%
           </p>
           <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-[#55635D] mb-2">
             <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: STATUS.good.solid }} />Good: off by ≤ {CLOSE_PCT}%</span>
@@ -291,23 +270,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
               rows: weekBands.map(w => [w.week, w.good, w.fair, w.poor, w.n]),
             }} />
           ) : (
-          <ResponsiveContainer width="100%" height={330}>
-            <BarChart data={weekBands} margin={{ top: 8, right: 16, left: 8, bottom: 24 }} barCategoryGap="22%">
-              <CartesianGrid stroke="#E4EBE7" vertical={false} />
-              <XAxis dataKey="week" tick={{ fontSize: 12, fill: '#55635D' }} axisLine={{ stroke: '#9DB0A7' }} tickLine={false}
-                label={{ value: 'Test week (2026)', position: 'insideBottom', offset: -14, fontSize: 12, fill: '#55635D' }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#55635D' }} width={44} axisLine={false} tickLine={false}
-                label={{ value: 'Forecasts (count)', angle: -90, position: 'insideLeft', offset: 4, fontSize: 12, fill: '#55635D', style: { textAnchor: 'middle' } }} />
-              <Tooltip cursor={{ fill: 'rgba(11,93,68,0.06)' }}
-                contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
-                formatter={(v: number, name: string) => [`${v} forecasts`, name]} />
-              <Bar dataKey="good" name="Good" stackId="a" fill={STATUS.good.solid} stroke="#fff" strokeWidth={2} animationDuration={900}>
-                <LabelList dataKey="good" position="center" fontSize={12} fill="#fff" fontWeight={700} />
-              </Bar>
-              <Bar dataKey="fair" name="Fair" stackId="a" fill={STATUS.warn.solid} stroke="#fff" strokeWidth={2} animationDuration={900} />
-              <Bar dataKey="poor" name="Poor" stackId="a" fill={STATUS.bad.solid} stroke="#fff" strokeWidth={2} radius={[4, 4, 0, 0]} animationDuration={900} />
-            </BarChart>
-          </ResponsiveContainer>
+          <ShareArea weeks={weekBands} />
           )}
           <p className="text-[12px] text-[#6B7A73] mt-2">
             The {WORD.good} part stays large in every week, so the forecasts do not get worse over time.
@@ -320,23 +283,10 @@ export default function ErrorAnalysisPanel({ data }: Props) {
 
         <div className="md:col-span-4 glass-card p-5 flex flex-col">
           <h3 className="text-headline-sm text-on-surface">Most misses are tiny</h3>
-          <p className="text-label-sm text-on-surface-variant mt-1 mb-3">Number of forecasts in each error range</p>
-          <ResponsiveContainer width="100%" height={330}>
-            <BarChart data={histData} layout="vertical" margin={{ top: 4, right: 36, left: 4, bottom: 18 }}>
-              <CartesianGrid stroke="#E4EBE7" horizontal={false} />
-              <XAxis type="number" tick={{ fontSize: 11, fill: '#55635D' }} allowDecimals={false}
-                label={{ value: 'Forecasts (count)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#55635D' }} />
-              <YAxis type="category" dataKey="label" width={86} tick={{ fontSize: 12, fill: '#1F2D27' }} />
-              <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
-                formatter={(v: number) => [`${v} forecasts`, '']} />
-              <Bar dataKey="count" radius={[0, 3, 3, 0]} animationDuration={900} animationEasing="ease-out">
-                {histData.map(d => <Cell key={d.label} fill={STATUS[d.status].solid} />)}
-                <LabelList dataKey="count" position="right" fontSize={12} fill="#1F2D27" fontWeight={600} />
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+          <p className="text-label-sm text-on-surface-variant mt-1 mb-3">Share of all forecasts that missed by less than each size (the curve climbs fast = most misses are small)</p>
+          <Ecdf misses={errDots.map(d => Math.abs(d.pct))} marks={[CLOSE_PCT, WARN_PCT]} />
           <p className="text-label-sm text-on-surface-variant mt-2">
-            {cap(WORD.good)} = good (off by 1% or less), {WORD.warn} = fair (1–5%), {WORD.bad} = poor (more than 5%). Minus = forecast too high, plus = too low.
+            The dashed lines read off how many forecasts were good (within ±{CLOSE_PCT}%) and at least fair (within ±{WARN_PCT}%). Misses up and down count alike.
           </p>
         </div>
       </div>
@@ -347,22 +297,9 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           {hardItems.length >= 2 ? `${hardItems[0].item} and ${hardItems[1].item} are the hardest to forecast` : 'Hardest items to forecast'}
         </h3>
         <p className="text-label-sm text-on-surface-variant mt-1 mb-3">
-          Average miss of {selectedModel} per item over the {nWeeks} test weeks, % of real price — the {TOP_HARD} worst of 51 items. {cap(WORD.bad)} = off by {HARD_BAD_PCT}% or more, {WORD.warn} = {CLOSE_PCT}–{HARD_BAD_PCT}%
+          Average miss of {selectedModel} per item over the {nWeeks} test weeks, % of real price — the {TOP_HARD} worst of 51 items. Dark bar = the item's average miss; shaded bands: good (≤ {CLOSE_PCT}%), fair ({CLOSE_PCT}–{HARD_BAD_PCT}%), poor (more than {HARD_BAD_PCT}%)
         </p>
-        <ResponsiveContainer width="100%" height={TOP_HARD * 30 + 40}>
-          <BarChart data={hardItems} layout="vertical" margin={{ top: 4, right: 48, left: 8, bottom: 18 }}>
-            <CartesianGrid stroke="#E4EBE7" horizontal={false} />
-            <XAxis type="number" tickFormatter={v => `${v}%`} tick={{ fontSize: 12, fill: '#55635D' }}
-              label={{ value: 'Average miss (% of price)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#55635D' }} />
-            <YAxis type="category" dataKey="item" width={210} tick={{ fontSize: 12, fill: '#1F2D27' }} />
-            <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
-              formatter={(v: number) => [`${v.toFixed(1)}% average miss`, '']} />
-            <Bar dataKey="err" radius={[0, 3, 3, 0]} animationDuration={900} animationEasing="ease-out">
-              {hardItems.map(d => <Cell key={d.item} fill={STATUS[d.err >= HARD_BAD_PCT ? 'bad' : d.err > CLOSE_PCT ? 'warn' : 'good'].solid} />)}
-              <LabelList dataKey="err" position="right" fontSize={12} fill="#1F2D27" fontWeight={600} formatter={(v: number) => `${v.toFixed(1)}%`} />
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+        <Bullets rows={hardItems.map(h => ({ name: h.item, value: h.err }))} good={CLOSE_PCT} fair={HARD_BAD_PCT} />
         <p className="text-label-sm text-on-surface-variant mt-2">
           Fresh vegetables swing with weather and supply; tariffs and fuel change by government decision — neither shows up in past prices, so no price-history model can see them coming. Source: PBS weekly SPI.
         </p>
@@ -372,42 +309,18 @@ export default function ErrorAnalysisPanel({ data }: Props) {
       <div className="glass-card p-5">
         <div className="flex justify-between items-center mb-4">
           <div>
-            <h3 className="text-headline-sm text-on-surface">Train vs Test MAE — All 6 Models</h3>
+            <h3 className="text-headline-sm text-on-surface">Train vs test error: how much each model slips on new weeks</h3>
             <p className="text-label-sm text-on-surface-variant mt-1">
               {best && worst
-                ? `Lowest test/train ratio: ${best.model} (${best.ratio.toFixed(2)}×). Highest: ${worst.model} (${worst.ratio.toFixed(2)}×). Sorted by test MAE.`
+                ? `Lowest test/train ratio: ${best.model} (${best.ratio.toFixed(2)}×). Highest: ${worst.model} (${worst.ratio.toFixed(2)}×). Sorted by test MAE; a long bar = a big jump from train to test.`
                 : ''}
             </p>
           </div>
-          <div className="flex gap-4 text-label-sm">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-sm bg-[#B8D9C9] border border-[#7c7f85]" />
-              <span className="text-on-surface-variant">Train MAE</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-sm bg-[#13795A]" />
-              <span className="text-on-surface-variant">Test MAE</span>
-            </div>
-          </div>
         </div>
-        <ResponsiveContainer width="100%" height={260}>
-          <BarChart data={trainTest} margin={{ top: 22, right: 10, left: 4, bottom: 5 }} barGap={4}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" vertical={false} />
-            <XAxis dataKey="model" tick={{ fontSize: 13, fill: '#1F2D27' }} />
-            <YAxis tick={{ fontSize: 12, fill: '#55635D' }} tickFormatter={v => `Rs ${v}`} width={60}
-              label={{ value: 'MAE (PKR)', angle: -90, position: 'insideLeft', fontSize: 12, fill: '#55635D', style: { textAnchor: 'middle' } }} />
-            <Tooltip
-              contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
-              formatter={(v: number) => [`Rs ${v.toFixed(2)} PKR`, '']}
-            />
-            <Bar dataKey="train" name="Train MAE" animationDuration={900} animationEasing="ease-out" fill="#B8D9C9" stroke="#7c7f85" radius={[2, 2, 0, 0]}>
-              <LabelList dataKey="train" position="top" fontSize={11} fill="#55635D" formatter={(v: number) => v.toFixed(1)} />
-            </Bar>
-            <Bar dataKey="test" name="Test MAE" animationDuration={900} animationEasing="ease-out" fill="#13795A" radius={[2, 2, 0, 0]}>
-              <LabelList dataKey="test" position="top" fontSize={11} fill="#1F2D27" fontWeight={600} formatter={(v: number) => v.toFixed(1)} />
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+        <Dumbbell
+          rows={trainTest.map(t => ({ name: t.model, a: t.train, b: t.test, note: `test ÷ train ${t.ratio.toFixed(2)}×` }))}
+          fmt={v => `Rs ${v}`}
+        />
       </div>
     </div>
   )

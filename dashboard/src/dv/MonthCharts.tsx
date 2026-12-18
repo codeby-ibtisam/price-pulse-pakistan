@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { FONT, GREY, STATUS, niceTicks, toMs } from './chartStyle'
 import { useWidth } from './useWidth'
 
@@ -152,81 +152,166 @@ export function MonthColumns({
 }
 
 /**
- * Waterfall: each month's step up (red) or down (green) in the price level,
- * floating from where the previous month ended, then the total so far.
+ * Area chart over month ends: the filled area between the line and zero is
+ * red (▲) above zero and green (▼) below it. Values in rupees or %.
  */
-export function MonthWaterfall({ months, levels, totalLabel, height = 340 }: {
+export function MonthArea({ months, values, valueName, yLabel, tick, short, full, height = 300 }: {
   months: MonthPoint[]
-  /** Change since the start at the end of each month, %. */
-  levels: number[]
-  totalLabel: string
+  values: number[]
+  valueName: string
+  yLabel: string
+  tick: (v: number) => string
+  short: (v: number) => string
+  full: (v: number) => string
   height?: number
 }) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<number | null>(null)
-  const steps = levels.map((v, i) => ({ from: i === 0 ? 0 : levels[i - 1], to: v }))
-  const total = levels[levels.length - 1] ?? 0
-  const n = steps.length + 1
-  const f: Frame = { width, height, left: 72, right: 12, top: 24, bottom: 42 }
-  const all = [0, ...levels]
-  const pad = (Math.max(...all) - Math.min(...all)) * 0.12 || 1
+  const uid = useId().replace(/:/g, '')
+  const f: Frame = { width, height, left: 72, right: 16, top: 24, bottom: 42 }
+  const all = [0, ...values]
+  const pad = (Math.max(...all) - Math.min(...all)) * 0.14 || 1
   const lo = Math.min(...all) < 0 ? Math.min(...all) - pad : 0
   const hi = Math.max(...all) + pad
   const plotH = height - f.top - f.bottom
   const y = (v: number) => f.top + (1 - (v - lo) / (hi - lo || 1)) * plotH
-  const band = (width - f.left - f.right) / n
-  const barW = Math.min(44, band * 0.66)
-  const labels = [
-    ...months.map((m, i) => ({ text: m.month, year: i === 0 || m.month === 'Jan' ? m.year : undefined })),
-    { text: 'Now' },
-  ]
+  const band = (width - f.left - f.right) / months.length
+  const cx = (i: number) => f.left + band * (i + 0.5)
+  const line = values.map((v, i) => `${i ? 'L' : 'M'} ${cx(i)} ${y(v)}`).join(' ')
+  const area = `${line} L ${cx(values.length - 1)} ${y(0)} L ${cx(0)} ${y(0)} Z`
+  const labels = months.map((m, i) => ({ text: m.month, year: i === 0 || m.month === 'Jan' ? m.year : undefined }))
+  const last = values.length - 1
+  const keys = new Set([values.indexOf(Math.max(...values)), values.indexOf(Math.min(...values))].filter(i => Math.abs(i - last) > 1))
+  keys.add(last)
   return (
     <div ref={ref} className="relative w-full">
-      <svg width={width} height={height} role="img" aria-label="Monthly steps in the price level and the total">
-        <Axes f={f} lo={lo} hi={hi} n={n} labels={labels} yLabel="Change since start (%)" />
-        {steps.map((s, i) => {
-          const cx = f.left + band * (i + 0.5)
-          const d = s.to - s.from
-          const top = Math.min(y(s.to), y(s.from))
-          const h = Math.max(1.5, Math.abs(y(s.to) - y(s.from)))
-          return (
-            <g key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
-              <rect x={cx - band / 2} y={f.top} width={band} height={plotH} fill="transparent" />
-              {i < steps.length && (
-                <line x1={cx + barW / 2} x2={cx + band - barW / 2} y1={y(s.to)} y2={y(s.to)} stroke={GREY.axis} strokeDasharray="3 3" />
-              )}
-              <rect className="dv-fade" style={{ animationDelay: `${i * 60}ms` }}
-                x={cx - barW / 2} y={top} width={barW} height={h} rx={3} fill={tone(d)} opacity={hover === null || hover === i ? 1 : 0.55} />
-              <text x={cx} y={d >= 0 ? top - 6 : top + h + 14} fontSize={11} textAnchor="middle" fill={GREY.ink} fontWeight={600}>
-                {d > 0 ? '▲' : d < 0 ? '▼' : ''}{Math.abs(d).toFixed(1)}
+      <svg width={width} height={height} role="img" aria-label={`${valueName}, end of each month`}>
+        <defs>
+          <clipPath id={`${uid}-up`}><rect x={0} y={0} width={width} height={y(0)} /></clipPath>
+          <clipPath id={`${uid}-down`}><rect x={0} y={y(0)} width={width} height={height} /></clipPath>
+        </defs>
+        <Axes f={f} lo={lo} hi={hi} n={months.length} labels={labels} yLabel={yLabel} tick={tick} />
+        <g className="dv-fade">
+          <path d={area} fill={STATUS.bad.solid} fillOpacity={0.28} clipPath={`url(#${uid}-up)`} />
+          <path d={area} fill={STATUS.good.solid} fillOpacity={0.28} clipPath={`url(#${uid}-down)`} />
+          <path d={line} fill="none" stroke={GREY.ink} strokeWidth={2} strokeLinejoin="round" />
+        </g>
+        {values.map((v, i) => (
+          <g key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
+            <rect x={cx(i) - band / 2} y={f.top} width={band} height={plotH} fill="transparent" />
+            {hover === i && <line x1={cx(i)} x2={cx(i)} y1={f.top} y2={f.top + plotH} stroke={GREY.axis} strokeDasharray="3 3" />}
+            <circle cx={cx(i)} cy={y(v)} r={hover === i ? 6 : 4} fill={v > 0 ? STATUS.bad.solid : v < 0 ? STATUS.good.solid : GREY.white} stroke={GREY.white} strokeWidth={1.5} />
+            {keys.has(i) && (
+              <text x={cx(i)} y={v >= 0 ? y(v) - 10 : y(v) + 18} fontSize={11} textAnchor="middle" fill={GREY.ink} fontWeight={700}>
+                {v > 0 ? '▲' : v < 0 ? '▼' : ''}{short(v)}
               </text>
+            )}
+          </g>
+        ))}
+      </svg>
+      {hover !== null && (
+        <Tip x={cx(hover)} y={f.top} width={width}>
+          <div className="font-semibold">End of {months[hover].label}</div>
+          <div>{valueName}: {full(values[hover])}</div>
+        </Tip>
+      )}
+    </div>
+  )
+}
+
+export interface StackPart {
+  name: string
+  color: string
+  /** SVG pattern drawn over the colour, so parts differ without colour too. */
+  texture: 'none' | 'diagonal' | 'dots' | 'cross'
+  values: number[]
+}
+
+/**
+ * Stacked columns, one per month: each part's share of the change since the
+ * start (rises stack up from zero, falls stack down); a dark tick and the
+ * label on top give the total.
+ */
+export function MonthStack({ months, parts, height = 340 }: { months: MonthPoint[]; parts: StackPart[]; height?: number }) {
+  const [ref, width] = useWidth<HTMLDivElement>()
+  const [hover, setHover] = useState<number | null>(null)
+  const uid = useId().replace(/:/g, '')
+  const f: Frame = { width, height, left: 72, right: 12, top: 26, bottom: 42 }
+  const n = months.length
+  const totals = months.map((_, i) => parts.reduce((s, p) => s + p.values[i], 0))
+  const ups = months.map((_, i) => parts.reduce((s, p) => s + Math.max(0, p.values[i]), 0))
+  const downs = months.map((_, i) => parts.reduce((s, p) => s + Math.min(0, p.values[i]), 0))
+  const pad = (Math.max(0, ...ups) - Math.min(0, ...downs)) * 0.12 || 1
+  const lo = Math.min(0, ...downs) - (Math.min(0, ...downs) < 0 ? pad : 0)
+  const hi = Math.max(0, ...ups) + pad
+  const plotH = height - f.top - f.bottom
+  const y = (v: number) => f.top + (1 - (v - lo) / (hi - lo || 1)) * plotH
+  const band = (width - f.left - f.right) / n
+  const barW = Math.min(44, band * 0.62)
+  const labels = months.map((m, i) => ({ text: m.month, year: i === 0 || m.month === 'Jan' ? m.year : undefined }))
+  const showAll = band >= 40
+  return (
+    <div ref={ref} className="relative w-full">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 mb-1 pl-2 text-[12px]" style={{ color: GREY.ink }}>
+        {parts.map(p => (
+          <span key={p.name} className="inline-flex items-center gap-1.5">
+            <svg width={14} height={14} aria-hidden><rect width={14} height={14} rx={3} fill={p.color} /><rect width={14} height={14} rx={3} fill={`url(#${uid}-${p.texture})`} /></svg>
+            {p.name}
+          </span>
+        ))}
+        <span className="inline-flex items-center gap-1.5"><svg width={16} height={6} aria-hidden><rect width={16} height={3} y={1.5} fill={GREY.ink} /></svg>Total</span>
+      </div>
+      <svg width={width} height={height} role="img" aria-label="Change since the start by item group, end of each month">
+        <defs>
+          <pattern id={`${uid}-none`} width={6} height={6} patternUnits="userSpaceOnUse" />
+          <pattern id={`${uid}-diagonal`} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1={0} y1={0} x2={0} y2={6} stroke={GREY.white} strokeWidth={1.6} strokeOpacity={0.75} />
+          </pattern>
+          <pattern id={`${uid}-dots`} width={5} height={5} patternUnits="userSpaceOnUse">
+            <circle cx={2.5} cy={2.5} r={1.1} fill={GREY.white} fillOpacity={0.8} />
+          </pattern>
+          <pattern id={`${uid}-cross`} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <path d="M 3 0 V 6 M 0 3 H 6" stroke={GREY.white} strokeWidth={1.1} strokeOpacity={0.75} />
+          </pattern>
+        </defs>
+        <Axes f={f} lo={lo} hi={hi} n={n} labels={labels} yLabel="Change since start (% points)" />
+        {months.map((_, i) => {
+          const cx = f.left + band * (i + 0.5)
+          let up = 0
+          let down = 0
+          return (
+            <g key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} opacity={hover === null || hover === i ? 1 : 0.55}>
+              <rect x={cx - band / 2} y={f.top} width={band} height={plotH} fill="transparent" />
+              {parts.map(p => {
+                const v = p.values[i]
+                const from = v >= 0 ? up : down
+                const to = from + v
+                if (v >= 0) up = to
+                else down = to
+                const top = Math.min(y(from), y(to))
+                const h = Math.abs(y(to) - y(from))
+                if (h < 0.5) return null
+                return (
+                  <g key={p.name} className="dv-fade" style={{ animationDelay: `${i * 45}ms` }}>
+                    <rect x={cx - barW / 2} y={top} width={barW} height={h} fill={p.color} stroke={GREY.white} strokeWidth={1} />
+                    <rect x={cx - barW / 2} y={top} width={barW} height={h} fill={`url(#${uid}-${p.texture})`} />
+                  </g>
+                )
+              })}
+              <line x1={cx - barW / 2 - 4} x2={cx + barW / 2 + 4} y1={y(totals[i])} y2={y(totals[i])} stroke={GREY.ink} strokeWidth={3} />
+              {(showAll || i === n - 1) && (
+                <text x={cx} y={Math.min(y(ups[i]), y(totals[i])) - 7} fontSize={11} textAnchor="middle" fill={GREY.ink} fontWeight={700}>
+                  {totals[i] > 0 ? '▲' : totals[i] < 0 ? '▼' : ''}{Math.abs(totals[i]).toFixed(1)}
+                </text>
+              )}
             </g>
           )
         })}
-        {(() => {
-          const cx = f.left + band * (n - 0.5)
-          const top = Math.min(y(total), y(0))
-          const h = Math.max(1.5, Math.abs(y(total) - y(0)))
-          return (
-            <g onMouseEnter={() => setHover(steps.length)} onMouseLeave={() => setHover(null)}>
-              <rect className="dv-fade" style={{ animationDelay: `${steps.length * 60}ms` }}
-                x={cx - barW / 2} y={top} width={barW} height={h} rx={3} fill={GREY.ink} />
-              <text x={cx} y={total >= 0 ? top - 6 : top + h + 14} fontSize={12} textAnchor="middle" fill={GREY.ink} fontWeight={700}>{signed(total)}</text>
-            </g>
-          )
-        })()}
       </svg>
       {hover !== null && (
-        <Tip x={f.left + band * (hover + 0.5)} y={f.top} width={width}>
-          {hover < steps.length ? (
-            <>
-              <div className="font-semibold">{months[hover].label}</div>
-              <div>Change in the month: {signed(steps[hover].to - steps[hover].from)} points</div>
-              <div>Level at month end: {signed(steps[hover].to)}</div>
-            </>
-          ) : (
-            <><div className="font-semibold">{totalLabel}</div><div>{signed(total)} since the start</div></>
-          )}
+        <Tip x={f.left + band * (hover + 0.5)} y={f.top + 24} width={width}>
+          <div className="font-semibold">End of {months[hover].label}: {signed(totals[hover])}</div>
+          {parts.map(p => <div key={p.name}>{p.name}: {signed(p.values[hover])} pts</div>)}
         </Tip>
       )}
     </div>

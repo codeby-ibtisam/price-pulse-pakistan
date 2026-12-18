@@ -1,11 +1,8 @@
 import { useState, useMemo } from 'react'
-import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, Cell, LabelList,
-} from 'recharts'
+import { Histogram, Lollipop, StepChart } from '../dv/AnalysisCharts'
 import { DashboardData, PredictionRow } from '../types'
 import { CountUp, PageHero } from '../dv/hero'
-import { GREY, HEAT_RAMP, heatGrey, heatText, WORD } from '../dv/chartStyle'
+import { WORD } from '../dv/chartStyle'
 
 interface Props { data: DashboardData }
 
@@ -18,13 +15,13 @@ const ALL_CITIES = [
 const DAY_MS = 86_400_000
 /** Price bands for the distribution chart (PKR); widths grow because prices span Rs 2 to Rs 6,500. */
 const PRICE_BANDS: { label: string; lo: number; hi: number }[] = [
-  { label: 'under Rs 50', lo: 0, hi: 50 },
-  { label: 'Rs 50–100', lo: 50, hi: 100 },
-  { label: 'Rs 100–250', lo: 100, hi: 250 },
-  { label: 'Rs 250–500', lo: 250, hi: 500 },
-  { label: 'Rs 500–1,000', lo: 500, hi: 1000 },
-  { label: 'Rs 1,000–2,500', lo: 1000, hi: 2500 },
-  { label: 'over Rs 2,500', lo: 2500, hi: Infinity },
+  { label: '<50', lo: 0, hi: 50 },
+  { label: '50–100', lo: 50, hi: 100 },
+  { label: '100–250', lo: 100, hi: 250 },
+  { label: '250–500', lo: 250, hi: 500 },
+  { label: '500–1k', lo: 500, hi: 1000 },
+  { label: '1k–2.5k', lo: 1000, hi: 2500 },
+  { label: '>2.5k', lo: 2500, hi: Infinity },
 ]
 
 export default function EDAPanel({ data }: Props) {
@@ -169,7 +166,7 @@ export default function EDAPanel({ data }: Props) {
           <div className="flex justify-between items-center mb-4">
             <div>
               <h3 className="text-headline-sm text-primary">SPI Price Trajectory — Test Period</h3>
-              <p className="text-[13px] text-on-surface-variant">Average price per test week, PKR; axis zoomed to the data range</p>
+              <p className="text-[13px] text-on-surface-variant">Average price per test week, PKR; a price holds until the next release, so each week is a step; axis zoomed to the data range</p>
             </div>
             <span className="text-label-sm text-on-surface-variant bg-surface-container px-2 py-1 rounded">
               {selectedCity === 'All Cities' ? 'National Avg' : selectedCity}
@@ -177,49 +174,23 @@ export default function EDAPanel({ data }: Props) {
               {selectedCommodityCode === 0 ? 'All Commodities' : commodities.find(c => c.code === selectedCommodityCode)?.name ?? ''}
             </span>
           </div>
-          <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={timeSeriesData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E4EBE7" />
-              <XAxis dataKey="week" tick={{ fontSize: 12, fill: '#55635D' }} />
-              <YAxis tick={{ fontSize: 12, fill: '#55635D' }} width={75}
-                domain={[(lo: number) => Math.floor((lo * 0.98) / 10) * 10, (hi: number) => Math.ceil((hi * 1.02) / 10) * 10]}
-                tickFormatter={v => `Rs ${v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(0)}`} />
-              <Tooltip
-                formatter={(v: number) => [`Rs ${v.toFixed(2)}`, 'Avg Price']}
-                contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
-              />
-              <Line
-                type="monotone" dataKey="avg" stroke="#13795A"
-                strokeWidth={2.5} dot={{ r: 4, fill: '#13795A' }} name="Avg Price" animationDuration={900} animationEasing="ease-out"
-              />
-            </LineChart>
-          </ResponsiveContainer>
+          <StepChart
+            points={timeSeriesData.map(d => ({ label: d.week, value: d.avg as number }))}
+            yLabel="Average price (PKR)"
+            fmt={v => `Rs ${v >= 1000 ? (v / 1000).toFixed(2) + 'k' : v.toFixed(0)}`}
+          />
         </div>
 
         {/* Distribution — 4 cols */}
         <div className="lg:col-span-4 glass-card p-5 flex flex-col">
           <h3 className="text-headline-sm text-primary">Price Distribution</h3>
           <p className="text-[13px] text-on-surface-variant mb-3">
-            How many test prices fall in each price range{topBand.count ? ` — most are ${topBand.label}` : ''}
+            How many test prices fall in each price range{topBand.count ? ` — most are Rs ${topBand.label}` : ''}
           </p>
-          <ResponsiveContainer width="100%" height={280}>
-            <BarChart data={histData} layout="vertical" margin={{ top: 4, right: 40, left: 4, bottom: 18 }}>
-              <CartesianGrid stroke="#E4EBE7" horizontal={false} />
-              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: '#55635D' }}
-                label={{ value: 'Prices (count)', position: 'insideBottom', offset: -12, fontSize: 12, fill: '#55635D' }} />
-              <YAxis type="category" dataKey="label" width={104} tick={{ fontSize: 12, fill: '#1F2D27' }} />
-              <Tooltip cursor={{ fill: '#f3f4f6' }}
-                contentStyle={{ borderRadius: 10, border: '1px solid #D5E0DA', boxShadow: '0 8px 24px rgba(11,61,46,0.14)', fontSize: 12 }}
-                formatter={(v: number) => [`${v} prices`, '']}
-              />
-              <Bar dataKey="count" radius={[0, 3, 3, 0]} animationDuration={900} animationEasing="ease-out">
-                {histData.map(d => (
-                  <Cell key={d.label} fill={d.label === topBand.label ? '#13795A' : '#9fc9bc'} />
-                ))}
-                <LabelList dataKey="count" position="right" fontSize={12} fill="#1F2D27" fontWeight={600} />
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+          <Histogram
+            bins={histData.map(d => ({ label: d.label, count: d.count, highlight: d.label === topBand.label }))}
+            xLabel="Price band (Rs; k = thousand)"
+          />
           <div className="mt-2 flex justify-between text-label-sm text-on-surface-variant">
             <span>Min: Rs {Math.min(...filteredPredictions.map((r: PredictionRow) => r.actual), edaSummary?.spi_min_pkr ?? 1.79).toFixed(2)}</span>
             <span>Max: Rs {Math.max(...filteredPredictions.map((r: PredictionRow) => r.actual), 0).toFixed(0)}</span>
@@ -249,44 +220,14 @@ export default function EDAPanel({ data }: Props) {
 
         {/* City heatmap — real data */}
         <div className="glass-card p-5 flex flex-col">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-headline-sm text-primary">City-wise Price Intensity</h3>
-            <div className="flex items-center gap-2">
-              <span className="text-[12px] text-on-surface-variant">Cheaper</span>
-              <div className="w-20 h-2.5 rounded-full" style={{ background: `linear-gradient(to right, ${HEAT_RAMP.join(', ')})` }} />
-              <span className="text-[12px] text-on-surface-variant">Dearer</span>
-            </div>
-          </div>
-          <div className="flex-1 grid grid-cols-4 gap-1">
-            {heatmapData.map(({ city, price }) => {
-              const isSelected = selectedCity === city
-              // Colour = how far the city is from the average of all cities: green cheaper, red dearer
-              const gap = cityAvg > 0 && price > 0 ? (price / cityAvg - 1) * 100 : 0
-              const fill = price > 0 ? heatGrey(gap, -cityGapMax, cityGapMax) : GREY.white
-              const ink = heatText(fill)
-              return (
-                <div
-                  key={city}
-                  className={`rounded flex flex-col items-center justify-center p-1 cursor-pointer transition-all
-                    ${isSelected ? 'ring-2 ring-primary ring-offset-1' : ''}`}
-                  style={{ background: fill, minHeight: 54 }}
-                  title={`${city}: Rs ${price.toFixed(0)} (${gap >= 0 ? '+' : ''}${gap.toFixed(1)}% vs average city)`}
-                  onClick={() => setSelectedCity(isSelected ? 'All Cities' : city)}
-                >
-                  <span className="text-[12px] font-semibold text-center leading-tight"
-                    style={{ color: ink }}>
-                    {city}
-                  </span>
-                  {price > 0 && (
-                    <span className="text-[11px] text-center leading-tight"
-                      style={{ color: ink }}>
-                      Rs {price >= 1000 ? (price / 1000).toFixed(1) + 'k' : price.toFixed(0)} · {gap >= 0 ? '▲' : '▼'}{Math.abs(gap).toFixed(0)}%
-                    </span>
-                  )}
-                </div>
-              )
-            })}
-          </div>
+          <h3 className="text-headline-sm text-primary">City-wise Price Intensity</h3>
+          <p className="text-[13px] text-on-surface-variant mb-3">How far each city's price is above (▲) or below (▼) the average city</p>
+          <Lollipop
+            rows={pricedCities.map(d => ({ name: d.city, value: cityAvg > 0 ? (d.price / cityAvg - 1) * 100 : 0, detail: `Rs ${d.price.toFixed(0)}` }))}
+            xLabel="Price vs the average city (%)"
+            selected={selectedCity}
+            onPick={c => setSelectedCity(selectedCity === c ? 'All Cities' : c)}
+          />
           <p className="text-label-sm text-on-surface-variant mt-3 text-center">
             {selectedCommodityCode === 0 ? 'All commodities' : commodities.find(c => c.code === selectedCommodityCode)?.name}
             {` · ▲ ${WORD.bad} = dearer than the average city, ▼ ${WORD.good} = cheaper · Click a city to filter`}
