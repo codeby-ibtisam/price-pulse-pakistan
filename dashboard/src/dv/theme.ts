@@ -38,26 +38,26 @@ const LIGHT: Palette = JSON.parse(JSON.stringify({ GREY, COLOR, STATUS, GROUP_CO
 
 const DARK: Palette = {
   GREY: {
-    ink: '#F5F5F7', main: '#E5E5EA', secondaryText: '#A1A1A6', context: '#48484A', grid: '#2C2C2E', axis: '#48484A',
-    white: '#1C1C1E', land: '#2C2C2E', landStroke: '#48484A', border: '#3A3A3C', tip: '#2C2C2E',
+    ink: '#F2F0FF', main: '#E2DFF5', secondaryText: '#A7A3C7', context: '#4A4570', grid: '#29254A', axis: '#4A4570',
+    white: '#1A1730', land: '#252142', landStroke: '#4A4570', border: '#322D55', tip: '#252142',
   },
   COLOR: {
-    primary: '#0A84FF', primaryFill: '#0A84FF', rise: '#E8664A', riseDark: '#F4927C', fallFill: '#1E4D3D',
-    fall: '#8FE3BF', warn: '#C29100', warnDark: '#FFD479', compare: '#9D6BF0', accent: '#0A84FF',
+    primary: '#8B7FFF', primaryFill: '#8B7FFF', rise: '#F0587E', riseDark: '#FF9BB3', fallFill: '#164A44',
+    fall: '#7EE6D6', warn: '#C88A14', warnDark: '#FFD68A', compare: '#B266E0', accent: '#8B7FFF',
   },
   STATUS: {
-    good: { fg: '#8FE3BF', bg: '#173A2E', solid: '#1FA67A' },
-    warn: { fg: '#FFD479', bg: '#3D3418', solid: '#C29100' },
-    bad: { fg: '#F4927C', bg: '#43231C', solid: '#E8664A' },
-    neutral: { fg: '#A1A1A6', bg: '#2C2C2E', solid: '#636366' },
+    good: { fg: '#7EE6D6', bg: '#123B38', solid: '#1FB5A3' },
+    warn: { fg: '#FFD68A', bg: '#3E3018', solid: '#C88A14' },
+    bad: { fg: '#FF9BB3', bg: '#46192A', solid: '#F0587E' },
+    neutral: { fg: '#A7A3C7', bg: '#252142', solid: '#6A6590' },
   },
   GROUP_COLOR: {
-    'energy and fuel': '#0A84FF', 'clothing and footwear': '#C29100', 'household items': '#9D6BF0', food: '#2A9BCC',
+    'energy and fuel': '#7C6CFF', 'clothing and footwear': '#C88A14', 'household items': '#F0587E', food: '#2AA6E0',
   },
-  SERIES: ['#0A84FF', '#2A9BCC', '#1FA67A', '#E8664A', '#9D6BF0', '#C29100'],
-  HEAT_RAMP: ['#1FA67A', '#187A5A', '#1E4D3D', '#3A3A3C', '#5A2A20', '#B4472F', '#E8664A'],
-  HEAT5: ['#1FA67A', '#1E4D3D', '#3A3A3C', '#5A2A20', '#E8664A'],
-  BAR_GRADIENT: { rise: ['#E8664A', '#E8664A'], fall: ['#1E4D3D', '#1E4D3D'], neutral: ['#0A84FF', '#0A84FF'] },
+  SERIES: ['#8B7FFF', '#1FB5A3', '#C88A14', '#3A9BE8', '#F0587E', '#B266E0'],
+  HEAT_RAMP: ['#1FB5A3', '#168A7D', '#164A44', '#322D55', '#5A2038', '#B23A5E', '#F0587E'],
+  HEAT5: ['#1FB5A3', '#164A44', '#322D55', '#5A2038', '#F0587E'],
+  BAR_GRADIENT: { rise: ['#F0587E', '#F0587E'], fall: ['#164A44', '#164A44'], neutral: ['#8B7FFF', '#8B7FFF'] },
 }
 
 /** Colour-blind overrides (Okabe-Ito vermillion / bluish green): only good/bad/amber change. */
@@ -68,8 +68,8 @@ const CB_LIGHT: Partial<Palette> = {
     bad: { fg: '#A64500', bg: '#FBE3D2', solid: '#D55E00' },
     neutral: LIGHT.STATUS.neutral,
   },
-  HEAT_RAMP: ['#006B4E', '#3FB58E', '#BFE6D8', '#EDEDF0', '#F7CBAE', '#E3803D', '#A64500'],
-  HEAT5: ['#006B4E', '#8FD3BC', '#E3E3E8', '#F5B48A', '#D55E00'],
+  HEAT_RAMP: ['#006B4E', '#3FB58E', '#BFE6D8', '#EFEDF8', '#F7CBAE', '#E3803D', '#A64500'],
+  HEAT5: ['#006B4E', '#8FD3BC', '#E4E1F0', '#F5B48A', '#D55E00'],
   BAR_GRADIENT: { rise: ['#D55E00', '#D55E00'], fall: ['#BFE6D8', '#BFE6D8'], neutral: LIGHT.BAR_GRADIENT.neutral },
 }
 const CB_DARK: Partial<Palette> = {
@@ -79,8 +79,8 @@ const CB_DARK: Partial<Palette> = {
     bad: { fg: '#FF9A5C', bg: '#4A2510', solid: '#E8712A' },
     neutral: DARK.STATUS.neutral,
   },
-  HEAT_RAMP: ['#1FB08A', '#178A6C', '#163D33', '#3A3A3C', '#6B3A1C', '#B8571C', '#E8712A'],
-  HEAT5: ['#1FB08A', '#163D33', '#3A3A3C', '#6B3A1C', '#E8712A'],
+  HEAT_RAMP: ['#1FB08A', '#178A6C', '#163D33', '#322D55', '#6B3A1C', '#B8571C', '#E8712A'],
+  HEAT5: ['#1FB08A', '#163D33', '#322D55', '#6B3A1C', '#E8712A'],
   BAR_GRADIENT: { rise: ['#E8712A', '#E8712A'], fall: ['#163D33', '#163D33'], neutral: DARK.BAR_GRADIENT.neutral },
 }
 

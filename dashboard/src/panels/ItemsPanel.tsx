@@ -140,10 +140,10 @@ export default function ItemsPanel({ dv }: { dv: DvData }) {
           ? <>Biggest fall: <b className="text-white">{bottom.name}</b> ({fmtPct(bottom.value)}). Below: which items moved, which jump around every week, and where the same item costs much more.</>
           : 'Below: which items moved, which jump around every week, and where the same item costs much more.'}
         facts={[
-          { icon: 'trending_up', value: risers, label: 'items got dearer', tone: 'bad' },
-          { icon: 'trending_down', value: fallers, label: 'items got cheaper', tone: 'good' },
-          { icon: 'bolt', value: v4Rows[0]?.name ?? '–', label: v4Rows[0] ? `jumps most: ${fmtPct(v4Rows[0].value, 1, false)} a week` : 'jumps most', tone: 'warn' },
-          { icon: 'compare_arrows', value: v8Name || '–', label: v8Top ? `${(v8Top.dearest_price / v8Top.cheapest_price).toFixed(1)}× dearer in ${v8Top.dearest_city}` : 'biggest city gap' },
+          { icon: 'trending_up', value: risers, title: 'Got dearer', badge: `of ${risers + fallers} items`, label: 'items that cost more than on the start date', help: 'Items whose price is higher now than at the start of the chosen period.', tone: 'bad' },
+          { icon: 'trending_down', value: fallers, title: 'Got cheaper', badge: `of ${risers + fallers} items`, label: 'items that cost less than on the start date', help: 'Items whose price is lower now than at the start of the chosen period.', tone: 'good' },
+          { icon: 'bolt', value: v4Rows[0]?.name ?? '–', title: 'Jumps most', badge: v4Rows[0] ? `±${fmtPct(v4Rows[0].value, 1, false)} a week` : undefined, label: 'least predictable price', help: 'Average size of the week-to-week change, up or down. A big number means the price is hard to plan for.', tone: 'warn' },
+          { icon: 'compare_arrows', value: v8Name || '–', title: 'Biggest city gap', badge: v8Top ? `${(v8Top.dearest_price / v8Top.cheapest_price).toFixed(1)}× in ${v8Top.dearest_city}` : undefined, label: v8Top ? `dearest city vs ${v8Top.cheapest_city}` : 'biggest city gap', help: 'The item whose price differs most between its cheapest and its dearest city in the latest release.' },
         ]}
       />
       <ChartFrame

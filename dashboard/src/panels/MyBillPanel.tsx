@@ -156,10 +156,10 @@ export default function MyBillPanel({ dv }: { dv: DvData }) {
           </div>
         }
         facts={[
-          { icon: 'history', value: costFrom, format: v => fmtRs(v), label: `before: ${dA}` },
-          { icon: 'shopping_cart', value: costTo, format: v => fmtRs(v), label: `now: ${dB}` },
-          { icon: up ? 'arrow_upward' : 'arrow_downward', value: Math.abs(diff), format: v => `${up ? '▲' : '▼'} ${fmtRs(v)}`, label: `${up ? 'more' : 'less'} every month (${absPct(diffPct)})`, tone: up ? 'bad' : 'good' },
-          { icon: 'calendar_month', value: Math.abs(diff) * MONTHS_PER_YEAR, format: v => fmtRs(v), label: `${up ? 'extra' : 'saved'} in a year`, tone: up ? 'bad' : 'good' },
+          { icon: 'history', value: costFrom, format: v => fmtRs(v), title: 'Bill before', badge: dA, label: 'your list at the old prices', help: 'What your monthly shopping list cost at the prices of the first date.' },
+          { icon: 'shopping_cart', value: costTo, format: v => fmtRs(v), title: 'Bill now', badge: dB, label: 'the same list at today’s prices', help: 'The same shopping list at the prices of the second date.' },
+          { icon: up ? 'arrow_upward' : 'arrow_downward', value: Math.abs(diff), format: v => `${up ? '▲' : '▼'} ${fmtRs(v)}`, title: up ? 'Extra each month' : 'Saved each month', badge: `${up ? '▲' : '▼'} ${absPct(diffPct)}`, label: `you pay ${up ? 'more' : 'less'} for the same things`, help: 'Bill now minus bill before, for the same list in the same city.', tone: up ? 'bad' : 'good' },
+          { icon: 'calendar_month', value: Math.abs(diff) * MONTHS_PER_YEAR, format: v => fmtRs(v), title: up ? 'Extra in a year' : 'Saved in a year', badge: '× 12 months', label: 'if prices stay where they are', help: 'The monthly difference times 12. It assumes prices stay at today’s level.', tone: up ? 'bad' : 'good' },
         ]}
       />
 

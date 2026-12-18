@@ -80,6 +80,9 @@ function GlanceCard({ icon, title, children, link, onClick, accent = COLOR.prima
 }
 
 /** Overview: hero summary, four headline cards, the price-level chart and an "everything at a glance" grid. */
+/** Item name without the pack size, e.g. "LPG cylinder (11.67 kg)" -> "LPG cylinder". */
+const shortName = (n: string) => n.replace(/\s*\(.*\)\s*$/, '')
+
 export default function OverviewPanel({ dv, onOpen, model }: Props) {
   const { meta } = dv
   const items = useMemo(() => itemMap(meta), [meta])
@@ -181,25 +184,30 @@ export default function OverviewPanel({ dv, onOpen, model }: Props) {
       </section>
 
       {/* KPI row */}
-      <section className="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4" aria-label="Summary">
-        <KpiTile dark icon="monitoring" label={`Overall price level · ${place}`} tone={up ? 'bad' : 'good'} value={fmtPct(overall)}>
-          <div className="mt-3 flex items-end justify-between gap-2">
-            <p className="text-[12px] text-white/75">
-              <b className="text-white">▲ {dearer}</b> dearer · <b className="text-white">▼ {movers.length - dearer}</b> cheaper
-            </p>
-             <Sparkline values={index} color={COLOR.primary} width={90} height={30} />
-          </div>
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4" aria-label="Summary">
+        <KpiTile icon="monitoring" title="Overall price level" tone={up ? 'bad' : 'good'}
+          value={`${up ? '▲' : '▼'} ${Math.abs(overall).toFixed(1)}%`}
+          badge={`▲ ${dearer} dearer · ▼ ${movers.length - dearer} cheaper`}
+          note={`${place}, since ${fmtDate(meta.weeks[first])}`}
+          help="How much the 51 essentials cost now compared with the first release, each item counted equally. ▲ = dearer, ▼ = cheaper.">
+          <div className="mt-2 -mb-1"><Sparkline values={index} color={GREY.ink} width={120} height={26} /></div>
         </KpiTile>
         <KpiTile icon={weekChange > 0 ? 'arrow_upward' : weekChange < 0 ? 'arrow_downward' : 'remove'}
-          label="Latest week" tone={weekChange > 0 ? 'bad' : weekChange < 0 ? 'good' : undefined} value={fmtPct(weekChange, 1)} delay={0.06}>
-          <p className="mt-3 text-[12px] text-ink-2">{pair ? `${fmtDate(meta.weeks[pair[1]])} vs ${fmtDate(meta.weeks[pair[0]])}` : ''}</p>
-        </KpiTile>
-        <KpiTile icon="trending_up" label="Biggest riser" tone="bad" value={`${riser.name} ${fmtPct(riser.pct, 0)}`} delay={0.12}>
-          <p className="mt-3 text-[12px] text-ink-2 truncate">{fmtPkr(riser.from)} → {fmtPkr(riser.to)} {perUnit(riser.unit)}</p>
-        </KpiTile>
-        <KpiTile icon="trending_down" label="Biggest faller" tone="good" value={`${faller.name} ${fmtPct(faller.pct, 0)}`} delay={0.18}>
-          <p className="mt-3 text-[12px] text-ink-2 truncate">{fmtPkr(faller.from)} → {fmtPkr(faller.to)} {perUnit(faller.unit)}</p>
-        </KpiTile>
+          title="Latest week" tone={weekChange > 0 ? 'bad' : weekChange < 0 ? 'good' : undefined} delay={0.06}
+          value={`${weekChange > 0 ? '▲' : weekChange < 0 ? '▼' : ''} ${Math.abs(weekChange).toFixed(2)}%`}
+          badge={pair ? fmtDate(meta.weeks[pair[1]]) : undefined}
+          note={pair ? `compared with ${fmtDate(meta.weeks[pair[0]])}` : undefined}
+          help="Change of the overall price level between the last two PBS releases." />
+        <KpiTile icon="trending_up" title="Biggest riser" tone="bad" delay={0.12}
+          value={shortName(riser.name)}
+          badge={`▲ ${Math.abs(riser.pct).toFixed(0)}% since ${fmtDate(meta.weeks[first], false)}`}
+          note={`${fmtPkr(riser.from)} → ${fmtPkr(riser.to)} ${perUnit(riser.unit)}`}
+          help={`The item whose price rose most since the first release: ${riser.name}.`} />
+        <KpiTile icon="trending_down" title="Biggest faller" tone="good" delay={0.18}
+          value={shortName(faller.name)}
+          badge={`▼ ${Math.abs(faller.pct).toFixed(0)}% since ${fmtDate(meta.weeks[first], false)}`}
+          note={`${fmtPkr(faller.from)} → ${fmtPkr(faller.to)} ${perUnit(faller.unit)}`}
+          help={`The item whose price fell most since the first release: ${faller.name}.`} />
       </section>
 
       {/* Main chart + top risers */}

@@ -84,10 +84,10 @@ export default function PreprocessingPanel({ data }: Props) {
         title={<>The data needed almost no repair: <span className="text-good">{p.null_cells} empty cells</span>, every real price kept</>}
         subtitle="Each cleaning step below states what we did and why. Missing weeks are filled by interpolation and marked as estimated; zero prices are kept as “not sold”."
         facts={[
-          { icon: 'check_circle', value: p.final_records, label: 'final records, all kept', tone: 'good' },
-          { icon: 'content_copy', value: p.null_cells, label: 'empty cells to fill', tone: 'good' },
-          { icon: 'event_busy', value: p.missing_weeks, label: 'weeks not published by PBS', tone: 'warn' },
-          { icon: 'block', value: p.zero_prices, label: 'zero prices kept as “not sold”', tone: 'warn' },
+          { icon: 'check_circle', value: p.final_records, title: 'Records kept', badge: 'all of them', label: 'item-weeks after cleaning', help: 'Rows (one item in one week) left after cleaning. None were dropped.', tone: 'good' },
+          { icon: 'content_copy', value: p.null_cells, title: 'Empty cells', badge: 'nothing to fill', label: 'missing values in the table', help: 'Blank cells in the PBS tables that would need filling.', tone: 'good' },
+          { icon: 'event_busy', value: p.missing_weeks, title: 'Missing weeks', badge: 'shown as estimates', label: 'weeks PBS did not publish', help: 'Weeks with no PBS release. Charts fill them by interpolation and mark them as estimated; models do not use them.', tone: 'warn' },
+          { icon: 'block', value: p.zero_prices, title: 'Zero prices', badge: 'kept as “not sold”', label: 'item not sold in that city', help: 'A zero means the item is not sold there, not that it is free. It is shown as not available.', tone: 'warn' },
         ]}
       />
 

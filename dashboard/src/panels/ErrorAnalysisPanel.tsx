@@ -157,10 +157,10 @@ export default function ErrorAnalysisPanel({ data }: Props) {
           </label>
         }
         facts={[
-          { icon: 'check_circle', value: nClose, label: `forecasts within ±${CLOSE_PCT}% (good)`, tone: 'good' },
-          { icon: 'error', value: errDots.filter(d => Math.abs(d.pct) > CLOSE_PCT && Math.abs(d.pct) <= WARN_PCT).length, label: `off by ${CLOSE_PCT}–${WARN_PCT}% (fair)`, tone: 'warn' },
-          { icon: 'warning', value: errDots.filter(d => Math.abs(d.pct) > WARN_PCT).length, label: `off by more than ${WARN_PCT}% (poor)`, tone: 'bad' },
-          { icon: 'balance', value: mStats ? fitLabel(mStats.TrainTestRatio) : '–', label: mStats ? `test ÷ train error ${mStats.TrainTestRatio.toFixed(2)}×` : 'overfitting', tone: mStats ? ({ good: 'good', warn: 'warn', bad: 'bad', neutral: undefined } as const)[fitStatus(mStats.TrainTestRatio)] : undefined },
+          { icon: 'check_circle', value: nClose, title: 'Good forecasts', badge: `within ±${CLOSE_PCT}%`, label: 'test forecasts that were close', help: `Forecasts that missed the real price by ${CLOSE_PCT}% or less.`, tone: 'good' },
+          { icon: 'error', value: errDots.filter(d => Math.abs(d.pct) > CLOSE_PCT && Math.abs(d.pct) <= WARN_PCT).length, title: 'Fair forecasts', badge: `off by ${CLOSE_PCT}–${WARN_PCT}%`, label: 'usable but not exact', help: `Forecasts that missed by between ${CLOSE_PCT}% and ${WARN_PCT}%.`, tone: 'warn' },
+          { icon: 'warning', value: errDots.filter(d => Math.abs(d.pct) > WARN_PCT).length, title: 'Poor forecasts', badge: `off by > ${WARN_PCT}%`, label: 'mostly sudden price jumps', help: `Forecasts that missed by more than ${WARN_PCT}%.`, tone: 'bad' },
+          { icon: 'balance', value: mStats ? fitLabel(mStats.TrainTestRatio) : '–', title: 'Overfitting', badge: mStats ? `test ÷ train ${mStats.TrainTestRatio.toFixed(2)}×` : undefined, label: 'error on new weeks vs training weeks', help: 'Test error divided by training error. Close to 1 means the model works as well on new weeks as on the weeks it learned from.', tone: mStats ? ({ good: 'good', warn: 'warn', bad: 'bad', neutral: undefined } as const)[fitStatus(mStats.TrainTestRatio)] : undefined },
         ]}
       />
 
@@ -192,7 +192,7 @@ export default function ErrorAnalysisPanel({ data }: Props) {
                   { label: 'R²', val: mStats.R2.toFixed(4) },
                   { label: 'Train/Test', val: `${mStats.TrainTestRatio.toFixed(2)}×` },
                 ].map(({ label, val }) => (
-                  <div key={label} className="bg-white/50 rounded p-2">
+                  <div key={label} className="bg-surface rounded-[13px] p-2.5">
                     <p className="text-[10px] text-on-surface-variant">{label}</p>
                     <p className="text-body-sm font-semibold data-mono">{val}</p>
                   </div>

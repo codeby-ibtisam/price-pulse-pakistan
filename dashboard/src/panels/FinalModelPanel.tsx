@@ -132,10 +132,10 @@ export default function FinalModelPanel({ data }: Props) {
           : <>{winner} is the final model</>}
         subtitle={<>Chosen from 6 models because it has the lowest test error{w ? ` (average miss ${pkr(w.MAE)})` : ''}{lowestRmse === winner ? ' and the lowest RMSE' : ''}, without overfitting. Pick an item below to see its forecast.</>}
         facts={[
-          { icon: 'workspace_premium', value: winner, label: 'winning model', tone: 'good' },
-          { icon: 'target', value: w ? 100 - w.MAPE : 0, format: v => `${v.toFixed(1)}%`, label: 'accuracy (100% − MAPE)', tone: 'good' },
-          { icon: 'date_range', value: 8, label: 'unseen test weeks' },
-          { icon: 'shopping_basket', value: 51, label: 'items forecast each week' },
+          { icon: 'workspace_premium', value: winner, title: 'Winning model', badge: 'lowest test error', label: 'chosen by MAE, RMSE, MAPE and R²', help: 'The model with the lowest error on the test weeks it never saw.', tone: 'good' },
+          { icon: 'target', value: w ? 100 - w.MAPE : 0, format: v => `${v.toFixed(1)}%`, title: 'Accuracy', badge: '100% − MAPE', label: 'on the unseen test weeks', help: 'MAPE is the average % miss; accuracy is 100% minus it.', tone: 'good' },
+          { icon: 'date_range', value: 8, title: 'Test weeks', badge: 'last 8 releases', label: 'never seen during training', help: 'The model was trained on earlier weeks only and tested on the last 8, in time order.' },
+          { icon: 'shopping_basket', value: 51, title: 'Items forecast', badge: 'every week', label: 'one next-week price per item', help: 'The model forecasts next week’s national price of each of the 51 items.' },
         ]}
       />
 

@@ -72,42 +72,75 @@ export interface HeroFact {
   icon: string
   /** A number counts up; a string is shown as it is. */
   value: number | string
+  /** Short card title (e.g. "Biggest riser"). Falls back to `label`. */
+  title?: string
+  /** Line under the value; with a title it is the small note at the bottom. */
   label: string
+  /** Short fact in a pill under the value. */
+  badge?: string
+  /** Text behind the ? button: what the number means and how it was made. */
+  help?: string
   format?: (v: number) => string
-  /** Optional colour for the value (e.g. red for a rise). */
+  /** Meaning of the card: fills it rise-red, fall-green or amber; none = plain card. */
   tone?: 'bad' | 'good' | 'warn'
 }
 
+/** The round ? button on a KPI card: opens a short explanation (click, Enter, Esc to close). */
+function HelpButton({ text, title }: { text: string; title: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <span className="relative shrink-0" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false) }}>
+      <button type="button" aria-label={`What is "${title}"?`} aria-expanded={open}
+        onClick={() => setOpen(o => !o)} onKeyDown={e => { if (e.key === 'Escape') setOpen(false) }}
+        className="kpi-help w-7 h-7 rounded-full flex items-center justify-center text-[14px] font-bold leading-none">?</button>
+      {open && (
+        <span role="tooltip" className="kpi-tip absolute right-0 top-9 z-30 w-[240px] rounded-[13px] p-3 text-[13px] leading-5 font-medium text-left">
+          {text}
+        </span>
+      )}
+    </span>
+  )
+}
+
 /**
- * One KPI card: label, round icon, big value and an optional footer.
- * `dark` gives the single dark-green highlight card of a row.
+ * One KPI card (GridPlan style): round icon + title + ? help on top, a big value,
+ * a pill with the key fact and a one-line note. The card fill says what the
+ * number means (rise / fall / watch / plain); the ▲/▼ and words say it too.
  */
-export function KpiTile({ icon, label, value, tone, dark = false, delay = 0, children }: {
+export function KpiTile({ icon, label, title, value, tone, badge, note, help, delay = 0, children }: {
   icon: string
-  label: ReactNode
+  /** Old name for the title. */
+  label?: ReactNode
+  title?: ReactNode
   value: ReactNode
   tone?: 'bad' | 'good' | 'warn'
+  badge?: ReactNode
+  note?: ReactNode
+  help?: string
+  /** Ignored: every card is filled by its meaning now. */
   dark?: boolean
   delay?: number
   children?: ReactNode
 }) {
-  // On the one filled (accent) card every text is white; the ▲/▼ in the value carries the direction
-  const valueColor = dark ? undefined : tone ? STATUS[tone].fg : GREY.ink
+  const head = title ?? label
   const long = typeof value === 'string' && value.length > 14
   return (
     <div style={{ animationDelay: `${delay}s` }}
-      className={`hero-fact kpi-card !rounded-[26px] pt-[18px] pr-[18px] pb-5 pl-5 flex flex-col min-w-0 ${dark ? 'kpi-dark text-on-accent' : 'bg-surface'}`}>
-      <div className="flex items-start justify-between gap-2">
-        <p className={`text-[13px] leading-[1.3] font-medium line-clamp-2 ${dark ? 'text-white/75' : 'text-ink-2'}`}>{label}</p>
-        <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${dark ? 'bg-white/15 text-on-accent' : ''}`}
-          style={dark ? undefined : { background: tone ? STATUS[tone].bg : GREY.land, color: tone ? STATUS[tone].fg : COLOR.primary }}>
-          <span className="material-symbols-outlined text-[20px]">{icon}</span>
+      className={`hero-fact kpi-card kpi-${tone ?? 'plain'} !rounded-[26px] p-5 flex flex-col min-w-0 text-ink`}>
+      <div className="flex items-center gap-2.5">
+        <span className="kpi-icon w-9 h-9 rounded-full flex items-center justify-center shrink-0">
+          <span className="material-symbols-outlined text-[19px]">{icon}</span>
         </span>
+        <p className="flex-1 min-w-0 text-[15px] leading-[1.25] font-semibold line-clamp-2">{head}</p>
+        {help && <HelpButton text={help} title={typeof head === 'string' ? head : 'this number'} />}
       </div>
-      <p className={`mt-2 font-bold num tracking-[-0.03em] line-clamp-2 break-words ${long ? 'text-[17px] md:text-[24px] leading-[1.15]' : 'text-[28px] md:text-[36px] leading-none'}`}
-        style={{ color: valueColor }}>
+      <p className={`mt-4 font-bold num tracking-[-0.03em] line-clamp-2 break-words ${long ? 'text-[20px] md:text-[26px] leading-[1.15]' : 'text-[30px] md:text-[38px] leading-none'}`}>
         {value}
       </p>
+      {badge && (
+        <span className="kpi-pill self-start mt-3 max-w-full truncate rounded-full px-2.5 h-7 inline-flex items-center text-[13px] font-semibold num">{badge}</span>
+      )}
+      {note && <p className="mt-3 text-[13px] leading-[1.35] kpi-note line-clamp-2">{note}</p>}
       {children}
     </div>
   )
@@ -137,9 +170,10 @@ export function PageHero({ title, subtitle, facts = [], right }: {
         {right && <div className="dv-controls flex flex-wrap items-end gap-3 max-w-full min-w-0">{right}</div>}
       </div>
       {facts.length > 0 && (
-        <div className={`grid grid-cols-2 gap-4 ${facts.length >= 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
+        <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 ${facts.length >= 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
           {facts.map((f, i) => (
-            <KpiTile key={f.label} icon={f.icon} label={f.label} tone={f.tone} dark={i === 0} delay={0.05 + i * 0.06}
+            <KpiTile key={f.label} icon={f.icon} title={f.title ?? f.label} tone={f.tone} delay={0.05 + i * 0.06}
+              badge={f.badge} note={f.title ? f.label : undefined} help={f.help}
               value={typeof f.value === 'number'
                 ? <CountUp value={f.value} format={f.format ?? (v => Math.round(v).toLocaleString('en-US'))} />
                 : f.value} />

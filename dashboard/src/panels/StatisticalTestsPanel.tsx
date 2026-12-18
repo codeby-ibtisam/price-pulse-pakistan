@@ -106,10 +106,10 @@ export default function StatisticalTestsPanel({ data }: Props) {
         title={<>Prices follow a trend and {lbAll ? 'each week strongly echoes the last' : 'weeks are only loosely linked'}, so the forecast must respect time order</>}
         subtitle="These tests decide how the models are built: the train-test split keeps weeks in order (no shuffling), and last weeks’ prices are used as inputs."
         facts={[
-          { icon: 'trending_up', value: adfStationary ? 'Steady level' : 'Has a trend', label: `ADF p = ${s.adf.p_value.toFixed(3)}, KPSS p = ${s.kpss.p_value.toFixed(3)}`, tone: adfStationary ? 'good' : 'warn' },
-          { icon: 'repeat', value: s.pacf[0] ?? 0, format: v => v.toFixed(2), label: 'link to last week (PACF lag 1)', tone: 'good' },
-          { icon: 'stacked_line_chart', value: `${acfAllSig} of ${s.acf.length}`, label: 'past weeks clearly related (ACF)' },
-          { icon: 'query_stats', value: swNormal ? 'Normal' : 'Not normal', label: `Shapiro-Wilk p = ${s.shapiro.p_value.toFixed(4)}`, tone: swNormal ? 'good' : 'warn' },
+          { icon: 'trending_up', value: adfStationary ? 'Steady level' : 'Has a trend', title: 'Trend test', help: 'ADF and KPSS check whether prices drift over time (trend) or move around a steady level.', label: `ADF p = ${s.adf.p_value.toFixed(3)}, KPSS p = ${s.kpss.p_value.toFixed(3)}`, tone: adfStationary ? 'good' : 'warn' },
+          { icon: 'repeat', value: s.pacf[0] ?? 0, format: v => v.toFixed(2), title: 'Link to last week', badge: 'PACF lag 1', label: 'close to 1 = this week ≈ last week', help: 'Partial autocorrelation at lag 1: how much this week’s price follows last week’s.', tone: 'good' },
+          { icon: 'stacked_line_chart', value: `${acfAllSig} of ${s.acf.length}`, title: 'Related past weeks', badge: 'ACF', label: 'lags outside the significance band', help: 'Autocorrelation: how many of the past weeks are clearly related to this week.' },
+          { icon: 'query_stats', value: swNormal ? 'Normal' : 'Not normal', title: 'Shape of changes', help: 'Shapiro-Wilk test: are the weekly changes bell-shaped (normal)?', label: `Shapiro-Wilk p = ${s.shapiro.p_value.toFixed(4)}`, tone: swNormal ? 'good' : 'warn' },
         ]}
       />
 

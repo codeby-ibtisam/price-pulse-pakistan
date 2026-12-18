@@ -153,10 +153,10 @@ export default function CitiesPanel({ dv }: { dv: DvData }) {
           ? <>A basket worth <b className="text-white">Rs 1,000</b> at the national average costs about <b className="text-warn">{fmtRs(indexToRs(v2Top.value))}</b> in {v2Top.name} and <b className="text-good">{fmtRs(indexToRs(v2Bottom.value))}</b> in {v2Bottom.name}.</>
           : undefined}
         facts={[
-          { icon: 'arrow_upward', value: aboveNow, label: 'cities dearer than national', tone: 'bad' },
-          { icon: 'arrow_downward', value: v2Rows.filter(r => r.value !== null).length - aboveNow, label: 'cities cheaper or equal', tone: 'good' },
-          { icon: 'push_pin', value: always.length, label: 'cities dearer every week', tone: 'warn' },
-          { icon: 'map', value: lowest.prov, label: `cheapest region (${Math.round(lowest.above * 100)}% of weeks dearer)` },
+          { icon: 'arrow_upward', value: aboveNow, title: 'Dearer cities', badge: `of ${v2Rows.filter(r => r.value !== null).length} cities`, label: 'above the national average this week', help: 'Cities whose prices, averaged over all items, are above the national average in the chosen week.', tone: 'bad' },
+          { icon: 'arrow_downward', value: v2Rows.filter(r => r.value !== null).length - aboveNow, title: 'Cheaper cities', badge: 'at or below national', label: 'cheaper or equal this week', help: 'Cities at or below the national average in the chosen week.', tone: 'good' },
+          { icon: 'event_repeat', value: always.length, title: 'Always dearer', badge: 'every release', label: 'cities above national in all weeks', help: 'Cities that were above the national average in every single PBS release.', tone: 'warn' },
+          { icon: 'map', value: lowest.prov, title: 'Cheapest region', badge: `dearer in ${Math.round(lowest.above * 100)}% of weeks`, label: 'province with the lowest prices', help: 'Province whose cities were least often above the national average, across all releases and cities.' },
         ]}
       />
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">

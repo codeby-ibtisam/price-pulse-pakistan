@@ -13,20 +13,20 @@
       /* Opening splash: shown at once, before the app's JavaScript arrives; App.tsx fades it out */
       /* Flat page with the round blue mark (docs/DV_STYLE_GUIDE.md); light or dark like the saved theme */
       #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center;
-        background: #F5F5F7; color: #1D1D1F; font-family: 'Google Sans Flex', system-ui, sans-serif; font-variation-settings: 'ROND' 100;
+        background: #F4F2FB; color: #1E1B3A; font-family: 'Google Sans Flex', system-ui, sans-serif; font-variation-settings: 'ROND' 100;
         transition: opacity .32s cubic-bezier(.2,.8,.2,1); }
-      html.dark #splash { background: #0B0B0D; color: #F5F5F7; }
+      html.dark #splash { background: #0E0C1A; color: #F2F0FF; }
       #splash.splash-out { opacity: 0; pointer-events: none; }
       #splash .sp-logo { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-        background: #007AFF; animation: sp-up .4s cubic-bezier(.2,.8,.2,1) both; }
-      html.dark #splash .sp-logo { background: #0A84FF; }
+        background: linear-gradient(135deg, #5B4CF0, #B04FD6); animation: sp-up .4s cubic-bezier(.2,.8,.2,1) both; }
+      html.dark #splash .sp-logo { background: linear-gradient(135deg, #6C5CFF, #B266E0); }
       #splash .sp-logo path, #splash .sp-logo rect { stroke-dasharray: 60; stroke-dashoffset: 60; animation: sp-draw .6s cubic-bezier(.2,.8,.2,1) .3s forwards; }
       #splash h1 { margin: 24px 0 0; font-size: 40px; font-weight: 700; letter-spacing: -.03em; animation: sp-up .4s cubic-bezier(.2,.8,.2,1) .15s both; }
-      #splash p { margin: 10px 0 0; font-size: 15px; font-weight: 500; color: #6E6E73; animation: sp-up .4s cubic-bezier(.2,.8,.2,1) .25s both; }
-      html.dark #splash p { color: #A1A1A6; }
-      #splash .sp-bar { margin-top: 24px; width: 150px; height: 4px; border-radius: 4px; background: #E3E3E8; overflow: hidden; }
-      html.dark #splash .sp-bar { background: #3A3A3C; }
-      #splash .sp-bar span { display: block; height: 100%; width: 85%; border-radius: 4px; background: #007AFF;
+      #splash p { margin: 10px 0 0; font-size: 15px; font-weight: 500; color: #6B6789; animation: sp-up .4s cubic-bezier(.2,.8,.2,1) .25s both; }
+      html.dark #splash p { color: #A7A3C7; }
+      #splash .sp-bar { margin-top: 24px; width: 150px; height: 4px; border-radius: 4px; background: #E4E1F0; overflow: hidden; }
+      html.dark #splash .sp-bar { background: #322D55; }
+      #splash .sp-bar span { display: block; height: 100%; width: 85%; border-radius: 4px; background: linear-gradient(90deg, #5B4CF0, #0FA898);
         transform-origin: left; animation: sp-load 1.6s cubic-bezier(.2,.8,.2,1) .4s both; transition: width .32s ease; }
       #splash.splash-done .sp-bar span { width: 100%; }
       @keyframes sp-draw { to { stroke-dashoffset: 0; } }

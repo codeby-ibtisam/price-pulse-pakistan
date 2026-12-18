@@ -25,7 +25,7 @@ export function NewReleaseToast({ date }: { date: string }) {
   return (
     <div
       role="status"
-      className="fixed bottom-[84px] md:bottom-5 right-5 z-50 max-w-[340px] rounded-[22px] bg-accent text-on-accent p-4 page-enter"
+      className="fixed bottom-[84px] md:bottom-5 right-5 z-50 max-w-[340px] rounded-[22px] bg-accent-grad p-4 page-enter"
     >
       <div className="flex items-start gap-3">
         <span className="material-symbols-outlined text-white" aria-hidden>update</span>

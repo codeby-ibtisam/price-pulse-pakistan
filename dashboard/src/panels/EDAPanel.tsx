@@ -152,10 +152,10 @@ export default function EDAPanel({ data }: Props) {
           </div>
         }
         facts={[
-          { icon: 'event_repeat', value: edaSummary?.n_weeks ?? 56, label: stats ? `weeks, ${monthYear(stats.preprocessing.first_week)} – ${monthYear(stats.preprocessing.last_week)}` : 'weeks' },
-          { icon: 'shopping_basket', value: selectedCommodityCode === 0 ? (edaSummary?.n_commodities ?? 51) : 1, label: 'items shown' },
-          { icon: 'location_city', value: selectedCity === 'All Cities' ? (edaSummary?.n_cities ?? 17) : 1, label: 'cities shown' },
-          { icon: 'sell', value: latestActual, format: v => `Rs ${Math.round(v).toLocaleString('en-US')}`, label: `latest average price${nTestWeeks ? `, ${weekLabel(nTestWeeks)}` : ''}`, tone: 'warn' },
+          { icon: 'event_repeat', value: edaSummary?.n_weeks ?? 56, title: 'Weeks of data', help: 'Number of PBS weekly releases used in this analysis.', label: stats ? `weeks, ${monthYear(stats.preprocessing.first_week)} – ${monthYear(stats.preprocessing.last_week)}` : 'weeks' },
+          { icon: 'shopping_basket', value: selectedCommodityCode === 0 ? (edaSummary?.n_commodities ?? 51) : 1, title: 'Items', badge: selectedCommodityCode === 0 ? 'all essentials' : 'one item', label: 'items shown in the charts', help: 'How many items the charts below use; pick one item with the filter.' },
+          { icon: 'location_city', value: selectedCity === 'All Cities' ? (edaSummary?.n_cities ?? 17) : 1, title: 'Cities', badge: selectedCity === 'All Cities' ? 'all cities' : selectedCity, label: 'cities shown in the charts', help: 'How many cities the charts below use; pick one city with the filter.' },
+          { icon: 'sell', value: latestActual, format: v => `Rs ${Math.round(v).toLocaleString('en-US')}`, title: 'Latest average price', help: 'Average of the selected prices in the latest week (rupees, mixed units).', label: `latest average price${nTestWeeks ? `, ${weekLabel(nTestWeeks)}` : ''}`, tone: 'warn' },
         ]}
       />
 

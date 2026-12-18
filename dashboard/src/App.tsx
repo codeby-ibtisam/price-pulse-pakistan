@@ -15,8 +15,7 @@ import DataFooter from './dv/DataFooter'
 import MyBillPanel from './panels/MyBillPanel'
 import { useDvData, useNewRelease } from './dv/loadDv'
 import { NewReleaseToast } from './dv/NewReleaseToast'
-import { Sparkline } from './dv/hero'
-import { COLOR, STATUS, StatusKey, fmtDate, fmtDateTick, toMs } from './dv/chartStyle'
+import { STATUS, StatusKey, fmtDateTick, toMs } from './dv/chartStyle'
 import { ThemeChoice, applyTheme, loadTheme, saveTheme } from './dv/theme'
 
 const NAV_ITEMS: NavItem[] = [
@@ -77,10 +76,7 @@ function ThemeControls({ theme, onChange }: { theme: ThemeChoice; onChange: (t: 
 const TAB_BAR: PanelId[] = ['overview', 'my-bill', 'items', 'cities']
 
 const NO_CACHE: RequestInit = { cache: 'no-cache' }
-const DAY_MS = 86_400_000
-const RELEASE_GAP_DAYS = 7
 
-const SIDEBAR_KEY = 'pricepulse-sidebar-pinned'
 /** The sidebar hides itself this long after the cursor leaves it (and after page load). */
 const AUTO_CLOSE_MS = 3500
 /** Short wait before opening, so passing the cursor over the rail does not open it. */
@@ -111,24 +107,17 @@ export default function App() {
   const { data: dv, error: dvError } = useDvData()
   const [moreOpen, setMoreOpen] = useState(false)
   // Desktop: the sidebar rests as an icon rail and slides open while the cursor is on it,
-  // closing a few seconds after it leaves. Pinned = always open (remembered).
-  const [pinned, setPinned] = useState(() => localStorage.getItem(SIDEBAR_KEY) === '1')
+  // closing a few seconds after it leaves.
   const [peek, setPeek] = useState(true)  // open on first load, then it hides by itself
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const openTimer = useRef<number>()
   const closeTimer = useRef<number>()
-  const rail = isDesktop && !pinned
+  const rail = isDesktop
   const mini = rail && !peek
   const clearTimers = () => { window.clearTimeout(openTimer.current); window.clearTimeout(closeTimer.current) }
   const peekOpen = () => { clearTimers(); openTimer.current = window.setTimeout(() => setPeek(true), OPEN_DELAY_MS) }
   const peekClose = () => { clearTimers(); closeTimer.current = window.setTimeout(() => setPeek(false), AUTO_CLOSE_MS) }
   useEffect(() => { peekClose(); return clearTimers }, [])
-  const togglePin = () => setPinned(p => {
-    localStorage.setItem(SIDEBAR_KEY, p ? '0' : '1')
-    clearTimers()
-    setPeek(!p)
-    return !p
-  })
   const [analysisOpen, setAnalysisOpen] = useState(false)
   const [data, setData] = useState<DashboardData>({
     modelComparison: null,
@@ -176,22 +165,9 @@ export default function App() {
           transition-[width,padding] duration-300 ease-out
           ${mini ? 'w-[76px] px-3' : 'w-[260px] px-4'} ${rail && !mini ? 'border-r border-line' : ''}`}
       >
-        {/* Keep open / auto-hide */}
-        <button
-          type="button"
-          onClick={togglePin}
-          aria-label={pinned ? 'Auto-hide sidebar' : 'Keep sidebar open'}
-          title={pinned ? 'Auto-hide sidebar (opens when the cursor is on it)' : 'Keep sidebar open'}
-          aria-pressed={pinned}
-          className="absolute -right-4 top-[26px] z-10 w-8 h-8 rounded-full flex items-center justify-center
-            bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink transition-colors"
-        >
-          <span className="material-symbols-outlined text-[18px]">{pinned ? 'chevron_left' : mini ? 'chevron_right' : 'push_pin'}</span>
-        </button>
-
         {/* Logo: 40px round mark + product name */}
         <div className={`flex items-center gap-3 mb-6 ${mini ? 'justify-center' : 'px-1'}`}>
-          <div className="w-10 h-10 shrink-0 rounded-full bg-accent text-on-accent flex items-center justify-center">
+          <div className="w-10 h-10 shrink-0 rounded-full bg-accent-grad flex items-center justify-center">
             <span className="material-symbols-outlined text-[22px] icon-fill">monitoring</span>
           </div>
           <div className={`min-w-0 ${mini ? 'hidden' : ''}`}>
@@ -199,42 +175,6 @@ export default function App() {
             <p className="text-[12px] text-ink-2 mt-0.5">PBS weekly SPI, made readable</p>
           </div>
         </div>
-
-        {/* Latest release */}
-        {dv && !mini && (() => {
-          const nat = dv.v5.national
-          const nums = nat.filter((v): v is number => v !== null)
-          const last = nums[nums.length - 1]
-          const prev = nums[nums.length - 2]
-          const sinceStart = ((last / nums[0]) - 1) * 100
-          const week = ((last / prev) - 1) * 100
-          const tone = (v: number) => (v > 0 ? STATUS.bad.fg : STATUS.good.fg)
-          const arrow = (v: number) => (v > 0 ? '▲' : '▼')
-          const nextRelease = new Date(Date.parse(`${lastIso}T00:00:00Z`) + RELEASE_GAP_DAYS * DAY_MS).toISOString().slice(0, 10)
-          return (
-            <div className="mb-6 rounded-[20px] p-4 bg-surface-2">
-              <div className="flex items-center justify-between">
-                <p className="side-label whitespace-nowrap">Latest release</p>
-                <span className="text-[12px] text-ink-2 whitespace-nowrap">{fmtDate(lastIso!, false)}</span>
-              </div>
-              <div className="flex items-end justify-between gap-2 mt-2">
-                <div>
-                  <p className="text-[28px] font-bold leading-none tracking-[-0.03em] num" style={{ color: tone(sinceStart) }}>
-                    {arrow(sinceStart)} {Math.abs(sinceStart).toFixed(1)}%
-                  </p>
-                  <p className="text-[12px] text-ink-2 mt-1.5">since {fmtDate(dv.meta.weeks[0])}</p>
-                  <p className="text-[12px] mt-0.5 num" style={{ color: tone(week) }}>
-                    {arrow(week)} {Math.abs(week).toFixed(2)}% <span className="text-ink-2">week</span>
-                  </p>
-                </div>
-                <Sparkline values={nat} color={COLOR.primary} width={84} height={36} />
-              </div>
-              <p className="mt-3 pt-3 border-t border-line text-[12px] text-ink-2">
-                Updates by itself · next ≈ <span className="text-ink font-semibold">{fmtDate(nextRelease, false)}</span>
-              </p>
-            </div>
-          )
-        })()}
 
         {/* Nav */}
         <nav className="side-nav flex flex-col gap-1 flex-1 overflow-y-auto -mx-1 px-1">
@@ -301,7 +241,7 @@ export default function App() {
         </nav>
 
         {/* Team card: filled with the accent (style guide 9.2) */}
-        <div className={`mt-3 rounded-[20px] bg-accent text-on-accent ${mini ? 'p-2 flex justify-center' : 'p-4'}`}
+        <div className={`mt-3 rounded-[20px] bg-accent-grad ${mini ? 'p-2 flex justify-center' : 'p-4'}`}
           title={mini ? 'Ali Asghar, Ibtisam Imtiaz, Manaal Jawwad · Air University, Islamabad' : undefined}>
           {mini ? (
             <span className="material-symbols-outlined text-[22px]">groups</span>
@@ -320,7 +260,7 @@ export default function App() {
         {/* Top bar: 72px, one line under it (style guide 9.3) */}
         <header className="sticky top-0 z-30 flex items-center justify-between gap-4 h-[72px] px-4 md:px-6 bg-bg border-b border-line">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="md:hidden w-10 h-10 shrink-0 rounded-full bg-accent text-on-accent flex items-center justify-center" aria-hidden>
+            <div className="md:hidden w-10 h-10 shrink-0 rounded-full bg-accent-grad flex items-center justify-center" aria-hidden>
               <span className="material-symbols-outlined text-[22px] icon-fill">monitoring</span>
             </div>
             <span className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-surface-2 text-[14px] font-semibold text-ink min-w-0">

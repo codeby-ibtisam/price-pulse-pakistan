@@ -130,10 +130,10 @@ export default function ModelComparisonPanel({ data }: Props) {
             title={<><span className="text-warn">{winner}</span> wins: its forecasts are off by about {w.MAPE.toFixed(1)}% of the price, the smallest error of all 6 models</>}
             subtitle={runner ? <>Runner-up: <b className="text-white">{runner}</b> (average miss Rs {mc[runner].MAE.toFixed(2)} vs Rs {w.MAE.toFixed(2)}). Click a card below to show or hide that model in the chart.</> : undefined}
             facts={[
-              { icon: 'workspace_premium', value: winner, label: 'best model (lowest test MAE)', tone: 'good' },
-              { icon: 'target', value: 100 - w.MAPE, format: v => `${v.toFixed(1)}%`, label: 'accuracy (100% − MAPE)', tone: 'good' },
-              { icon: 'payments', value: w.MAE, format: v => `Rs ${v.toFixed(2)}`, label: 'average miss per price' },
-              { icon: 'balance', value: w.TrainTestRatio, format: v => `${v.toFixed(2)}×`, label: 'test ÷ train error (low overfit)', tone: w.TrainTestRatio < 1.6 ? 'good' : 'warn' },
+              { icon: 'workspace_premium', value: winner, title: 'Best model', badge: 'lowest test MAE', label: `best of the compared models`, help: 'Ranked by the average rupee miss on the test weeks (MAE).', tone: 'good' },
+              { icon: 'target', value: 100 - w.MAPE, format: v => `${v.toFixed(1)}%`, title: 'Accuracy', badge: '100% − MAPE', label: 'of the best model on test weeks', help: 'MAPE is the average % miss; accuracy is 100% minus it.', tone: 'good' },
+              { icon: 'payments', value: w.MAE, format: v => `Rs ${v.toFixed(2)}`, title: 'Average miss', badge: 'MAE', label: 'rupees off per forecast price', help: 'Mean absolute error: on average how many rupees a forecast was off.' },
+              { icon: 'balance', value: w.TrainTestRatio, format: v => `${v.toFixed(2)}×`, title: 'Overfitting', badge: 'test ÷ train error', label: 'close to 1 = works on new weeks', help: 'Test error divided by training error. A big number means the model memorised the training weeks.', tone: w.TrainTestRatio < 1.6 ? 'good' : 'warn' },
             ]}
           />
         )

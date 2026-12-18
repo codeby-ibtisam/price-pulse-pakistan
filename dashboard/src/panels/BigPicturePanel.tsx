@@ -87,12 +87,15 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
         title={<>Prices are <DeltaPill value={overall} /> since {firstWeek}, pushed up most by {ranked[0].group} <DeltaPill value={last(ranked[0].index) - BASE} /></>}
         subtitle={<>A <b className="text-white">{fmtRs(BASKET_RS)}</b> basket now costs <b className="text-warn">{fmtRs(indexToRs(last(national)))}</b>. Prices first dipped, then climbed from early 2026.</>}
         facts={[
-          { icon: 'south', value: national[lowIdx] ?? BASE, format: fmtLevel, label: `lowest point, ${fmtDate(meta.weeks[lowIdx])}`, tone: 'good' },
-          { icon: 'north', value: national[peakIdx] ?? BASE, format: fmtLevel, label: `highest point, ${fmtDate(meta.weeks[peakIdx])}`, tone: 'bad' },
+          { icon: 'south', value: national[lowIdx] ?? BASE, format: fmtLevel, title: 'Lowest point', badge: fmtDate(meta.weeks[lowIdx]), label: 'cheapest the basket got, vs 23 Oct 2025', help: 'The lowest the overall price level went since the first release (0% = prices on 23 Oct 2025).', tone: 'good' },
+          { icon: 'north', value: national[peakIdx] ?? BASE, format: fmtLevel, title: 'Highest point', badge: fmtDate(meta.weeks[peakIdx]), label: 'dearest the basket got, vs 23 Oct 2025', help: 'The highest the overall price level went since the first release.', tone: 'bad' },
           ...ranked.slice(0, 2).map(g => ({
             icon: g.group.startsWith('energy') ? 'local_gas_station' : g.group.startsWith('food') ? 'restaurant' : g.group.startsWith('cloth') ? 'checkroom' : 'home',
             value: `${last(g.index) >= BASE ? '▲' : '▼'} ${Math.abs(last(g.index) - BASE).toFixed(1)}%`,
-            label: cap(g.group),
+            title: cap(g.group),
+            badge: 'since 23 Oct 2025',
+            label: g === ranked[0] ? 'group that rose most' : 'second-biggest rise',
+            help: 'Average change of the items in this group, each item counted equally.',
             tone: (last(g.index) >= BASE ? 'bad' : 'good') as 'bad' | 'good',
           })),
         ]}
