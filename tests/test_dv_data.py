@@ -9,7 +9,7 @@ import pytest
 from src import dv_data as dv
 
 N_ITEMS = 51
-N_WEEKS = 57
+N_WEEKS = 58
 N_CITIES = 17
 N_ZERO_PRICES = 3 * N_WEEKS  # IRRI rice is never sold in Gujranwala, Sialkot, Lahore
 
