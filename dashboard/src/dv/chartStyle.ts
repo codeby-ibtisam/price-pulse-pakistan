@@ -35,6 +35,7 @@ export const GREY = {
 export const COLOR = {
   primary: '#1F5136', // --accent / --series-1
   primaryFill: '#1F5136',
+  base: '#1F5136', // 'what it cost at the start' part of a then/now column
   rise: '#E8613C', // --avoid
   riseDark: '#B4421F', // --avoid-fg (text)
   fallFill: '#CDEBD7', // light good fill: differs from rise in lightness too

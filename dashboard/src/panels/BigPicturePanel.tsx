@@ -1,14 +1,23 @@
 import ChartFrame from '../dv/ChartFrame'
 import { MonthStack, StackPart, monthEnds } from '../dv/MonthCharts'
-import GroupArrows, { ArrowRow } from '../dv/GroupArrows'
+import GroupColumns from '../dv/GroupColumns'
 import { COLOR, GREY, GROUP_COLOR, STATUS, WORD, fmtDate, fmtPct, indexToChange } from '../dv/chartStyle'
 import { DvData, Num } from '../dv/loadDv'
 import { BASKET_RS, fmtRs, indexToRs } from '../dv/plain'
 import { DeltaPill, PageHero } from '../dv/hero'
 
 const BASE = 100
+
+/** A group's Rs 1,000 basket: cost now, and its cheapest and dearest point. */
+interface ArrowRow { name: string; nItems: number; now: number; low: number; lowWeek: string; high: number; highWeek: string }
 /** Textures that tell the stacked group parts apart without colour. */
 const TEXTURES: StackPart['texture'][] = ['none', 'diagonal', 'dots', 'cross']
+
+/** Material icon for an item group. */
+function groupIcon(name: string): string {
+  const n = name.toLowerCase()
+  return n.startsWith('energy') ? 'local_gas_station' : n.startsWith('food') ? 'restaurant' : n.startsWith('cloth') ? 'checkroom' : 'home'
+}
 
 function cap(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1)
@@ -110,10 +119,11 @@ export default function BigPicturePanel({ dv }: { dv: DvData }) {
       <ChartFrame
         title={v6Title}
         subtitle={`What a Rs 1,000 basket of each item group, bought on ${firstWeek}, costs on ${fmtDate(meta.weeks[meta.weeks.length - 1])}, PKR; items in a group weighted equally, biggest rise first`}
-        note="Each arrow starts at Rs 1,000 (dashed line) and ends at today's cost. The pale band = the cheapest and the dearest the basket got on the way. Missing PBS weeks are left out."
+        note="Each column starts at Rs 0. Dark part = the Rs 1,000 the basket cost at the start (dashed line); the part on top = the extra rupees it costs now. The table also gives the cheapest and dearest it got."
         table={v6Table}
       >
-        <GroupArrows rows={v6Arrows} startWeek={meta.weeks[0]} />
+        <GroupColumns startWeek={meta.weeks[0]}
+          rows={v6Arrows.map(r => ({ name: r.name, nItems: r.nItems, now: r.now, icon: groupIcon(r.name) }))} />
       </ChartFrame>
     </div>
   )

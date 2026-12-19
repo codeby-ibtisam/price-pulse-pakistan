@@ -42,7 +42,7 @@ const DARK: Palette = {
     white: '#13241A', land: '#1B3124', landStroke: '#3E5545', border: '#26402F', tip: '#1B3124',
   },
   COLOR: {
-    primary: '#C9EC5A', primaryFill: '#C9EC5A', rise: '#EE7350', riseDark: '#F69A7E', fallFill: '#1D4A30',
+    primary: '#C9EC5A', primaryFill: '#C9EC5A', base: '#4C7A5C', rise: '#EE7350', riseDark: '#F69A7E', fallFill: '#1D4A30',
     fall: '#8EDDA9', warn: '#C28E14', warnDark: '#FFD479', compare: '#4FAE74', accent: '#C9EC5A',
   },
   STATUS: {
